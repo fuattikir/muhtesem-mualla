@@ -115,7 +115,7 @@ export class Acilis extends Phaser.Scene {
       calar.cal('sahne'); void this.git(this.tabela, 0.65, { y: TABELA.yukari }, 'Cubic.easeIn');
       await this.git(this, i ? 0.55 : 0.8, { acik: 1 }, 'Cubic.easeInOut');
       if (i === 0 && !this.bitti) k.goster({ hareket: true, sapka: false });
-      if (i === 2) { await this.git(this.eldiven, 0.6, { y: MASA_Y - 52 }, 'Cubic.easeOut'); if (this.bitti) return; this.bekliyor = true; k.oku(); k.goster({ hareket: false, sapka: true, vurgu: true }); void this.titre(); return; }
+      if (i === 2) { await this.git(this.eldiven, 0.6, { y: MASA_Y - 52 }, 'Cubic.easeOut'); if (this.bitti) return; this.bekliyor = true; k.oku(); k.goster({ hareket: false, sapka: true, vurgu: true, yazi: 'şapkayı kap' }); void this.titre(); return; }
       await this.gosteri(i ? 0.5 : 0.9);
       await this.git(this, 0.5, { acik: 0 }, 'Cubic.easeInOut');
       if (this.bitti) return;

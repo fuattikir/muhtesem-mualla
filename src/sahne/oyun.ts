@@ -149,7 +149,7 @@ export class Oyun extends Phaser.Scene {
   update(_z: number, ms: number) {
     if (this.registry.get('durakladi')) return;
     const dt = Math.min(ms, 100) / 1000, d = this.d; this.t += dt;
-    let g = (this.registry.get('kumanda') as Kumanda).oku();
+    const kum = this.registry.get('kumanda') as Kumanda; kum.ogreniyor = this.giris <= 0; let g = kum.oku();
     if (this.giris > 0) { const once = this.giris; this.giris -= dt; g = BOS; if (once > BAGLAMA - 0.4 && this.giris <= BAGLAMA - 0.4) { this.mualla.inis(700); this.ezil = { x: 1.3, y: 0.7 }; calar.cal('indi'); for (const y of [-14, -5, 5, 14]) this.p.toz(d.m.x + y, d.m.y, -Math.sign(y)); } if (this.giris <= 0) { this.donus = { x: d.m.x + 40, y: d.m.y, t: 0 }; calar.cal('sapkaDondu', 1, 0.7); } }
     if (this.bot && this.giris <= 0) { for (this.botPay += Math.min(dt, 0.1); this.botPay > ADIM - 1e-6; this.botPay -= ADIM) { const a = this.bot.next(); d.adim(a.done ? BOS : a.value); } } else d.ilerle(dt, g);
     this.sonYon = (g.sag ? 1 : 0) - (g.sol ? 1 : 0);
@@ -319,10 +319,10 @@ export class Oyun extends Phaser.Scene {
     this.yerGolge.setVisible(gk > 0 && d.durum !== 'dustu' && d.durum !== 'yakalandi').setPosition(m.x + 2, (yer ?? 0) + 2.5).setScale(PX * (0.45 + 0.6 * gk) * this.ezil.x, PX * (0.6 + 0.4 * gk)).setAlpha(0.25 + 0.6 * gk);
   }
 
-  /** Yazısız yardım: şapkayı kullanmadan uçurumda bekleyene, sonra şapkadan çıkmayı unutana düğmeyi gösterir. */
+  /** Yardım: şapkayı kullanmadan uçurumda bekleyene, sonra şapkadan çıkmayı unutana düğmeyi gösterir. */
   private ipucu() {
     const { m, s } = this.d, bekliyor = this.cikisSayisi < 2 && ((s.durum === 'basta' && m.yerde && ((m.x > 1410 && m.x < 1502 && this.cikisSayisi === 0) || (m.x > 1960 && m.x < 2052))) || s.durum === 'yerde');
-    if (bekliyor !== this.vurgulu) { this.vurgulu = bekliyor; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: bekliyor }); }
+    if (bekliyor !== this.vurgulu) { this.vurgulu = bekliyor; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: bekliyor, yazi: s.durum === 'yerde' ? 'şapkadan çık' : 'şapkayı at' }); }
   }
   private vurgulu = false;
 

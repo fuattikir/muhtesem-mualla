@@ -8,9 +8,10 @@ import { Kumanda } from './sahne/girdi';
 import { el } from './sahne/ortak';
 import { Oyun } from './sahne/oyun';
 import { tamEkranKur } from './tamekran';
+import { tuslariYaz } from './tuslar';
 
 const kutu = el('oyun');
-export const kumanda = new Kumanda(el('dokunma'));
+export const kumanda = new Kumanda(el('dokunma'), el('tuslar'));
 const yogunluk = () => Math.min(devicePixelRatio || 1, 2.5);
 const olcu = () => ({ width: Math.max(1, Math.round(kutu.clientWidth * yogunluk())), height: Math.max(1, Math.round(kutu.clientHeight * yogunluk())) });
 
@@ -42,7 +43,7 @@ const boyutla = () => { const o = olcu(); if (o.width !== oyun.scale.width || o.
 new ResizeObserver(boyutla).observe(kutu);
 
 addEventListener('touchend', () => calar.surdur(), { passive: true });
-el('ipucu').textContent = matchMedia('(pointer: coarse)').matches ? '' : 'Oklar: yürü   Boşluk: zıpla   X: şapka   Esc: duraklat';
+for (const k of ['ipucu', 'duraklatTus']) tuslariYaz(el(k), ['yuru', 'zipla', 'sapka', 'duraklat']);
 calar.indir();
 void navigator.storage?.persist?.().catch(() => false); // kaydı kalıcı tutmasını iste
 tamEkranKur();

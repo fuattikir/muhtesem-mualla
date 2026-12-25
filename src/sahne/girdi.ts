@@ -1,4 +1,5 @@
 import { BOS, type Girdi } from '../oyun/dunya';
+import { tuslariYaz, type Tus } from '../tuslar';
 
 type Ad = keyof Girdi;
 const TUSLAR: Record<string, Ad> = {
@@ -16,7 +17,13 @@ export class Kumanda {
   /** Menü açıkken tuşlar oyuna değil menüye gider. */
   etkin = false;
 
-  constructor(private alan: HTMLElement) {
+  /** Bölümde bir kez kullanılan tuşun ipucu bir daha çıkmaz. */
+  private ogrendi = new Set<Tus>();
+  /** Mualla tuşlara gerçekten karşılık verirken açıktır. */
+  ogreniyor = false;
+
+  constructor(private alan: HTMLElement, private tuslar: HTMLElement) {
+    tuslariYaz(tuslar, ['yuru', 'zipla', 'sapka']); for (const t of tuslar.children) (t as HTMLElement).hidden = true;
     const al = (ad: string) => alan.querySelector<HTMLElement>(`[data-dugme=${ad}]`)!;
     this.dugmeler = { sol: al('sol'), sag: al('sag'), zipla: al('zipla'), sapka: al('sapka') };
     addEventListener('keydown', (e) => { const a = TUSLAR[e.code]; if (!a || !this.etkin) return; e.preventDefault(); if (!e.repeat) { this.tus.add(a); this.bekleyen.add(a); } });
@@ -28,11 +35,18 @@ export class Kumanda {
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.birak(); });
   }
 
+  private tusu(a: Tus) { return this.tuslar.querySelector<HTMLElement>(`[data-tus=${a}]`)!; }
+  private ogren(a: Ad) {
+    const t: Tus = a === 'sol' || a === 'sag' ? 'yuru' : a; if (t === 'sapka' || this.ogrendi.has(t)) return;
+    const e = this.tusu(t); this.ogrendi.add(t); e.classList.add('bitti'); setTimeout(() => { e.hidden = true; }, 950); // solduktan sonra yer kaplamasın
+  }
+
   birak() { this.tus.clear(); this.parmak.clear(); this.bekleyen.clear(); this.isikla(); }
 
   oku(): Girdi {
     const g: Girdi = { ...BOS };
     for (const a of [...this.tus, ...this.parmak, ...this.bekleyen]) g[a] = true;
+    if (this.ogreniyor) for (const a of [...this.tus, ...this.bekleyen]) this.ogren(a);
     this.bekleyen.clear();
     return g;
   }
@@ -58,7 +72,10 @@ export class Kumanda {
   /** Şapka o an atılamıyorsa düğmesi soluklaşır. */
   sapkaHazir(hazir: boolean) { this.dugmeler.sapka.classList.toggle('soluk', !hazir); }
 
-  goster(ne: { hareket: boolean; sapka: boolean; vurgu?: boolean }) {
+  /** yazi: şapka tuşunun o anda ne yapacağı. */
+  goster(ne: { hareket: boolean; sapka: boolean; vurgu?: boolean; yazi?: string }) {
+    for (const t of ['yuru', 'zipla'] as const) this.tusu(t).hidden = !ne.hareket || this.ogrendi.has(t);
+    const s = this.tusu('sapka'); s.hidden = !ne.vurgu; s.classList.add('cagir'); if (ne.yazi) s.lastElementChild!.textContent = ne.yazi;
     for (const a of ['sol', 'sag', 'zipla'] as const) this.dugmeler[a].hidden = !ne.hareket;
     this.dugmeler.sapka.hidden = !ne.sapka;
     this.dugmeler.sapka.classList.toggle('vurgu', !!ne.vurgu);

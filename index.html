@@ -22,6 +22,7 @@
   <div class="dugme" data-dugme="sapka" hidden><svg viewBox="0 0 64 64" class="sapka"><path d="M19 42c1-9 0-16-2-23 10-4 20-4 30 0-2 7-3 14-2 23z"/><path class="serit" d="M18.4 30c9 3 18 3 27.200 0l-.4 7c-9 3-17 3-26 0z"/><path d="M8 41c14 7 34 7 48 0-6-3-42-3-48 0z"/></svg></div>
   <div class="dugme" data-dugme="zipla" hidden><svg viewBox="0 0 64 64"><path d="m16 39 16-17 16 17"/></svg></div>
 </div>
+<p id="tuslar" class="tuslar" aria-hidden="true"></p>
 <button id="durdur" type="button" aria-label="Duraklat" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 8v16M21 8v16"/></svg></button>
 <button id="gec" type="button" hidden>Geç</button>
 <main id="giris">
@@ -31,7 +32,7 @@
     <p class="dugmeler"><button id="basla" class="tus" type="button" disabled>Yükleniyor</button><button id="bastan" class="tus ikinci" type="button" hidden>Baştan başla</button></p>
     <p class="dugmeler kucuk"><button id="tamekran" class="tus ikinci" type="button" hidden>Tam ekran</button><button id="ayarlar" class="tus ikinci" type="button" hidden>Ses</button></p>
     <p id="durum"></p>
-    <p id="ipucu"></p>
+    <p id="ipucu" class="tuslar"></p>
   </div>
 </main>
 <section id="bitis" aria-labelledby="bitisBaslik" hidden>
@@ -63,6 +64,7 @@
       <button id="hizAc" class="yazi" type="button" aria-pressed="false">Hız göstergesi</button>
     </div>
   </div>
+  <p id="duraklatTus" class="tuslar"></p>
 </dialog>
 <dialog id="rehber" aria-labelledby="rehberBaslik">
   <h2 id="rehberBaslik">iPhone'da tam ekran</h2>
