@@ -137,11 +137,11 @@ function yaz(ad, k, hedefTepe, bit) {
   let tepe = 0; for (const x of [k.sol, k.sag]) for (const y of x) tepe = Math.max(tepe, Math.abs(y));
   const g = hedefTepe / (tepe || 1), b = Buffer.alloc(k.sol.length * 4);
   for (let i = 0; i < k.sol.length; i++) { b.writeInt16LE(Math.round(Math.tanh(k.sol[i] * g * 1.15) * 30000), i * 4); b.writeInt16LE(Math.round(Math.tanh(k.sag[i] * g * 1.15) * 30000), i * 4 + 2); }
-  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 's16le', '-ar', `${HZ}`, '-ac', '2', '-i', '-', ...(bit < 90 ? ['-ac', '1'] : []), '-c:a', 'libmp3lame', '-b:a', `${bit}k`, path.join(hedef, `${ad}.mp3`)], { input: b });
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 's16le', '-ar', `${HZ}`, '-ac', '2', '-i', '-', ...(bit < 130 ? ['-ac', '1'] : []), '-c:a', 'libmp3lame', '-b:a', `${bit}k`, path.join(hedef, `${ad}.mp3`)], { input: b });
   if (r.status) throw new Error(r.stderr.toString());
 }
 function uret(ad) {
-  if (ad === 'sesler') { for (const [a, s] of Object.entries(SESLER)) { const k = new Kayit(s.sn + 0.25); s.fn(k); yaz(a, c.yanki(k, s.y), 0.8, 80); } return; }
+  if (ad === 'sesler') { for (const [a, s] of Object.entries(SESLER)) { const k = new Kayit(s.sn + 0.25); s.fn(k); yaz(a, c.yanki(k, s.y), 0.8, 128); } return; }
   const [sn, fn, y] = PARCA[ad];
   let k = new Kayit(DONGU.has(ad) ? sn + 3 : sn); fn(k); k = c.yanki(k, y);
   if (ad !== 'bitis') k = c.plak(k, sn); else k = c.plak(k);
@@ -150,7 +150,7 @@ function uret(ad) {
     for (const y2 of ['sol', 'sag']) { const x = k[y2]; for (let i = N; i < x.length; i++) x[i - N] += x[i]; for (let i = 0; i < son.n; i++) son[y2][i] = x[(i - p + N) % N]; }
     k = son;
   }
-  yaz(ad, k, 0.82, 96);
+  yaz(ad, k, 0.82, 192);
 }
 
 fs.mkdirSync(hedef, { recursive: true }); fs.mkdirSync(yayin, { recursive: true });
