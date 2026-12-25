@@ -13,5 +13,5 @@ await s.addInitScript(() => {
 const duzey = () => s.evaluate(() => { const a = window.__olc; if (!a) return 'ölçer yok'; const v = new Float32Array(a.fftSize); a.getFloatTimeDomainData(v); return `${window.__ctx.state} ${(20 * Math.log10(Math.sqrt(v.reduce((x, y) => x + y * y, 0) / v.length) || 1e-9)).toFixed(1)} dB`; });
 await s.goto(sunucu.resolvedUrls.local[0]); await s.waitForFunction("!document.getElementById('basla').disabled"); await s.tap('#basla'); await s.waitForTimeout(2500);
 console.log(motor, 'açılış müziği:', await duzey()); await s.tap('#gec'); await s.waitForTimeout(3500); console.log(motor, 'bölüm müziği:', await duzey());
-await s.tap('#ses'); await s.waitForTimeout(900); console.log(motor, 'ses kapalı:', await duzey());
+await s.tap('#durdur'); await s.evaluate(() => { for (const i of ['muzik', 'efekt']) { const g = document.getElementById(i); g.value = '0'; g.dispatchEvent(new Event('input', { bubbles: true })); } }); await s.tap('#duraklatDevam'); await s.waitForTimeout(1500); console.log(motor, 'ses kapalı:', await duzey());
 await t.close(); await new Promise((r) => sunucu.httpServer.close(r)); process.exit(0);

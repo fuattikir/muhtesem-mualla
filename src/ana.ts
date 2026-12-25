@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import './stil.css';
+import { menuKur } from './menu';
 import { calar } from './ses/calar';
 import { Acilis } from './sahne/acilis';
 import { Kumanda } from './sahne/girdi';
@@ -23,8 +24,8 @@ class Yukle extends Phaser.Scene {
   }
   create() {
     if (this.registry.get('hata')) return;
-    this.scene.launch('Acilis', { bekle: true });
-    const d = el<HTMLButtonElement>('basla'); d.disabled = false; d.textContent = 'Başla';
+    this.scene.launch('Acilis');
+    menu.hazir();
   }
 }
 
@@ -38,29 +39,12 @@ oyun.registry.set('kumanda', kumanda);
 const boyutla = () => { const o = olcu(); if (o.width !== oyun.scale.width || o.height !== oyun.scale.height) oyun.scale.resize(o.width, o.height); };
 new ResizeObserver(boyutla).observe(kutu);
 
-// Telefon dik tutulurken ya da uygulama arkadayken oyun durur.
-const dik = matchMedia('(orientation: portrait) and (pointer: coarse)');
-const durumla = () => {
-  const dur = dik.matches || document.hidden;
-  kumanda.birak();
-  oyun.registry.set('durakladi', dur);
-  if (dur) calar.duraklat(); else calar.surdur();
-};
-dik.addEventListener('change', durumla); document.addEventListener('visibilitychange', durumla); durumla();
 addEventListener('touchend', () => calar.surdur(), { passive: true });
-
-const dokunmatik = matchMedia('(pointer: coarse)').matches;
-el('ipucu').textContent = dokunmatik ? '' : 'Oklar: yürü   Boşluk: zıpla   X: şapka';
-const sesD = el('ses');
-sesD.addEventListener('click', () => { calar.sessiz = !calar.sessiz; sesD.classList.toggle('kapali', calar.sessiz); sesD.setAttribute('aria-label', calar.sessiz ? 'Sesi aç' : 'Sesi kapat'); sesD.blur(); });
-
+el('ipucu').textContent = matchMedia('(pointer: coarse)').matches ? '' : 'Oklar: yürü   Boşluk: zıpla   X: şapka   Esc: duraklat';
 calar.indir();
+void navigator.storage?.persist?.().catch(() => false); // kaydı kalıcı tutmasını iste
 tamEkranKur();
-el('basla').addEventListener('click', () => {
-  void calar.ac(); const g = el('giris'); g.classList.add('gidiyor'); setTimeout(() => (g.hidden = true), 400);
-  sesD.hidden = false; el('basla').blur(); oyun.events.emit('basla');
-});
-el('tekrar').addEventListener('click', () => { el('bitis').hidden = true; el('tekrar').blur(); oyun.events.emit('tekrar'); });
+const menu = menuKur(oyun, kumanda);
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
 Object.assign(window, { __oyun: oyun });

@@ -1,12 +1,11 @@
 import * as Phaser from 'phaser';
+import { defter } from '../kayit';
 import type { Kumanda } from './girdi';
 import { Arka, calar, el, GORUS, kur, Parcaciklar, PX, RENK, SAPKA_YERI } from './ortak';
 
 const SAHNE_Y = 262, MASA_Y = SAHNE_Y - 86;
 const TUTUS = 84; // elin parmak ucu ile Mualla'nın ayağı arasındaki uzaklık: kulaklar avcun içinde kalır
-const GORULDU = 'mualla-acilis';
-const goruldu = () => { try { return localStorage.getItem(GORULDU) === '1'; } catch { return false; } };
-const isaretle = () => { try { localStorage.setItem(GORULDU, '1'); } catch { /* özel pencere */ } };
+const TABELA = { yukari: -330, asagi: -118 }; // iplerin bağlandığı nokta; tabela bunun 210 altında asılıdır
 
 /** Üç gece: iki kez kulağından çekilir, üçüncüsünde şapkayı kapıp kaçar. */
 export class Acilis extends Phaser.Scene {
@@ -20,6 +19,7 @@ export class Acilis extends Phaser.Scene {
   private isik!: Phaser.GameObjects.Image;
   private perde!: [Phaser.GameObjects.Image, Phaser.GameObjects.Image];
   private yazi!: Phaser.GameObjects.Text;
+  private tabela!: Phaser.GameObjects.Container;
   private zemin: Phaser.GameObjects.Image[] = [];
   private acik = 0;
   private kulak = 0;
@@ -43,20 +43,24 @@ export class Acilis extends Phaser.Scene {
     this.grup = this.add.container(0, 0); // yalnızca ortalamak için konum tutar
     this.data.set('ortalanan', [this.isik, this.mualla, masa, this.sapka, this.eldiven]);
     this.perde = [this.add.image(0, 0, 'perde').setOrigin(1, 0).setDepth(20), this.add.image(0, 0, 'perde').setOrigin(1, 0).setFlipX(true).setDepth(20)];
-    this.yazi = this.add.text(0, GORUS / 2, '', { fontFamily: "'Josefin Sans', sans-serif", fontStyle: '700', fontSize: '34px', color: '#FBF7EC', resolution: 3 }).setOrigin(0.5).setDepth(21).setAlpha(0);
+    this.yazi = this.add.text(0, 214, '', { fontFamily: "'Josefin Sans', sans-serif", fontStyle: '700', fontSize: '32px', color: '#151D38', resolution: 3 }).setOrigin(0.5);
+    const ip = (x: number) => this.add.rectangle(x, 190, 1.8, 420, RENK.ip).setOrigin(0.5, 1);
+    this.tabela = this.add.container(0, TABELA.yukari, [ip(-72), ip(72), this.add.image(0, 210, 'dekor', 'tabela').setScale(PX), this.yazi]).setDepth(21);
     this.yerles();
     this.scale.on('resize', this.yerles, this);
     const gec = el('gec'), atla = () => this.bitir();
     gec.addEventListener('click', atla);
     this.events.once('shutdown', () => { this.scale.off('resize', this.yerles, this); gec.removeEventListener('click', atla); gec.hidden = true; });
-    this.game.events.once('basla', () => { gec.hidden = !goruldu(); void this.oyna(); });
+    const basla = () => { gec.hidden = !defter.veri.acilis; void this.oyna(); }, devam = () => this.bitir(true);
+    this.game.events.once('basla', basla); this.game.events.once('devam', devam);
+    this.events.once('shutdown', () => { this.game.events.off('basla', basla); this.game.events.off('devam', devam); });
   }
 
   private yerles() {
     this.en = kur(this); const o = this.en / 2; this.arka.yerlestir(this.en); this.arka.kaydir(0, 0);
     const kayma = o - this.grup.x; this.grup.x = o;
     for (const g of this.data.get('ortalanan') as Phaser.GameObjects.Image[]) g.x += kayma;
-    this.yazi.x = o; this.zemin.forEach((z, i) => z.setX(i * 127.5 - 40));
+    this.tabela.x = o; this.zemin.forEach((z, i) => z.setX(i * 127.5 - 40));
   }
 
   update(_z: number, ms: number) {
@@ -79,11 +83,14 @@ export class Acilis extends Phaser.Scene {
   private async oyna() {
     calar.muzik('acilis');
     const k = this.registry.get('kumanda') as Kumanda;
-    k.goster({ hareket: true, sapka: false });
     for (const [i, gece] of ['1998. gece', '1999. gece', '2000. gece'].entries()) {
-      this.yazi.setText(gece); await this.git(this.yazi, 0.3, { alpha: 1 }); await this.bekle(i ? 0.3 : 0.7);
-      calar.cal('sahne'); void this.git(this.yazi, 0.25, { alpha: 0 });
+      // Gece tabelası iplerle iner, hafifçe sallanır, perde açılırken yukarı çekilir.
+      this.yazi.setText(gece); this.tabela.setY(TABELA.yukari).setAngle(-2.2); calar.cal('sahne', 1.25, 0.6);
+      void this.git(this.tabela, 1.5, { angle: 0 }, 'Elastic.easeOut');
+      await this.git(this.tabela, i ? 0.4 : 0.55, { y: TABELA.asagi }, 'Back.easeOut'); await this.bekle(i ? 0.4 : 0.85);
+      calar.cal('sahne'); void this.git(this.tabela, 0.65, { y: TABELA.yukari }, 'Cubic.easeIn');
       await this.git(this, i ? 0.55 : 0.8, { acik: 1 }, 'Cubic.easeInOut');
+      if (i === 0 && !this.bitti) k.goster({ hareket: true, sapka: false });
       if (i === 2) { await this.git(this.eldiven, 0.6, { y: MASA_Y - 52 }, 'Cubic.easeOut'); if (this.bitti) return; this.bekliyor = true; k.oku(); k.goster({ hareket: false, sapka: true, vurgu: true }); void this.titre(); return; }
       await this.gosteri(i ? 0.5 : 0.9);
       await this.git(this, 0.5, { acik: 0 }, 'Cubic.easeInOut');
@@ -148,10 +155,10 @@ export class Acilis extends Phaser.Scene {
     calar.cal('elBuldu', 1, 0.7); await this.bekle(0.35); this.bitir();
   }
 
-  private bitir() {
-    if (this.bitti) return; this.bitti = true; this.bekliyor = this.asili = false; isaretle();
+  private bitir(devam = false) {
+    if (this.bitti) return; this.bitti = true; this.bekliyor = this.asili = false; if (!devam) defter.acilisGoruldu();
     el('gec').hidden = true; calar.muzik(null);
     this.cameras.main.fadeOut(420, 21, 29, 56);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Oyun', { ilk: true }));
+    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Oyun', { devam }));
   }
 }

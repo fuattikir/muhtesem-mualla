@@ -1,0 +1,110 @@
+import type * as Phaser from 'phaser';
+import { defter } from './kayit';
+import type { Kumanda } from './sahne/girdi';
+import { el } from './sahne/ortak';
+import { calar } from './ses/calar';
+
+type Yer = 'giris' | 'acilis' | 'oyun' | 'bitis';
+const AZ_HAREKET = matchMedia('(prefers-reduced-motion: reduce)');
+
+/** Giriş ekranı, duraklatma penceresi ve bölüm sonu arasındaki geçişleri yönetir. */
+export function menuKur(oyun: Phaser.Game, kumanda: Kumanda) {
+  const giris = el('giris'), basla = el<HTMLButtonElement>('basla'), bastan = el<HTMLButtonElement>('bastan'), durdur = el<HTMLButtonElement>('durdur');
+  const pencere = el<HTMLDialogElement>('duraklat'), muzik = el<HTMLInputElement>('muzik'), efekt = el<HTMLInputElement>('efekt');
+  const dik = matchMedia('(orientation: portrait) and (pointer: coarse)');
+  let yer: Yer = 'giris', donusteAc = false;
+
+  // --- Durma: pencere açıkken, telefon dik tutulurken ya da uygulama arkadayken oyun ilerlemez ---
+  const oynaniyor = () => yer === 'acilis' || yer === 'oyun';
+  const tazele = () => {
+    const arkada = dik.matches || document.hidden;
+    if (arkada && oynaniyor() && !pencere.open) donusteAc = true;
+    if (!arkada && donusteAc) { donusteAc = false; ac(); }
+    oyun.registry.set('durakladi', pencere.open || arkada);
+    kumanda.etkin = oynaniyor() && !pencere.open; kumanda.birak();
+    calar.kis(pencere.open && oynaniyor());
+    if (arkada) calar.duraklat(); else calar.surdur();
+  };
+  const gec = (y: Yer) => { yer = y; durdur.hidden = !oynaniyor(); tazele(); };
+
+  function ac() {
+    if (pencere.open) return;
+    pencere.dataset.yer = yer;
+    el('duraklatBaslik').textContent = yer === 'giris' ? 'Ses' : 'Perde arası';
+    el('duraklatDevam').textContent = yer === 'giris' ? 'Tamam' : 'Devam et';
+    harfleriYaz(el('duraklatHarf')); sesiYaz(); vazgec();
+    pencere.showModal(); tazele();
+    if (matchMedia('(pointer: coarse)').matches) (document.activeElement as HTMLElement | null)?.blur(); // dokunmatikte odak halkası gereksiz
+  }
+  const kapat = () => { if (pencere.open) pencere.close(); };
+  pencere.addEventListener('close', () => tazele());
+  durdur.addEventListener('click', () => { durdur.blur(); ac(); });
+  el('duraklatDevam').addEventListener('click', kapat);
+  addEventListener('keydown', (e) => {
+    if (e.repeat || (e.code !== 'Escape' && e.code !== 'KeyP')) return;
+    if (!pencere.open && oynaniyor()) { e.preventDefault(); ac(); } else if (pencere.open && e.code === 'KeyP') kapat();
+  });
+  dik.addEventListener('change', tazele); document.addEventListener('visibilitychange', tazele);
+
+  // --- Ses ---
+  const sesiYaz = () => {
+    const { muzik: m, efekt: e } = defter.veri;
+    for (const [g, v] of [[muzik, m], [efekt, e]] as const) { g.value = String(v); g.style.setProperty('--dolu', `${v}%`); el<HTMLOutputElement>(`${g.id}Deger`).value = v ? `%${v}` : 'Kapalı'; }
+    calar.duzeyler(m, e);
+  };
+  for (const g of [muzik, efekt]) {
+    g.addEventListener('input', () => { defter.ayar(+muzik.value, +efekt.value); sesiYaz(); });
+  }
+  efekt.addEventListener('change', () => calar.cal('harf'));
+
+  // --- Geri dönüşü olmayan seçimler ikinci dokunuşta uygulanır ---
+  let bekleyen: { d: HTMLButtonElement; yazi: string; s: ReturnType<typeof setTimeout> } | undefined;
+  const vazgec = () => { if (!bekleyen) return; clearTimeout(bekleyen.s); bekleyen.d.textContent = bekleyen.yazi; bekleyen.d.classList.remove('emin'); bekleyen = undefined; };
+  const onayli = (d: HTMLButtonElement, soru: string, gerekli: () => boolean, yap: () => void) => d.addEventListener('click', () => {
+    if (bekleyen?.d === d || !gerekli()) { vazgec(); yap(); return; }
+    vazgec(); bekleyen = { d, yazi: d.textContent!, s: setTimeout(vazgec, 3500) }; d.textContent = soru; d.classList.add('emin');
+  });
+
+  // --- Oyun içi seçenekler ---
+  el('sonLamba').addEventListener('click', () => { kapat(); oyun.events.emit('sonlamba'); });
+  onayli(el<HTMLButtonElement>('bolumBastan'), 'İlerleme silinsin mi?', () => defter.devamVar, () => { defter.bastan(defter.veri.ilerleme.bolum); kapat(); oyun.events.emit('bolumbastan'); });
+  el('anaEkran').addEventListener('click', () => { kapat(); anaEkran(); });
+  el('ayarlar').addEventListener('click', () => { void calar.ac(); ac(); });
+
+  function anaEkran() {
+    el('bitis').hidden = true; kumanda.goster({ hareket: false, sapka: false }); calar.muzik(null);
+    for (const s of ['Oyun', 'Acilis']) oyun.scene.stop(s);
+    oyun.scene.start('Acilis'); gec('giris'); girisiYaz(); giris.classList.remove('gidiyor'); giris.classList.add('geliyor'); giris.hidden = false;
+  }
+
+  // --- Giriş ekranı ---
+  function girisiYaz() {
+    const i = defter.veri.ilerleme, var_ = defter.devamVar, harf = i.harfler.filter(Boolean).length;
+    basla.textContent = var_ ? 'Devam et' : 'Başla'; bastan.hidden = !var_;
+    el('durum').textContent = var_ ? [`${i.bolum}. bölüm`, i.bayrak ? `${i.bayrak}. lamba` : '', harf ? `${harf} harf` : ''].filter(Boolean).join(', ') : '';
+  }
+  /** Başlık dekor gibi yukarı çekilir; sahne ancak ondan sonra başlar. */
+  const sahneyiAc = (olay: 'basla' | 'devam', y: Yer) => {
+    void calar.ac(); basla.blur(); bastan.blur(); vazgec();
+    if (giris.classList.contains('gidiyor')) return;
+    giris.classList.remove('geliyor'); giris.classList.add('gidiyor'); calar.cal('sahne');
+    setTimeout(() => { giris.hidden = true; gec(y); oyun.events.emit(olay); }, AZ_HAREKET.matches ? 220 : 820);
+  };
+  basla.addEventListener('click', () => (defter.devamVar ? sahneyiAc('devam', 'oyun') : sahneyiAc('basla', 'acilis')));
+  onayli(bastan, 'İlerleme silinsin mi?', () => true, () => { defter.bastan(1); sahneyiAc('basla', 'acilis'); });
+
+  // --- Bölüm sonu ---
+  oyun.events.on('oyunbasladi', () => gec('oyun'));
+  oyun.events.on('bolumbitti', () => gec('bitis'));
+  el('tekrar').addEventListener('click', () => { el('bitis').hidden = true; el('tekrar').blur(); oyun.events.emit('bolumbastan'); });
+  el('bitisAna').addEventListener('click', anaEkran);
+
+  sesiYaz(); tazele();
+  return { hazir() { basla.disabled = false; el('ayarlar').hidden = false; girisiYaz(); } };
+}
+
+/** Bulunan harfleri dolu, eksikleri soluk yazar. */
+export function harfleriYaz(kutu: HTMLElement, harfler = defter.veri.ilerleme.harfler) {
+  kutu.replaceChildren(...'MUALLA'.split('').map((h, i) => { const s = document.createElement('span'); s.textContent = h; if (harfler[i]) s.className = 'var'; return s; }));
+  kutu.setAttribute('aria-label', `6 harften ${harfler.filter(Boolean).length} tanesi bulundu`);
+}

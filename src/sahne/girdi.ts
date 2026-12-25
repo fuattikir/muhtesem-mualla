@@ -13,11 +13,13 @@ export class Kumanda {
   /** Hızlı bir dokunuş iki kare arasında başlayıp bitse bile kaybolmaz. */
   private bekleyen = new Set<Ad>();
   private dugmeler: Record<Ad, HTMLElement>;
+  /** Menü açıkken tuşlar oyuna değil menüye gider. */
+  etkin = false;
 
   constructor(private alan: HTMLElement) {
     const al = (ad: string) => alan.querySelector<HTMLElement>(`[data-dugme=${ad}]`)!;
     this.dugmeler = { sol: al('sol'), sag: al('sag'), zipla: al('zipla'), sapka: al('sapka') };
-    addEventListener('keydown', (e) => { const a = TUSLAR[e.code]; if (!a) return; e.preventDefault(); if (!e.repeat) { this.tus.add(a); this.bekleyen.add(a); } });
+    addEventListener('keydown', (e) => { const a = TUSLAR[e.code]; if (!a || !this.etkin) return; e.preventDefault(); if (!e.repeat) { this.tus.add(a); this.bekleyen.add(a); } });
     addEventListener('keyup', (e) => { const a = TUSLAR[e.code]; if (a) this.tus.delete(a); });
     for (const t of ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const) {
       alan.addEventListener(t, (e) => { e.preventDefault(); this.dokun(e.touches); }, { passive: false });

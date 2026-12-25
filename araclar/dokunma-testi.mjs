@@ -19,7 +19,7 @@ await s.waitForFunction("window.__oyun.scene.isActive('Oyun')"); await bekle(190
 const [sol, sag, zipla, sapka] = await Promise.all(['sol', 'sag', 'zipla', 'sapka'].map(orta));
 
 let x = await oku(`${D}.m.x`);
-await dokun('touchStart', [sag]); await bekle(500); let x2 = await oku(`${D}.m.x`); say('sağ düğme yürütür', x2 > x + 50, `${(x2 - x).toFixed(0)} birim`);
+await dokun('touchStart', [sag]); const t0 = await oku(`${D}.t`); await s.waitForFunction(`${D}.t > ${t0} + 0.45`); let x2 = await oku(`${D}.m.x`); say('sağ düğme yürütür', x2 > x + 50, `${(x2 - x).toFixed(0)} birim`);
 await dokun('touchStart', [sag, zipla]); await bekle(120); say('koşarken ikinci parmak zıplatır', (await oku(`${D}.m.vy`)) < 0 && (await oku(`${D}.m.vx`)) > 150);
 await dokun('touchStart', [sag, zipla, sapka]); await bekle(80); say('üçüncü parmak havada şapkayı atar', (await oku(`${D}.s.durum`)) === 'ucuyor');
 await dokun('touchMove', [sol, zipla, sapka]); await bekle(250); say('parmağı kaldırmadan sola kaydırınca yön değişir', (await oku(`${D}.m.yon`)) === -1);
@@ -31,7 +31,7 @@ say('uygulama değişince Mualla kendi kendine koşmaz', Math.abs((await oku(`${
 
 await s.setViewportSize({ width: 390, height: 844 }); await bekle(300); const t1 = await oku(`${D}.t`); await bekle(400); const t2 = await oku(`${D}.t`);
 say('dik tutunca durur ve uyarı çıkar', t1 === t2 && (await oku("getComputedStyle(document.getElementById('cevir')).display")) === 'flex');
-await s.setViewportSize({ width: 844, height: 390 }); await bekle(500); say('yan çevirince sürer', (await oku(`${D}.t`)) > t2);
+await s.setViewportSize({ width: 844, height: 390 }); await bekle(300); await s.tap('#duraklatDevam'); await bekle(400); say('yan çevirip "Devam et" deyince sürer', (await oku(`${D}.t`)) > t2);
 const k = await oku("(()=>{const c=document.querySelector('canvas');return [c.width,c.height,c.clientWidth,c.clientHeight]})()"); say('görüntü ekrana tam oturur', k[2] === 844 && k[3] === 390 && k[0] === 1688, k.join('x'));
 
 await dokun('touchStart', [sag]); await oku('(()=>{const t=performance.now();while(performance.now()-t<700);})()'); await bekle(100); say('takılan karede zeminden düşmez', (await oku(`${D}.m.y`)) <= 500.01); await dokun('touchEnd', []);

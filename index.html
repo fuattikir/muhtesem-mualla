@@ -22,13 +22,15 @@
   <div class="dugme" data-dugme="sapka" hidden><svg viewBox="0 0 64 64" class="sapka"><path d="M19 42c1-9 0-16-2-23 10-4 20-4 30 0-2 7-3 14-2 23z"/><path class="serit" d="M18.4 30c9 3 18 3 27.200 0l-.4 7c-9 3-17 3-26 0z"/><path d="M8 41c14 7 34 7 48 0-6-3-42-3-48 0z"/></svg></div>
   <div class="dugme" data-dugme="zipla" hidden><svg viewBox="0 0 64 64"><path d="m16 39 16-17 16 17"/></svg></div>
 </div>
-<button id="ses" type="button" aria-label="Sesi kapat" hidden><svg viewBox="0 0 32 32"><path class="dolu" d="M5 12h5l7-6v20l-7-6H5z"/><path class="dalga" d="M21 11c3 3 3 7 0 10M24 7c6 5 6 13 0 18"/><path class="carpi" d="m21 12 8 8m0-8-8 8"/></svg></button>
+<button id="durdur" type="button" aria-label="Duraklat" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 8v16M21 8v16"/></svg></button>
 <button id="gec" type="button" hidden>Geç</button>
 <main id="giris">
   <img class="kapak" src="resim/kapak.webp" alt="" width="300" height="422">
   <div>
     <h1><img src="resim/baslik.webp" alt="Muhteşem Mualla" width="420" height="170"></h1>
-    <p class="dugmeler"><button id="basla" type="button" disabled>Yükleniyor</button><button id="tamekran" type="button" hidden>Tam ekran</button></p>
+    <p class="dugmeler"><button id="basla" class="tus" type="button" disabled>Yükleniyor</button><button id="bastan" class="tus ikinci" type="button" hidden>Baştan başla</button></p>
+    <p class="dugmeler kucuk"><button id="tamekran" class="tus ikinci" type="button" hidden>Tam ekran</button><button id="ayarlar" class="tus ikinci" type="button" hidden>Ses</button></p>
+    <p id="durum"></p>
     <p id="ipucu"></p>
   </div>
 </main>
@@ -38,9 +40,28 @@
     <h1 id="bitisBaslik">Şapkadan Tavşan</h1>
     <p id="bitisHarf" class="harfler"></p>
     <p id="bitisYazi"></p>
-    <button id="tekrar" type="button">Tekrar oyna</button>
+    <p class="dugmeler"><button id="tekrar" class="tus" type="button">Tekrar oyna</button><button id="bitisAna" class="tus ikinci" type="button">Ana ekran</button></p>
   </div>
 </section>
+<dialog id="duraklat" aria-labelledby="duraklatBaslik">
+  <h2 id="duraklatBaslik">Perde arası</h2>
+  <div class="iki">
+    <div class="secenek">
+      <button id="duraklatDevam" class="tus" type="button">Devam et</button>
+      <button id="sonLamba" class="tus ikinci" type="button">Son lambaya dön</button>
+      <button id="bolumBastan" class="tus ikinci" type="button">Bölüme baştan başla</button>
+      <button id="anaEkran" class="tus ikinci" type="button">Ana ekran</button>
+    </div>
+    <div class="ayar">
+      <label for="muzik">Müzik <output id="muzikDeger" for="muzik"></output></label>
+      <input id="muzik" type="range" min="0" max="100" step="5">
+      <label for="efekt">Efektler <output id="efektDeger" for="efekt"></output></label>
+      <input id="efekt" type="range" min="0" max="100" step="5">
+      <div class="satir">Harfler <p id="duraklatHarf" class="harfler" role="img"></p></div>
+      <p class="not">Her lambada kendiliğinden kaydedilir.</p>
+    </div>
+  </div>
+</dialog>
 <dialog id="rehber" aria-labelledby="rehberBaslik">
   <h2 id="rehberBaslik">iPhone'da tam ekran</h2>
   <p>Safari sayfaları tam ekran yapmaya izin vermiyor. Oyunu ana ekrana eklersen çubuklar kaybolur.</p>
@@ -49,7 +70,7 @@
     <li>Listede aşağı kaydır, "Ana Ekrana Ekle"yi seç</li>
     <li>Ana ekrandaki Mualla simgesinden aç</li>
   </ol>
-  <form method="dialog"><button type="submit">Tamam</button></form>
+  <form method="dialog"><button class="tus" type="submit">Tamam</button></form>
 </dialog>
 <div id="cevir" role="alert"><svg viewBox="0 0 96 96"><rect x="32" y="14" width="32" height="58" rx="6"/><path d="M74 40a30 30 0 0 1-14 34m0-12v12h12"/></svg><p>Telefonu yan çevir</p></div>
 <script type="module" src="/src/ana.ts"></script>

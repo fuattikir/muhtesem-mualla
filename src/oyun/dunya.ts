@@ -39,10 +39,11 @@ export class Dunya {
   private tasiyan?: Yer;
   private sapkaTasiyan?: Yer;
 
-  constructor(readonly b: Bolum) {
+  constructor(readonly b: Bolum, baslangic: { bayrak: number; harfler: boolean[] } = { bayrak: 0, harfler: [] }) {
     this.yerler = b.yerler.map((y) => ({ ...y }));
     this.makara = this.yerler.find((y) => y.tur === 'hareketli');
-    this.harfler = b.harfler.map(() => false);
+    this.harfler = b.harfler.map((_, i) => baslangic.harfler[i] === true);
+    this.bayrak = b.bayraklar[baslangic.bayrak] ? baslangic.bayrak : 0;
     this.yerlestir();
   }
 
@@ -92,6 +93,9 @@ export class Dunya {
     Object.assign(this.e, { durum: 'yok', t: 0, havuz: -1, bekle: 0.8, tuttu: false });
     this.havadaAtti = false; this.hos = HOSGORU; this.tampon = this.sapkaTampon = 0; this.tasiyan = this.sapkaTasiyan = undefined;
   }
+
+  /** Oyuncu isteyince son lambadan yeniden başlatır. */
+  sonBayrak() { if (this.durum !== 'bitti') this.dogur(); }
 
   private dogur() { this.yerlestir(); this.durum = 'oyun'; this.durumSuresi = 0; this.olaylar.push('dogdu'); }
 

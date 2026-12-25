@@ -12,7 +12,9 @@ class Calar {
   private ham = new Map<string, Promise<ArrayBuffer | null>>();
   private donguler = new Map<string, Dongu>();
   private istenen: string[] = [];
-  private _sessiz = false;
+  private muzikG?: GainNode;
+  private efektG?: GainNode;
+  private oran = { muzik: 1, efekt: 1, kis: 1 };
 
   /** Dosyaları indirmeye başlar; çözme işi ilk dokunuştan sonra yapılır. */
   indir() {
@@ -31,8 +33,9 @@ class Calar {
     if (oturum) oturum.type = 'playback'; // iPhone sessiz tuşundayken de çalsın
     try { this.ctx = new AudioContext(); } catch { return; }
     const c = this.ctx, sikistir = c.createDynamicsCompressor();
-    this.ana = c.createGain(); this.ana.gain.value = this._sessiz ? 0 : 0.9;
-    this.ana.connect(sikistir).connect(c.destination);
+    this.ana = c.createGain(); this.ana.gain.value = 0.9; this.muzikG = c.createGain(); this.efektG = c.createGain();
+    this.muzikG.gain.value = this.oran.muzik; this.efektG.gain.value = this.oran.efekt;
+    this.muzikG.connect(this.ana); this.efektG.connect(this.ana); this.ana.connect(sikistir).connect(c.destination);
     void c.resume();
     await Promise.all([...this.ham].map(async ([ad, p]) => {
       const b = await p; if (!b) return;
@@ -45,13 +48,13 @@ class Calar {
     const b = this.depo.get(ad); if (!b || !this.ctx || !this.ana || this.ctx.state !== 'running') return;
     const k = this.ctx.createBufferSource(), g = this.ctx.createGain();
     k.buffer = b; k.playbackRate.value = hiz; g.gain.value = (DUZEY[ad] ?? 0.65) * guc;
-    k.connect(g).connect(this.ana); k.start();
+    k.connect(g).connect(ad === 'bitis' ? this.muzikG! : this.efektG!); k.start();
   }
 
   muzik(ne: 'acilis' | 'bolum' | null) {
     const yeni = ne === 'acilis' ? ['acilis'] : ne === 'bolum' ? ['sakin', 'eldiven', 'kacis'] : [];
     if (yeni.join() === this.istenen.join()) return;
-    this.istenen = yeni; this.duzeyler.clear();
+    this.istenen = yeni; this.katmanlar.clear();
     for (const [ad, d] of this.donguler) { this.kaydir(d.ses.gain, 0, 0.7); d.kaynak.stop(this.ctx!.currentTime + 1.6); this.donguler.delete(ad); }
     this.dongulariBaslat();
   }
@@ -64,7 +67,7 @@ class Calar {
       kaynak.buffer = this.depo.get(ad)!; kaynak.loop = true;
       kaynak.loopStart = bilgi.pay; kaynak.loopEnd = bilgi.pay + (ad === 'acilis' ? bilgi.acilis : bilgi.sure);
       ses.gain.value = 0; if (ad === 'acilis' || ad === 'sakin') this.kaydir(ses.gain, 0.55, ad === 'acilis' ? 0.5 : 1.6);
-      kaynak.connect(ses).connect(this.ana); kaynak.start(t, bilgi.pay);
+      kaynak.connect(ses).connect(this.muzikG!); kaynak.start(t, bilgi.pay);
       this.donguler.set(ad, { kaynak, ses });
     }
   }
@@ -75,12 +78,15 @@ class Calar {
     for (const d of this.donguler.values()) this.kaydir(d.kaynak.playbackRate, kacis > 0.5 ? 1.08 : 1, 0.4);
   }
 
-  private duzey(ad: string, v: number) { const d = this.donguler.get(ad); if (d && Math.abs((this.duzeyler.get(ad) ?? -1) - v) > 0.001) { this.duzeyler.set(ad, v); this.kaydir(d.ses.gain, v, 0.9); } }
-  private duzeyler = new Map<string, number>();
+  private duzey(ad: string, v: number) { const d = this.donguler.get(ad); if (d && Math.abs((this.katmanlar.get(ad) ?? -1) - v) > 0.001) { this.katmanlar.set(ad, v); this.kaydir(d.ses.gain, v, 0.9); } }
+  private katmanlar = new Map<string, number>();
   private kaydir(p: AudioParam, v: number, sn: number) { p.setTargetAtTime(v, this.ctx!.currentTime, sn / 3); }
 
-  get sessiz() { return this._sessiz; }
-  set sessiz(v: boolean) { this._sessiz = v; if (this.ana) this.kaydir(this.ana.gain, v ? 0 : 0.9, 0.1); }
+  /** 0-100 arası kaydırıcı değerleri. 80 olağan düzeydir. */
+  duzeyler(muzik: number, efekt: number) { this.oran.muzik = (muzik / 80) ** 1.6; this.oran.efekt = (efekt / 80) ** 1.6; this.uygula(); }
+  /** Duraklatınca müzik susmaz, geri çekilir; böylece ses ayarı duyularak yapılır. */
+  kis(v: boolean) { this.oran.kis = v ? 0.45 : 1; this.uygula(); }
+  private uygula() { if (this.muzikG) this.kaydir(this.muzikG.gain, this.oran.muzik * this.oran.kis, 0.15); if (this.efektG) this.kaydir(this.efektG.gain, this.oran.efekt, 0.05); }
   duraklat() { void this.ctx?.suspend(); }
   surdur() { if (!document.hidden) void this.ctx?.resume(); }
 }

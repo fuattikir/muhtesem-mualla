@@ -115,6 +115,7 @@ const DEKOR = {
   pasa0: [76, 44, K(T(38, 20, 0.36, dove(0, 0, 1, -1)))], pasa1: [76, 44, K(T(38, 21, 0.36, `<g transform="rotate(-9)">${dove(0, 0, 1, -1)}</g>`))],
   duman1: [110, 96, T(15, 14, 1, bulut(0.7))], duman2: [110, 96, T(15, 14, 1, bulut(1))],
   karo: [24, 24, kap('M0,-9 L7,0 L0,9 L-7,0Z', C.rose)], kupa: [24, 24, kap('M0,8 C-14,-2 -7,-11 0,-4 C7,-11 14,-2 0,8Z', C.roseD)], yildiz: [24, 24, kap('M0,-9 L2.6,-3 L9,-2.6 L4,1.6 L5.8,8 L0,4.4 L-5.8,8 L-4,1.6 L-9,-2.6 L-2.6,-3Z', C.saf)],
+  tabela: [206, 74, K(`<g transform="translate(6,6)">${P('M0,0 H194 V60 H0Z', C.milk, 2.4)}<path d="M6,6 H188 V54 H6Z" fill="none" stroke="${C.saf}" stroke-width="2.6"/>${[[0, 0], [194, 0], [0, 60], [194, 60]].map(([x, y]) => F('M0,-7 L5.500,0 L0,7 L-5.500,0Z', C.roseD, `transform="translate(${x === 0 ? 14 : 180},${y === 0 ? 14 : 46}) scale(.7)"`)).join('')}${[25, 169].map((x) => `<circle cx="${x}" cy="3" r="3.4" fill="${C.saf}" stroke="${C.navy}" stroke-width="1.4"/>`).join('')}</g>`)],
   vapur: [152, 96, vapur()], masa: [178, 136, M4(masaK())],
 };
 function simge() { let s = R(0, 0, 180, 180, C.bg); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, q = (t) => [90 + cos(t) * 160, 96 + sin(t) * 160]; s += F(`M90,96 L${q(a)} L${q(a + 0.196)}Z`, C.g1); } return s + K(T(92, 150, 0.78, bas({ yuz: 'kurnaz', k: [-36, -40], k2: [-14, -42] }, 0, 0))); }
