@@ -11,8 +11,8 @@ const tarayici = await chromium.launch({ channel: 'chrome' });
 const sayfa = await tarayici.newPage();
 sayfa.on('pageerror', (e) => console.error('SAYFA HATASI', e.message));
 await sayfa.setContent('<!DOCTYPE html><body></body>');
-const kod = ['kit.js', 'mualla.js', 'kareler.js', 'dekor.js'].map((f) => fs.readFileSync(path.join(burasi, f), 'utf8')).join('\n');
-await sayfa.addScriptTag({ content: `${kod}\nwindow.CIZIM={simge,KARELER,KARE,kareCiz,sapkaYeri,DEKOR,BUYUK,TANIM};` });
+const kod = ['kit.js', 'mualla.js', 'kareler.js', 'dekor.js', 'sus.js'].map((f) => fs.readFileSync(path.join(burasi, f), 'utf8')).join('\n');
+await sayfa.addScriptTag({ content: `${kod}\nwindow.CIZIM={simge,KARELER,KARE,kareCiz,sapkaYeri,DEKOR:{...DEKOR,...SUS},BUYUK:{...BUYUK,...SUS_BUYUK},TANIM};` });
 
 const sonuc = await sayfa.evaluate(async () => {
   const { simge, KARELER, KARE, kareCiz, sapkaYeri, DEKOR, BUYUK, TANIM } = window.CIZIM, PX = 3;
@@ -33,7 +33,7 @@ const sonuc = await sayfa.evaluate(async () => {
   };
   const mIs = [], yer = {}, sayilar = {};
   for (const [ad, liste] of Object.entries(KARELER)) { sayilar[ad] = liste.length; liste.forEach((p, i) => { mIs.push([`${ad}${i}`, KARE.en, KARE.boy, kareCiz(p), true]); yer[`${ad}${i}`] = sapkaYeri(p); }); }
-  const [mualla, dekor, ...buyukler] = await Promise.all([atlas(mIs, 3072, 0.88), atlas(Object.entries(DEKOR).map(([ad, [w, h, s]]) => [ad, w, h, s, !/^(zemin|isik|kat_)/.test(ad)]), 3072, 0.88),
+  const [mualla, dekor, ...buyukler] = await Promise.all([atlas(mIs, 3072, 0.82), atlas(Object.entries(DEKOR).map(([ad, [w, h, s]]) => [ad, w, h, s, !/^(zemin|isik|kat_|sacak|iris)/.test(ad)]), 3072, 0.78),
     ...Object.entries(BUYUK).map(async ([ad, [w, h, s, px, q = 0.84]]) => ({ ad, webp: await b64(await resim(w, h, s, px), q) }))]);
   const ic = await resim(180, 180, simge(), 3), sb = new Uint8Array(await (await ic.convertToBlob({ type: 'image/png' })).arrayBuffer());
   return { simge: btoa(Array.from(sb, (v) => String.fromCharCode(v)).join('')), mualla, dekor, buyukler, bilgi: { sayilar, sapka: yer, kare: KARE } };

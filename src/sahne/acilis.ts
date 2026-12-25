@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { defter } from '../kayit';
 import type { Kumanda } from './girdi';
+import { Baski, Iris } from './sus';
 import { Arka, calar, el, GORUS, kur, Parcaciklar, PX, RENK, SAPKA_YERI } from './ortak';
 
 const SAHNE_Y = 262, MASA_Y = SAHNE_Y - 86;
@@ -20,6 +21,12 @@ export class Acilis extends Phaser.Scene {
   private perde!: [Phaser.GameObjects.Image, Phaser.GameObjects.Image];
   private yazi!: Phaser.GameObjects.Text;
   private tabela!: Phaser.GameObjects.Container;
+  private baski!: Baski;
+  private iris!: Iris;
+  private irisK = 1;
+  /** Girişte başlığın yanında asılı duran kâğıt süsler: [ekran genişliğine oran, ip boyu, resim, büyüklük] */
+  private suslar: { g: Phaser.GameObjects.Container; oran: number; faz: number }[] = [];
+  private susY = 0;
   private zemin: Phaser.GameObjects.Image[] = [];
   private acik = 0;
   private kulak = 0;
@@ -39,13 +46,16 @@ export class Acilis extends Phaser.Scene {
     this.mualla = this.add.image(0, SAHNE_Y - 4, 'mualla', 'asili0').setOrigin(0.5, 146 / 170).setScale(PX).setDepth(2).setVisible(false);
     const masa = im(0, SAHNE_Y + 5, 'masa', 0.5, 1).setScale(PX * 0.72).setDepth(4);
     this.sapka = im(0, MASA_Y + 2, 'sapkaTers', 0.5, 0.86).setDepth(5);
-    this.eldiven = im(0, -60, 'el0', 0.5, 424 / 436).setDepth(6);
+    this.eldiven = im(0, -60, 'el0', 0.5, 424 / 440).setDepth(6);
     this.grup = this.add.container(0, 0); // yalnızca ortalamak için konum tutar
     this.data.set('ortalanan', [this.isik, this.mualla, masa, this.sapka, this.eldiven]);
     this.perde = [this.add.image(0, 0, 'perde').setOrigin(1, 0).setDepth(20), this.add.image(0, 0, 'perde').setOrigin(1, 0).setFlipX(true).setDepth(20)];
     this.yazi = this.add.text(0, 214, '', { fontFamily: "'Josefin Sans', sans-serif", fontStyle: '700', fontSize: '32px', color: '#151D38', resolution: 3 }).setOrigin(0.5);
     const ip = (x: number) => this.add.rectangle(x, 190, 1.8, 420, RENK.ip).setOrigin(0.5, 1);
     this.tabela = this.add.container(0, TABELA.yukari, [ip(-72), ip(72), this.add.image(0, 210, 'dekor', 'tabela').setScale(PX), this.yazi]).setDepth(21);
+    this.susY = 0; this.suslar = ([[0.352, 44, 'yildizB', 0.9], [0.4, 118, 'yildizK', 1], [0.915, 40, 'para', 0.9], [0.962, 92, 'hilal', 0.9]] as const).map(([oran, boy, ad, k], i) => ({ oran, faz: i * 1.9, g: this.add.container(0, -8, [this.add.rectangle(0, 0, 1.2, boy + 8, RENK.ip).setOrigin(0.5, 0), this.add.image(0, boy, 'dekor', ad).setOrigin(0.5, 0.04).setScale(PX * k)]).setDepth(20.5) }));
+    const cekil = () => void this.git(this, 0.75, { susY: -340 }, 'Back.easeIn'); this.game.events.on('cekil', cekil); this.events.once('shutdown', () => this.game.events.off('cekil', cekil));
+    this.baski = new Baski(this); this.iris = new Iris(this); this.irisK = 1;
     this.yerles();
     this.scale.on('resize', this.yerles, this);
     const gec = el('gec'), atla = () => this.bitir();
@@ -64,6 +74,8 @@ export class Acilis extends Phaser.Scene {
   }
 
   update(_z: number, ms: number) {
+    this.suslar.forEach((q) => q.g.setPosition(this.en * q.oran, -8 + this.susY).setAngle(Math.sin(performance.now() / 1300 + q.faz) * 2.6).setVisible(this.susY > -330));
+    this.baski.ciz(this.en, 1, this.t); this.iris.ciz(this.irisK, this.en / 2, MASA_Y - 12, 0, 0, this.en, GORUS);
     if (this.registry.get('durakladi')) { this.tweens.pauseAll(); this.time.paused = true; return; }
     this.tweens.resumeAll(); this.time.paused = false;
     const dt = Math.min(ms, 50) / 1000; this.t += dt; this.p.ilerle(dt);
@@ -158,7 +170,7 @@ export class Acilis extends Phaser.Scene {
   private bitir(devam = false) {
     if (this.bitti) return; this.bitti = true; this.bekliyor = this.asili = false; if (!devam) defter.acilisGoruldu();
     el('gec').hidden = true; calar.muzik(null);
-    this.cameras.main.fadeOut(420, 21, 29, 56);
-    this.cameras.main.once('camerafadeoutcomplete', () => this.scene.start('Oyun', { devam }));
+    // Sahne masadaki deliğin üstüne kapanır.
+    void this.git(this, 0.5, { irisK: 0 }, 'Cubic.easeIn').then(() => this.scene.start('Oyun', { devam }));
   }
 }

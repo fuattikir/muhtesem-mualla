@@ -17,7 +17,7 @@ class Yukle extends Phaser.Scene {
   constructor() { super('Yukle'); }
   preload() {
     for (const a of ['mualla', 'dekor']) this.load.atlas(a, `resim/${a}.webp`, `resim/${a}.json`);
-    for (const r of ['arkaplan', 'istanbul', 'tepeler', 'perde']) this.load.image(r, `resim/${r}.webp`);
+    for (const r of ['arkaplan', 'istanbul', 'tepeler', 'perde', 'gokGece', 'gokKacis', 'dalga1', 'dalga2', 'kararti', 'doku']) this.load.image(r, `resim/${r}.webp`);
     const d = el<HTMLButtonElement>('basla');
     this.load.on('progress', (p: number) => { d.textContent = `Yükleniyor %${Math.round(p * 100)}`; });
     this.load.on('loaderror', () => { d.textContent = 'Yüklenemedi, sayfayı yenile'; this.registry.set('hata', true); });

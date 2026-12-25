@@ -52,12 +52,23 @@ function mendil(en) {
 const lamba = (acik) => (acik ? `<path d="M6,2 L-6,-34 H46 L34,2Z" fill="#F6D98A" opacity=".42" transform="translate(0,22)"/>` : '') + K(P('M8,40 C5,18 35,18 32,40Z', acik ? C.saf : C.g2, 1.8) + L('M20,22 V40 M13,24 L11,40 M27,24 L29,40', acik ? C.safD : C.g1, 1.6) + P('M4,40 H36 V46 H4Z', C.navyL, 1.8));
 
 // --- Eldiven ---
-function elK(a) { // a: 0 açık, 1 kapalı
-  const kol = P('M508,-1200 H694 L680,78 H524Z', C.navyL) + F('M640,-1200 H692 L678,76 H630Z', C.navy, cr) + P('M514,66 H690 L684,118 H520Z', C.milk) + `<circle cx="542" cy="92" r="9" fill="${C.saf}" stroke="${C.navy}" stroke-width="4"/>`;
-  const avuc = P('M526,118 H678 C700,160 706,206 684,238 C650,258 560,260 526,238 C502,206 506,160 526,118Z', C.milk) + F('M640,124 C664,170 660,214 634,244 C660,244 676,238 682,234 C702,204 696,160 676,122Z', C.milkD, cr) + L('M560,146 V196 M600,142 V198 M640,146 V194', C.navy, 5);
-  const kapaliP = [[[662, 196], [738, 262], [664, 350], 40], [[528, 216], [470, 290], [536, 372], 38], [[568, 230], [532, 308], [574, 384], 40], [[612, 232], [602, 310], [618, 384], 40]], acikP = [[[666, 190], [752, 236], [764, 330], 40], [[528, 214], [456, 270], [448, 372], 38], [[566, 232], [524, 310], [528, 396], 40], [[614, 234], [620, 316], [628, 400], 40]];
-  const p = acikP.map((q, i) => q.map((v, j) => (Array.isArray(v) ? v.map((w, l) => w + (kapaliP[i][j][l] - w) * Math.max(0, Math.min(1, a + (a > 0 && a < 1 ? (i - 1.5) * 0.16 : 0)))) : v)));
-  return kol + hose(...p[0], C.milk) + avuc + p.slice(1).map((q) => hose(...q, C.milk)).join('');
+// Boğumlu parmaklar, ayrı duran başparmak, yıpranmış işaret parmağı. a: 0 açık, 1 kapalı.
+function parmak(p, q, r, en, uc = 1) {
+  const c = egri(p, q, r), w = (t) => (en + 1.6 * Math.sin(t * Math.PI * 1.6) - 1.5 * t) * (t > 0.86 ? Math.sqrt(Math.max(0, 1 - ((t - 0.86) / 0.14) ** 2)) : 1);
+  const kat = (t) => { const [x, y] = c(t), [x2, y2] = c(t + 0.02), l = Math.hypot(x2 - x, y2 - y) || 1, nx = -(y2 - y) / l, ny = (x2 - x) / l, k = w(t); return L(`M${x + nx * k * 0.72},${y + ny * k * 0.72} Q${x + (x2 - x) * 3.4},${y + (y2 - y) * 3.4} ${x - nx * k * 0.2},${y - ny * k * 0.2}`, C.navy, 3); };
+  const golge = tup((t) => { const [x, y] = c(0.06 + 0.86 * t), [x2, y2] = c(0.08 + 0.86 * t), l = Math.hypot(x2 - x, y2 - y) || 1, k = w(0.06 + 0.86 * t) * 0.52; return [x + ((y2 - y) / l) * k, y - ((x2 - x) / l) * k]; }, (t) => w(0.06 + 0.86 * t) * 0.44);
+  return P(tup(c, w, 30), C.milk, 5) + F(golge, C.milkD, cr) + (uc ? kat(0.6) : '');
+}
+function elK(a) {
+  const kol = P('M508,-1200 H694 L680,78 H524Z', C.navyL) + F('M636,-1200 H692 L678,76 H626Z', C.navy, cr) + [548, 584].map((x) => L(`M${x},-1200 L${x + 3},66`, '#3A4778', 3)).join('');
+  const manset = P('M506,64 H698 L690,122 H514Z', C.milk) + F('M640,68 H694 L688,118 H634Z', C.milkD, cr) + L('M512,78 H693', C.navy, 3) + `<circle cx="546" cy="98" r="11" fill="${C.saf}" stroke="${C.navy}" stroke-width="4"/><circle cx="546" cy="98" r="4" fill="${C.safD}"/>`;
+  const avuc = P('M524,120 H680 C708,150 722,196 708,234 C704,254 672,262 650,248 C640,264 604,266 596,250 C584,264 550,262 544,246 C524,250 510,238 510,222 C498,190 504,150 524,120Z', C.milk) + F('M646,126 C676,168 674,214 650,250 C676,256 700,246 704,230 C714,196 704,152 678,124Z', C.milkD, cr);
+  const damar = [[556, 548], [600, 598], [644, 648]].map(([x, y]) => L(`M${x},146 Q${(x + y) / 2 - 5},172 ${y},202`, C.navy, 5)).join('');
+  const kapali = [[[690, 176], [764, 240], [690, 344], 27], [[538, 216], [454, 296], [540, 380], 25], [[576, 226], [522, 316], [584, 392], 26], [[620, 226], [606, 316], [634, 390], 26], [[664, 216], [690, 306], [680, 372], 23]];
+  const acik = [[[690, 172], [786, 206], [806, 306], 27], [[538, 212], [446, 262], [430, 362], 25], [[576, 226], [518, 314], [514, 404], 26], [[620, 228], [614, 326], [610, 414], 26], [[664, 216], [704, 306], [708, 390], 23]];
+  const p = acik.map((q, i) => q.map((v, j) => (Array.isArray(v) ? v.map((w, l) => w + (kapali[i][j][l] - w) * Math.max(0, Math.min(1, a + (a > 0 && a < 1 ? (i - 2) * 0.14 : 0)))) : v)));
+  const [ux, uy] = egri(p[1][0], p[1][1], p[1][2])(0.9), dikis = [-9, 0, 9].map((k) => L(`M${ux - 7 + k * 0.5},${uy + k - 5} l12,7 M${ux + 5 + k * 0.5},${uy + k - 5} l-11,8`, C.roseD, 2.6)).join('');
+  return kol + parmak(...p[0], 0) + manset + parmak(...p[4]) + parmak(...p[3]) + parmak(...p[2]) + parmak(...p[1]) + avuc + dikis + damar; // avuç parmak köklerini örter
 }
 const bulut = (r) => { const d = [[-30, 6, 18], [30, 8, 19], [-13, -10, 21], [15, -11, 22], [0, 9, 24]]; return d.map((p) => `<circle cx="${40 + p[0] * r}" cy="${34 + p[1] * r}" r="${p[2] * r}" fill="${C.milk}" stroke="${C.navy}" stroke-width="3"/>`).join('') + d.map((p) => `<circle cx="${40 + p[0] * r}" cy="${34 + p[1] * r}" r="${p[2] * r - 1}" fill="${C.milk}"/>`).join('') + F(`M${40 - 30 * r},${40 + 4 * r} q${30 * r},${20 * r} ${62 * r},0 q${-10 * r},${22 * r} ${-30 * r},${18 * r} q${-24 * r},0 ${-32 * r},${-18 * r}Z`, C.milkD, cr); };
 const kap = (d, r) => K(`<g transform="translate(12,12)">${P(d, r, 1.6)}</g>`);
@@ -68,15 +79,22 @@ function arkaplan() { let s = R(0, 0, EN_ARKA, 330, C.bg); for (let i = 0; i < 2
 function istanbul() {
   const r = '#13605A', w = 1200, min = (x, h = 74) => `M${x - 2.4},150 V${150 - h} H${x - 4} V${147 - h} H${x - 2} V${134 - h} L${x},${120 - h} L${x + 2},${134 - h} V${147 - h} H${x + 4} V${150 - h} H${x + 2.4} V150Z`;
   const kubbe = (x, g) => `M${x - g},150 V${150 - g * 0.5} H${x - g * 0.82} C${x - g * 0.82},${150 - g * 1.2} ${x - g * 0.3},${150 - g * 1.46} ${x},${150 - g * 1.52} L${x + 1},${150 - g * 1.7} L${x + 2},${150 - g * 1.52} C${x + g * 0.32},${150 - g * 1.46} ${x + g * 0.84},${150 - g * 1.2} ${x + g * 0.84},${150 - g * 0.5} H${x + g} V150Z`;
-  let ev = 'M0,150', t = 7; for (let x = 0; x < w; ) { t = (t * 73 + 41) % 97; const e = 16 + (t % 22), h = 14 + (t % 26); ev += ` V${150 - h} H${Math.min(w, x + e)}`; x += e; } ev += ' V150Z';
+  let ev = 'M0,150', t = 7, isik = ''; for (let x = 0; x < w; ) { t = (t * 73 + 41) % 97; const e = 16 + (t % 22), h = 14 + (t % 26); ev += ` V${150 - h} H${Math.min(w, x + e)}`; for (let q = 0; q < 3; q++) if ((t * (q + 3)) % 5 < 2) isik += `<rect x="${x + 4 + ((t * (q + 1) * 7) % Math.max(1, e - 9))}" y="${150 - h + 5 + ((t * (q + 2) * 3) % Math.max(1, h - 11))}" width="2.6" height="3.8" fill="#E9B44A" opacity="${0.45 + 0.13 * q}"/>`; x += e; } ev += ' V150Z';
   const kule = (x) => `M${x - 13},150 V68 H${x - 16} V60 H${x - 12} L${x},26 L${x + 12},60 H${x + 16} V68 H${x + 13} V150Z`;
-  let s = `<g fill="${r}"><path d="${ev}"/><path d="${kubbe(260, 58)}"/><path d="${min(186)}"/><path d="${min(334)}"/><path d="${kubbe(720, 42)}"/><path d="${min(664, 60)}"/><path d="${min(776, 60)}"/><path d="${kule(980)}"/><path d="${kubbe(1110, 28)}"/><path d="${min(1072, 46)}"/></g>`;
+  let s = `<g fill="${r}"><path d="${ev}"/><path d="${kubbe(260, 58)}"/><path d="${min(186)}"/><path d="${min(334)}"/><path d="${kubbe(720, 42)}"/><path d="${min(664, 60)}"/><path d="${min(776, 60)}"/><path d="${kule(980)}"/><path d="${kubbe(1110, 28)}"/><path d="${min(1072, 46)}"/></g>${isik}${[973, 980, 987].map((x) => `<rect x="${x - 1.4}" y="74" width="2.8" height="5" fill="#E9B44A" opacity=".7"/>`).join('')}<g fill="none" stroke="#2F8278" stroke-width="1.7" stroke-linecap="round">${[[120, 60], [142, 48], [460, 74], [560, 40], [585, 54]].map(([x, y]) => `<path d="M${x - 7},${y - 2} q4,-5 7,1 q3,-6 7,-1"/>`).join('')}</g>`;
   const dalga = (y, c, o) => { let d = `M${-o},${y}`; for (let x = -o; x < w + 40; x += 30) d += ' q15,-11 30,0'; return F(`${d} V230 H${-o}Z`, c); };
   return s + dalga(152, '#166A62', 0) + dalga(168, '#125C56', 15) + dalga(186, C.bg, 0);
 }
 function tepeler() { const w = 1050; let s = ''; for (const [y, c, o, h] of [[70, '#114F4C', 0, 60], [104, '#0F4745', 87.5, 46]]) { let d = `M${-o},200 V${y}`; for (let x = -o; x < w + 180; x += 175) d += ` c40,${-h} 135,${-h} 175,0`; s += F(`${d} V200Z`, c); for (let x = -o; x < w + 180; x += 175) s += `<path d="M${x + 87},${y - h * 0.72} V200 M${x + 48},${y - h * 0.55} C${x + 30},${y + 30} ${x + 20},170 ${x + 14},200 M${x + 126},${y - h * 0.55} C${x + 146},${y + 30} ${x + 156},170 ${x + 162},200" fill="none" stroke="#0B3F3E" stroke-width="2"/>`; } return s; }
 const vapur = () => T(76, 78, 0.62, F('M-108,-16 H112 L90,22 H-86Z M-70,-40 H72 V-16 H-70Z M-40,-60 H42 V-40 H-40Z', '#4E9489') + F('M-10,-100 H16 V-60 H-10Z', '#4E9489') + F('M-10,-92 H16 V-78 H-10Z', C.roseD) + [-56, -34, -12, 10, 32, 54].map((x) => `<circle cx="${x}" cy="-28" r="5" fill="${C.saf}"/>`).join(''));
-const perdeK = () => { let s = F('M0,-4 H459 V334 H0Z', C.roseD); for (let i = 0; i < 11; i++) s += F(`M${i * 43 + 8},-4 h19 c-4,120 3,230 -3,338 h-13 c4,-110 -6,-220 -3,-338Z`, C.rose) + F(`M${i * 43 + 30},-4 h9 c-3,120 2,230 -2,338 h-6 c2,-110 -3,-220 -1,-338Z`, KOYU); return s + F('M0,300 C80,316 160,302 240,314 C320,302 400,316 462,306 V334 H0Z', C.saf) + L('M0,300 C80,316 160,302 240,314 C320,302 400,316 462,306', C.navy, 2) + L('M460.5,-4 V334', C.navy, 3); };
+const perdeK = () => {
+  let s = R(0, -4, 462, 338, C.roseD) + '<defs><linearGradient id="pk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A0F24" stop-opacity=".62"/><stop offset=".28" stop-color="#2A0F24" stop-opacity="0"/><stop offset=".8" stop-color="#2A0F24" stop-opacity="0"/><stop offset="1" stop-color="#2A0F24" stop-opacity=".4"/></linearGradient></defs>';
+  for (let i = 0; i < 9; i++) { const x = i * 52, k = (i % 3) * 3;
+    s += F(`M${x + 8},-4 C${x + 3},110 ${x + 14},220 ${x + 6 + k},334 H${x + 30 + k} C${x + 34},220 ${x + 24},110 ${x + 30},-4Z`, C.rose) + F(`M${x + 13},-4 C${x + 8},110 ${x + 19},220 ${x + 11 + k},334 H${x + 17 + k} C${x + 24},220 ${x + 14},110 ${x + 19},-4Z`, '#EE92A4') + F(`M${x + 24},-4 C${x + 20},110 ${x + 30},220 ${x + 25 + k},334 H${x + 35 + k} C${x + 38},220 ${x + 29},110 ${x + 34},-4Z`, C.roseD, cr) + F(`M${x + 38},-4 C${x + 35},110 ${x + 44},220 ${x + 40},334 H${x + 53} C${x + 54},220 ${x + 48},110 ${x + 51},-4Z`, KOYU) + F(`M${x + 43},-4 C${x + 41},110 ${x + 49},220 ${x + 46},334 H${x + 52} V-4Z`, '#551B36', cr); }
+  s += '<rect x="0" y="-4" width="462" height="338" fill="url(#pk)"/>';
+  for (let x = -6; x < 470; x += 26) s += F(`M${x},298 H${x + 26} V310 C${x + 24},324 ${x + 2},324 ${x},310Z`, C.saf) + F(`M${x + 14},299 H${x + 25} V310 C${x + 24},320 ${x + 18},321 ${x + 13},320Z`, C.safD, cr) + L(`M${x},310 C${x + 2},324 ${x + 24},324 ${x + 26},310`, C.navy, 1.7) + `<path d="M${x + 13},321 v8" stroke="${C.navy}" stroke-width="4.6" stroke-linecap="round"/><path d="M${x + 13},321 v8" stroke="${C.saf}" stroke-width="2.6" stroke-linecap="round"/>`;
+  return s + R(0, 293, 462, 7, C.safD) + L('M0,293 H462 M0,300 H462', C.navy, 1.8) + L('M460.5,-4 V334', C.navy, 3);
+};
 const kapak = () => K(T(126, 284, 0.72, M2({ ...KARELER.dur[2], yuz: 'kurnaz', k: [-40, -42], k2: [-18, -42], aB: { e: [-60, 44], h: [-16, 88], r: 165 }, aF: { e: [88, 50], h: [126, -14], r: 4, open: 1 }, once: G(160, -152, 0.62, 8, hat(false)) })));
 const masaK = () => K(P('M14,22 C10,70 2,100 0,128 H170 C168,100 160,70 156,22Z', C.navyL, 2) + F('M100,24 H155 C160,70 166,100 168,126 H120Z', C.navy, cr) + P('M4,8 H166 V20 L150,32 L134,20 L118,32 L102,20 L85,32 L68,20 L52,32 L36,20 L20,32 L4,20Z', C.saf, 2) + P('M2,4 H168 V13 H2Z', C.milk, 2) + F('M85,56 l9,26 l27,1 l-22,17 l8,26 l-22,-15 l-22,15 l8,-26 l-22,-17 l27,-1Z', C.saf));
 
@@ -93,7 +111,7 @@ const baslik = () => yaz('MUHTEŞEM', 210, 10, 40, C.milk, 7) + yaz('MUALLA', 21
 
 const EK_TANIM = `<filter id="kagitK" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="g"/><feFlood flood-color="${C.milk}"/><feComposite in2="g" operator="in" result="k"/><feOffset in="g" dx="1.6" dy="2.6" result="o"/><feFlood flood-color="#06201F" flood-opacity=".45"/><feComposite in2="o" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="uzak"><feColorMatrix values=".42 0 0 0 .02  0 .5 0 0 .15  0 0 .5 0 .15  0 0 0 1 0"/></filter>
-<linearGradient id="asagi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${KOYU}" stop-opacity="0"/><stop offset="1" stop-color="#3B1530" stop-opacity=".85"/></linearGradient>
+<linearGradient id="asagi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${KOYU}" stop-opacity="0"/><stop offset=".16" stop-color="#4A1B36" stop-opacity=".12"/><stop offset=".62" stop-color="#2A1030" stop-opacity=".82"/><stop offset="1" stop-color="#1D0D28" stop-opacity=".94"/></linearGradient>
 <linearGradient id="karart" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#062C2C" stop-opacity="0"/><stop offset="1" stop-color="#062C2C" stop-opacity=".65"/></linearGradient>
 <linearGradient id="isikG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D98A" stop-opacity=".62"/><stop offset="1" stop-color="#F6D98A" stop-opacity=".2"/></linearGradient>`;
 
@@ -106,7 +124,7 @@ const DEKOR = {
   siginak: [182, 112, T(16, 4, 1, siginakK())], makara: [118, 214, `<g transform="translate(4,194)">${makaraK()}</g>`],
   mendil_80: [96, 36, `<g transform="translate(8,4)">${mendil(80)}</g>`], mendil_210: [226, 36, `<g transform="translate(8,4)">${mendil(210)}</g>`],
   lamba0: [44, 56, `<g transform="translate(2,4)">${lamba(false)}</g>`], lamba1: [64, 62, `<g transform="translate(12,10)">${lamba(true)}</g>`],
-  ...Object.fromEntries([0, 0.33, 0.67, 1].map((a, i) => [`el${i}`, [210, 436, `<g transform="translate(-201,210)">${K(T(0, 0, 0.51, elK(a)))}</g>`]])),
+  ...Object.fromEntries([0, 0.33, 0.67, 1].map((a, i) => [`el${i}`, [250, 440, `<g transform="translate(-181,210)">${K(T(0, 0, 0.51, elK(a)))}</g>`]])),
   golge: [130, 16, `<ellipse cx="65" cy="8" rx="64" ry="7" fill="${C.navy}" opacity=".5"/><ellipse cx="65" cy="8" rx="64" ry="7" fill="url(#tehlikeK)"/>`],
   isik: [240, 330, F('M52,0 H188 L240,330 H0Z', 'url(#isikG)')], agiz: [220, 34, F('M0,0 C14,42 206,42 220,0Z', C.saf) + L('M2,0 C16,41 204,41 218,0', C.navy, 3)],
   sapka: [58, 46, K(T(29, 38, 0.27, hat(false)))], sapkaTers: [58, 46, K(T(29, 9, 0.27, hat(true)))],

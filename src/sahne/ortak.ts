@@ -18,8 +18,8 @@ export function kur(s: Phaser.Scene, gorus = GORUS) {
 /** Arka plan katmanları: sabit ışınlar, İstanbul panosu, ipek tepeler. Kamera uzaklaşınca bunlar büyüklüğünü korur (oran). */
 export class Arka {
   private isin: Phaser.GameObjects.Image;
-  private sehir: Phaser.GameObjects.TileSprite;
-  private tepe: Phaser.GameObjects.TileSprite;
+  readonly sehir: Phaser.GameObjects.TileSprite;
+  readonly tepe: Phaser.GameObjects.TileSprite;
   constructor(s: Phaser.Scene) {
     this.isin = s.add.image(0, 0, 'arkaplan').setOrigin(0.5, 0).setScrollFactor(0).setDepth(-30);
     const kat = (ad: string, d: number) => s.add.tileSprite(0, 0, 10, 10, ad).setOrigin(0, 0).setScrollFactor(0).setDepth(d).setTileScale(0.5);

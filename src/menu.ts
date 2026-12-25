@@ -87,7 +87,7 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda) {
   const sahneyiAc = (olay: 'basla' | 'devam', y: Yer) => {
     void calar.ac(); basla.blur(); bastan.blur(); vazgec();
     if (giris.classList.contains('gidiyor')) return;
-    giris.classList.remove('geliyor'); giris.classList.add('gidiyor'); calar.cal('sahne');
+    giris.classList.remove('geliyor'); giris.classList.add('gidiyor'); calar.cal('sahne'); oyun.events.emit('cekil');
     setTimeout(() => { giris.hidden = true; gec(y); oyun.events.emit(olay); }, AZ_HAREKET.matches ? 220 : 820);
   };
   basla.addEventListener('click', () => (defter.devamVar ? sahneyiAc('devam', 'oyun') : sahneyiAc('basla', 'acilis')));
