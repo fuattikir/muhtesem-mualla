@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { defter } from '../kayit';
 import { ASILI, DUR_ACIK, KAP } from '../cizim/pozlar';
 import type { Kumanda } from './girdi';
-import { ElKukla, Kukla, tempo } from './kukla';
+import { ElKukla, Kukla } from './kukla';
 import { Baski, Iris } from './sus';
 import { Arka, calar, el, GORUS, kur, Parcaciklar, PX, RENK } from './ortak';
 
@@ -85,7 +85,7 @@ export class Acilis extends Phaser.Scene {
     this.baski.ciz(this.en, 1, this.t); this.iris.ciz(this.irisK, this.en / 2, MASA_Y - 12, 0, 0, this.en, GORUS);
     if (this.registry.get('durakladi')) { this.tweens.pauseAll(); this.time.paused = true; return; }
     this.tweens.resumeAll(); this.time.paused = false;
-    const dt = Math.min(ms, 50) / 1000; this.t += dt; tempo.sayac++; this.p.ilerle(dt);
+    const dt = Math.min(ms, 50) / 1000; this.t += dt; this.p.ilerle(dt);
     const yari = this.en / 2, w = yari + 26, kay = this.acik * (yari - 34);
     this.perde[0].setDisplaySize(w, GORUS).setX(w - 14 - kay); this.perde[1].setDisplaySize(w, GORUS).setOrigin(0, 0).setX(this.en - w + 14 + kay);
     if (this.asili) {

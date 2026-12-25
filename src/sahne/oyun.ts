@@ -9,7 +9,7 @@ import { ASILI, AT, BAGLA, CIK, DUR, DUS_ACIK, FREN, HAVA, KORKU, KOS, SABIRSIZ,
 import type { Nokta } from '../cizim/firca';
 import { KARE, type Poz } from '../cizim/mualla';
 import { harfleriYaz } from '../menu';
-import { ElKukla, Kukla, tempo } from './kukla';
+import { ElKukla, Kukla } from './kukla';
 import { Iris, Suslar } from './sus';
 import type { Kumanda } from './girdi';
 import { Arka, calar, el, GORUS, kur, Parcaciklar, PX, RENK, sinirla } from './ortak';
@@ -148,10 +148,10 @@ export class Oyun extends Phaser.Scene {
 
   update(_z: number, ms: number) {
     if (this.registry.get('durakladi')) return;
-    const dt = Math.min(ms, 100) / 1000, d = this.d; this.t += dt; tempo.olc(dt);
+    const dt = Math.min(ms, 100) / 1000, d = this.d; this.t += dt;
     let g = (this.registry.get('kumanda') as Kumanda).oku();
     if (this.giris > 0) { const once = this.giris; this.giris -= dt; g = BOS; if (once > BAGLAMA - 0.4 && this.giris <= BAGLAMA - 0.4) { this.mualla.inis(700); this.ezil = { x: 1.3, y: 0.7 }; calar.cal('indi'); for (const y of [-14, -5, 5, 14]) this.p.toz(d.m.x + y, d.m.y, -Math.sign(y)); } if (this.giris <= 0) { this.donus = { x: d.m.x + 40, y: d.m.y, t: 0 }; calar.cal('sapkaDondu', 1, 0.7); } }
-    if (this.bot && this.giris <= 0) { for (this.botPay += Math.min(dt, 0.1); this.botPay >= ADIM; this.botPay -= ADIM) { const a = this.bot.next(); d.adim(a.done ? BOS : a.value); } } else d.ilerle(dt, g);
+    if (this.bot && this.giris <= 0) { for (this.botPay += Math.min(dt, 0.1); this.botPay > ADIM - 1e-6; this.botPay -= ADIM) { const a = this.bot.next(); d.adim(a.done ? BOS : a.value); } } else d.ilerle(dt, g);
     this.sonYon = (g.sag ? 1 : 0) - (g.sol ? 1 : 0);
     for (const o of d.al()) this.olay(o);
     (this.registry.get('kumanda') as Kumanda).sapkaHazir(d.sapkaHazir);

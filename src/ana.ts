@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import './stil.css';
+import { hizKur } from './hiz';
 import { menuKur } from './menu';
 import { calar } from './ses/calar';
 import { Acilis } from './sahne/acilis';
@@ -24,15 +25,16 @@ class Yukle extends Phaser.Scene {
   }
   create() {
     if (this.registry.get('hata')) return;
+    hizKur(this.game);
     this.scene.launch('Acilis');
     menu.hazir();
   }
 }
 
 const oyun = new Phaser.Game({
-  type: Phaser.AUTO, parent: kutu, backgroundColor: '#0E5552', ...olcu(),
+  type: Phaser.WEBGL, parent: kutu, backgroundColor: '#0E5552', ...olcu(),
   scale: { mode: Phaser.Scale.NONE }, audio: { noAudio: true }, input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-  render: { antialias: true, powerPreference: 'high-performance' }, banner: false, scene: [Yukle, Acilis, Oyun],
+  render: { antialias: true, powerPreference: 'high-performance' }, banner: false, fps: { smoothStep: false }, scene: [Yukle, Acilis, Oyun],
 });
 oyun.registry.set('kumanda', kumanda);
 

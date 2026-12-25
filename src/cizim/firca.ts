@@ -20,6 +20,6 @@ export function serit(c: Egri, w: (t: number) => number, n = 16): Nokta[] {
     const t = i / n, [x, y] = c(t), p = c(Math.min(1, t + 0.01)), q = c(Math.max(0, t - 0.01)), dx = p[0] - q[0], dy = p[1] - q[1], l = Math.hypot(dx, dy) || 1, k = w(t);
     a.push([x - (dy / l) * k, y + (dx / l) * k]); b.push([x + (dy / l) * k, y - (dx / l) * k]);
   }
-  return a.concat(b.reverse());
+  return Object.assign(a.concat(b.reverse()), { serit: true }); // karşılıklı kenarlar: üçgenlere bölerken işe yarar
 }
 export const ara = (a: number, b: number, t: number) => a + (b - a) * t;

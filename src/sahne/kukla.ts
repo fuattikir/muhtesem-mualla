@@ -1,53 +1,19 @@
 import * as Phaser from 'phaser';
 import { eldivenCiz } from '../cizim/eldiven';
-import type { Firca, Nokta } from '../cizim/firca';
+import type { Nokta } from '../cizim/firca';
 import { KARE, kareCiz, sapkaYeri, type Poz } from '../cizim/mualla';
 import { karistir } from '../cizim/pozlar';
+import { ekranKarti, ucgenFirca } from './ekrankarti';
 import { PX, sinirla } from './ortak';
 
-/** Mualla'nın tuvalinde birim başına nokta sayısı. */
-const CP = 2.4;
+/** Mualla'nın dokusunda birim başına nokta sayısı. Ekrandakinin yaklaşık iki katıdır; küçülürken kenarlar yumuşar. */
+const CP = 5.4;
 const FILL = Phaser.TintModes.FILL;
-/** Beyaz kâğıt kenarı: resmin sekiz yöne kaydırılmış beyaz kopyaları. Tuvale ikinci kez çizmekten çok daha ucuzdur. */
-const YONLER = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)] as const);
+/** Beyaz kâğıt kenarının kalınlığı, oyun birimiyle. */
 const KENAR = 1.5;
 
-/** Phaser kendi tuvalini işlemcide çizdirir ve her karede yüklemek pahalıya gelir; bağlamı önce biz açınca çizim ekran kartında kalır. */
-function tuvalDokusu(s: Phaser.Scene, ad: string, en: number, boy: number) {
-  if (s.textures.exists(ad)) s.textures.remove(ad);
-  const c = document.createElement('canvas'); c.width = Math.round(en); c.height = Math.round(boy); c.getContext('2d');
-  return s.textures.addCanvas(ad, c)!;
-}
-
-/** Çizimi tuvale yapar. */
-class TuvalFirca implements Firca {
-  private yollar = new Map<string, Path2D>();
-  private taramalar = new Map<string, CanvasPattern>();
-  constructor(private c: CanvasRenderingContext2D) { c.lineCap = c.lineJoin = 'round'; }
-  grup(x: number, y: number, o: number, d: number, ic: () => void) { const c = this.c; c.save(); c.translate(x, y); if (d) c.rotate((d * Math.PI) / 180); if (o !== 1) c.scale(o, o); ic(); c.restore(); }
-  private boya(y: Path2D, dolgu: string | null, cizgi?: string | null, k = 5) {
-    const c = this.c;
-    if (dolgu) { c.fillStyle = dolgu; c.fill(y); } if (cizgi) { c.strokeStyle = cizgi; c.lineWidth = k; c.stroke(y); }
-  }
-  yol(d: string, dolgu: string | null, cizgi?: string | null, k?: number) {
-    let y = this.yollar.get(d); if (!y) { y = new Path2D(d); if (this.yollar.size < 160) this.yollar.set(d, y); }
-    this.boya(y, dolgu, cizgi, k);
-  }
-  private poligon(n: Nokta[], kapali: boolean) { const y = new Path2D(); y.moveTo(n[0][0], n[0][1]); for (let i = 1; i < n.length; i++) y.lineTo(n[i][0], n[i][1]); if (kapali) y.closePath(); return y; }
-  cokgen(n: Nokta[], dolgu: string | null, cizgi?: string | null, k?: number) { this.boya(this.poligon(n, !!dolgu), dolgu, cizgi, k); }
-  tara(d: string | Nokta[], renk: string) {
-    const c = this.c; let p = this.taramalar.get(renk);
-    if (!p) { const t = document.createElement('canvas'); t.width = t.height = 160; const g = t.getContext('2d')!; g.fillStyle = renk; let r = 7; for (let i = 0; i < 9000; i++) { r = (r * 16807) % 2147483647; const x = r % 160; r = (r * 16807) % 2147483647; g.fillRect(x, r % 160, 1.7, 1.7); } p = c.createPattern(t, 'repeat')!; this.taramalar.set(renk, p); }
-    c.fillStyle = p; if (typeof d === 'string') { let y = this.yollar.get(d); if (!y) { y = new Path2D(d); this.yollar.set(d, y); } c.fill(y); } else c.fill(this.poligon(d, true));
-  }
-  elips(x: number, y: number, rx: number, ry: number, dolgu: string | null, cizgi?: string | null, k?: number) { const p = new Path2D(); p.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), 0, 0, 7); this.boya(p, dolgu, cizgi, k); }
-}
-
-/** Telefon yetişemezse kuklalar kare atlayarak çizilir; oyunun hızı değişmez. */
-export const tempo = {
-  seyrek: false, sayac: 0, ort: 1 / 60, sure: 0,
-  olc(dt: number) { this.sayac++; this.ort += (Math.min(dt, 0.1) - this.ort) * 0.03; this.sure += dt; if (this.sure > 3 && !this.seyrek && this.ort > 1 / 46) this.seyrek = true; },
-};
+/** Kuklanın ekran kartındaki dokusu: her karede yeniden boyanır. */
+function kuklaDokusu(s: Phaser.Scene, ad: string, en: number, boy: number) { if (s.textures.exists(ad)) s.textures.remove(ad); return s.textures.addDynamicTexture(ad, Math.ceil(en), Math.ceil(boy))!; }
 
 /** Sönümlü yay: hedefe giderken biraz geçer, sallanarak durur. */
 class Yay {
@@ -60,9 +26,8 @@ class Yay {
 export class Kukla {
   readonly resim: Phaser.GameObjects.Image;
   private golge: Phaser.GameObjects.Image;
-  private kenar: Phaser.GameObjects.Image[];
-  private doku: Phaser.Textures.CanvasTexture;
-  private f: TuvalFirca;
+  private doku: Phaser.Textures.DynamicTexture;
+  private f = ucgenFirca();
   private durum = '';
   private eski?: Poz;
   private son?: Poz;
@@ -76,9 +41,9 @@ export class Kukla {
   private y = { k: new Yay(-46, 17, 0.32), k2: new Yay(-26, 15, 0.3), bag: new Yay(-84, 11, 0.24), kuyruk: new Yay(0, 13, 0.3), pon: new Yay(0, 24, 0.16), bas: new Yay(0, 20, 0.5), govde: new Yay(0, 22, 0.6), cok: new Yay(0, 17, 0.4), bx: new Yay(0, 26, 0.9), by: new Yay(0, 26, 0.9) };
 
   constructor(private s: Phaser.Scene, ad: string, derinlik: number) {
-    this.doku = tuvalDokusu(s, ad, KARE.en * CP, KARE.boy * CP); this.f = new TuvalFirca(this.doku.context);
+    this.doku = kuklaDokusu(s, ad, KARE.en * CP, KARE.boy * CP);
     const im = () => s.add.image(0, 0, ad).setOrigin(KARE.x / KARE.en, KARE.y / KARE.boy);
-    this.golge = im().setTint(0x06201f).setTintMode(FILL).setDepth(derinlik - 0.05); this.kenar = YONLER.map(() => im().setTint(0xfbf7ec).setTintMode(FILL).setDepth(derinlik - 0.02)); this.resim = im().setDepth(derinlik);
+    this.golge = im().setTint(0x06201f).setTintMode(FILL).setDepth(derinlik - 0.05); this.resim = im().setDepth(derinlik);
   }
 
   /** Yere inince: hız ne kadar yüksekse o kadar çömelir; ponpon ve kulaklar sarsılır. */
@@ -103,41 +68,38 @@ export class Kukla {
     // Çömelince kollar ağırlıkla aşağı savrulur.
     if (cok > 4) { q.aB = { ...q.aB, h: [q.aB.h[0] - cok * 0.25, q.aB.h[1] + cok * 0.5] }; q.aF = { ...q.aF, h: [q.aF.h[0] + cok * 0.25, q.aF.h[1] + cok * 0.5] }; }
     this.sapka = sapkaYeri(q);
-    if (!this.resim.visible || (tempo.seyrek && tempo.sayac % 2 && this.t > 0.05)) return;
-    const c = this.doku.context; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, KARE.en * CP, KARE.boy * CP); c.setTransform(CP, 0, 0, CP, 0, 0);
-    kareCiz(this.f, q); this.doku.refresh();
+    if (!this.resim.visible) return;
+    this.f.basla(CP); kareCiz(this.f, q); ekranKarti(this.s).ciz(this.doku, this.f, KENAR * CP);
   }
 
   /** Kâğıt kukla gibi çevrilir: dönüşte bir an incelir. */
   get enOrani() { return Math.sign(this.yon || 1) * Math.max(0.3, Math.abs(this.yon)); }
   yerlestir(x: number, y: number, ex = 1, ey = 1, aci = 0) {
     const sx = (ex * this.enOrani) / CP, sy = ey / CP, r = this.resim, g = r.visible;
-    r.setPosition(x, y).setScale(sx, sy).setAngle(aci); this.golge.setPosition(x + 1.8, y + 3).setScale(sx, sy).setAngle(aci).setVisible(g).setAlpha(0.42 * r.alpha).setDepth(r.depth - 0.05);
-    this.kenar.forEach((k, i) => k.setPosition(x + YONLER[i][0] * KENAR, y + YONLER[i][1] * KENAR).setScale(sx, sy).setAngle(aci).setVisible(g).setAlpha(r.alpha).setDepth(r.depth - 0.02));
+    r.setPosition(x, y).setScale(sx, sy).setAngle(aci); this.golge.setPosition(x + 0.7, y + 1.7).setScale(sx, sy).setAngle(aci).setVisible(g).setAlpha(0.42 * r.alpha).setDepth(r.depth - 0.05);
   }
   /** Işık rengi: gölgede hafif kısılır, kenarı da birlikte. */
-  isik(renk: number) { this.resim.setTint(renk); const c = Phaser.Display.Color.ValueToColor(renk); this.kenar.forEach((k) => k.setTint(Phaser.Display.Color.GetColor((0xfb * c.red) / 255, (0xf7 * c.green) / 255, (0xec * c.blue) / 255)).setTintMode(FILL)); }
+  isik(renk: number) { this.resim.setTint(renk); }
   yok() { this.s.textures.remove(this.doku.key); }
 }
 
-const EL = { en: 244, boy: 214, px: 2, x: 122, uc: 203 };
+const EL = { en: 244, boy: 214, px: 4.6, x: 122, uc: 203 };
 /** Parmakları tek tek oynayan eldiven. Konteynerin merkezi parmak uçlarıdır. */
 export class ElKukla extends Phaser.GameObjects.Container {
-  private doku: Phaser.Textures.CanvasTexture;
-  private f: TuvalFirca;
+  private doku: Phaser.Textures.DynamicTexture;
+  private f = ucgenFirca();
   private p = [0, 0, 0, 0, 0].map((_, i) => new Yay(0, 26 - i * 1.6, 0.5));
   private cizilen = '';
   constructor(s: Phaser.Scene, ad: string) {
     super(s, 0, 0);
-    this.doku = tuvalDokusu(s, ad, EL.en * EL.px, EL.boy * EL.px); this.f = new TuvalFirca(this.doku.context);
+    this.doku = kuklaDokusu(s, ad, EL.en * EL.px, EL.boy * EL.px);
     const kol = s.add.image(0, 12 - EL.uc + 24, 'dekor', 'kol').setOrigin(0.5, 1).setScale(PX), im = () => s.add.image(0, 0, ad).setOrigin(EL.x / EL.en, EL.uc / EL.boy).setScale(1 / EL.px);
-    this.add([im().setPosition(2, 3.4).setTint(0x06201f).setTintMode(FILL).setAlpha(0.42), kol, ...YONLER.map(([a, b]) => im().setPosition(a * 1.6, b * 1.6).setTint(0xfbf7ec).setTintMode(FILL)), im()]); s.add.existing(this);
+    this.add([im().setPosition(0.7, 1.9).setTint(0x06201f).setTintMode(FILL).setAlpha(0.42), kol, im()]); s.add.existing(this);
   }
   /** kapa: her parmağın hedefi (0 açık, 1 yumruk) ya da hepsi için tek sayı. */
   guncelle(dt: number, kapa: number | ((i: number) => number)) {
     const v = this.p.map((y, i) => y.ilerle(typeof kapa === 'number' ? kapa : kapa(i), Math.min(dt, 0.05))); if (!this.visible) return;
-    const iz = v.map((q) => q.toFixed(2)).join(); if (iz === this.cizilen || (this.cizilen && (tempo.sayac + 1) % 2)) return; this.cizilen = iz; // el iki karede bir çizilir
-    const c = this.doku.context, w = this.doku.width, h = this.doku.height, k = 0.51 * EL.px; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(k, 0, 0, k, EL.x * EL.px - 600 * k, EL.uc * EL.px - 412 * k);
-    eldivenCiz(this.f, v); this.doku.refresh();
+    const iz = v.map((q) => q.toFixed(2)).join(); if (iz === this.cizilen) return; this.cizilen = iz;
+    const k = 0.51 * EL.px; this.f.basla(k, EL.x * EL.px - 600 * k, EL.uc * EL.px - 412 * k); eldivenCiz(this.f, v); ekranKarti(this.scene).ciz(this.doku, this.f, 1.6 * EL.px);
   }
 }

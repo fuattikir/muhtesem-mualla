@@ -22,6 +22,7 @@ export class Arka {
     this.isin = s.add.image(0, 0, 'arkaplan').setOrigin(0.5, 0).setScrollFactor(0).setDepth(-30);
     const kat = (ad: string, d: number) => s.add.tileSprite(0, 0, 10, 10, ad).setOrigin(0, 0).setScrollFactor(0).setDepth(d).setTileScale(0.5);
     this.sehir = kat('istanbul', -29); this.tepe = kat('tepeler', -27);
+    this.sehir.tilePositionY = this.tepe.tilePositionY = 1; // döşemenin alt sırası üst kenara sızıp ince bir çizgi çekmesin
   }
   private en = 900;
   yerlestir(en: number) {

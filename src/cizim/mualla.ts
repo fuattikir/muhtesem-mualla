@@ -30,8 +30,9 @@ function ayakkabi(f: Firca) {
   P(f, 'M-20,-14 L17,-14 L19,6 C40,8 58,14 58,30 L-22,30Z', C.navyL); P(f, 'M-20,-18 L17,-18 L20,9 L34,14 L-4,18 L-21,14Z', C.milk, 4);
   f.elips(8, -6, 3, 3, C.navy); f.elips(10, 5, 3, 3, C.navy);
 }
+const YANAK: Nokta[] = Array.from({ length: 22 }, (_, i) => [2 + 15 * Math.cos((i / 22) * 6.2832), -46 + 10 * Math.sin((i / 22) * 6.2832)]);
 function yuzCiz(f: Firca, y: Yuz, bak: Nokta) {
-  f.elips(2, -46, 15, 10, C.rose); f.tara('M-13,-46 a15,10 0 1 0 30,0 a15,10 0 1 0 -30,0Z', C.milk);
+  f.elips(2, -46, 15, 10, C.rose); f.tara(YANAK, C.milk);
   // Gülen göz ile açık göz arasında atlamaz: önce kısılır, sonra yay olur.
   const mt = y.mutlu, kis = mt < 0.5 ? 1 - mt * 2 : 0;
   if (mt >= 0.5) { const k = (mt * 2 - 1) * 32; L(f, `M4,-66 Q18,${-58 - k} 32,-68`, C.navy, 7); L(f, `M42,-69 Q52,${-59 - k} 62,-70`, C.navy, 6); L(f, `M4,-68 L-9,${-62 - k * 0.45} M4,-64 L-9,${-55 - k * 0.3}`, C.navy, 4.5); }

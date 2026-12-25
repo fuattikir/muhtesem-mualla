@@ -55,7 +55,7 @@ export class Dunya {
   /** Geçen gerçek süreyi sabit adımlara böler. Takılan karede en çok 0,1 saniye ilerler. */
   ilerle(sn: number, g: Girdi) {
     this.birikim += Math.min(sn, 0.1);
-    while (this.birikim >= ADIM) { this.adim(g); this.birikim -= ADIM; }
+    while (this.birikim > ADIM - 1e-6) { this.adim(g); this.birikim -= ADIM; }
   }
 
   adim(g: Girdi) {
