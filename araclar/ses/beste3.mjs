@@ -72,6 +72,8 @@ export const sesler3 = ({ c, n, TEK }) => {
     kusUrktu: TEK(0.7, (k) => { k.ekle(c.supurme(700, 1250, 0.09, 0.45), 0); k.ekle(gu(0.16, 620, 0.7), 0.05); for (let i = 0; i < 8; i++) cirp(k, 0.05 + i * 0.058, 1 - i * 0.09); }, 0.15),
     pasaKapti: TEK(1.0, (k) => { for (let i = 0; i < 5; i++) cirp(k, i * 0.09, 1.1 - i * 0.1); k.ekle(c.fagot(n('G2'), 0.14, 1.1), 0.12); k.ekle(c.fagot(n('D3'), 0.14, 1.1), 0.27); k.ekle(c.fagot(n('G3'), 0.3, 1.1, -2), 0.42); k.ekle(gu(0.3, 330, 0.8), 0.5); }, 0.16),
     pasaUrktu: TEK(1.1, (k) => { k.ekle(c.fagot(n('B3'), 0.22, 1.2, -9), 0); k.ekle(c.supurme(480, 1150, 0.16, 0.5), 0.02); for (let i = 0; i < 10; i++) cirp(k, 0.12 + i * 0.055, 1.1 - i * 0.07); k.ekle(gu(0.22, 520, 0.7), 0.6); }, 0.18),
+    kart: TEK(0.2, (k) => { k.ekle(c.hisirti(0.05, 1500, 3600, 0.7, 1), 0); k.ekle(c.tek(0.5, 1.25), 0.045); }, 0.06),
+    kartlar: TEK(1.0, (k) => { for (let i = 0; i < 13; i++) { const t = i * 0.045 + 0.02 * c.rasgele(); k.ekle(c.hisirti(0.05, 1800, 900, 0.6 - i * 0.03, 1), Math.max(0, t)); k.ekle(c.tek(0.42 - i * 0.02, 1.1 - i * 0.03), Math.max(0, t + 0.02)); } }, 0.1),
     simit: TEK(0.9, (k) => { ['G5', 'B5', 'D6'].forEach((m, i) => k.ekle(c.ksilofon(n(m), 0.9), i * 0.06, 0.7)); k.ekle(c.supurme(300, 900, 0.3, 0.35), 0.1); k.ekle(c.kutu(n('G6'), 0.5, 0.6), 0.2, 0.4); }, 0.2),
   };
 };

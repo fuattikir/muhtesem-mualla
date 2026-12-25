@@ -1,12 +1,24 @@
 import { describe, expect, it } from 'vitest';
 import { BOLUM1 } from '../src/oyun/bolum1';
-import { EN_GENIS, kadraj, TABAN } from '../src/oyun/kamera';
+import { BOLUM3 } from '../src/oyun/bolum3';
+import { oyna } from '../src/oyun/bot';
+import { BOS, Dunya } from '../src/oyun/dunya';
+import { EN_GENIS, izlenen, kadraj, TABAN } from '../src/oyun/kamera';
 
 const bak = (x: number, y: number, yon = 1) => kadraj(BOLUM1.yerler, { x, y, yon });
 /** Yüksekliğin ekrandaki yeri: 0 en üst, 1 en alt. */
 const ekranda = (y: number, k: { gorus: number; ky: number }) => (y - k.ky) / k.gorus;
 
 describe('kamera', () => {
+  it('Paşa molada şapkayı kapınca geride kalmış simide dönmez', () => {
+    const d = new Dunya(BOLUM3, { bayrak: 6, harfler: [] }); Object.assign(d.kus.simitler[0], { ...BOLUM3.simitler![0].hedef, durum: 'kondu' });
+    d.m.x = 5980; for (let i = 0; i < 30; i++) d.adim(BOS); d.adim({ ...BOS, sapka: true }); let gordu = 0;
+    for (let i = 0; i < 600; i++) { d.adim(BOS); const h = izlenen(d); if (h) { gordu++; expect(Math.abs(h.x - d.m.x)).toBeLessThan(300); } } expect(gordu).toBeGreaterThan(100);
+  });
+  it('3. bölüm boyunca izlediği şey yerinden sıçramaz', () => {
+    const d = new Dunya(BOLUM3), bot = oyna(d, 3); let once: { x: number; y: number } | undefined;
+    while (d.durum !== 'bitti' && d.t < 120) { const a = bot.next(); d.adim(a.done ? BOS : a.value!); const h = izlenen(d), y = h && { x: h.x, y: h.y }; if (y) expect(Math.abs(y.x - d.m.x)).toBeLessThan(1100); if (y && once) expect(Math.hypot(y.x - once.x, y.y - once.y)).toBeLessThan(700); once = y; }
+  });
   for (const g of BOLUM1.gecisler) {
     it(`${g.ad}: kenarda dururken ineceği yer düğmelerin üstünde görünür`, () => {
       const k = bak(g.kenar - (g.kenar === g.hedef ? 40 : 10), g.y);

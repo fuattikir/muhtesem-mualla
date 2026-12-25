@@ -1,4 +1,5 @@
 import type { Yer } from './bolum';
+import type { Dunya } from './dunya';
 
 /** Arka plan, göstergeler ve açılış sahnesi bu yüksekliğe göre çizilir. */
 export const GORUS = 330;
@@ -11,6 +12,13 @@ const BAS = 112; // Mualla, kulakları ve şapkası
 const KENAR = 270; // kenara bu kadar yaklaşınca aşağı bakılır
 const UFUK = 640; // ileride bu kadar uzağa kadar olan zeminler de kadraja alınır
 export const DIP = 664; // çizilmiş zeminlerin altı; kamera bunun altını göstermez
+
+/** Şapka kuştayken kamera kuşu, simit fırlayınca simidi izler. Mualla'dan uzaktaki hiçbir şeye gitmez. */
+export function izlenen(d: Dunya): { x: number; y: number } | undefined {
+  if (d.durum !== 'oyun') return undefined;
+  const simit = d.kus.simitler.find((q) => q.durum === 'ucuyor'); if (simit) return simit;
+  return d.s.durum === 'kusta' ? d.s : undefined;
+}
 
 export interface Kadraj { gorus: number; ky: number; genis: boolean }
 
