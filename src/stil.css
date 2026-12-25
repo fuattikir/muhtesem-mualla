@@ -1,0 +1,40 @@
+@import '@fontsource/josefin-sans/latin-700.css';
+@import '@fontsource/josefin-sans/latin-ext-700.css';
+:root { --zemin: #0e5552; --koyu: #151d38; --sut: #fbf7ec; --gul: #a83f5c; --safran: #f4b52f; --sol: env(safe-area-inset-left, 0px); --sag: env(safe-area-inset-right, 0px); --alt: env(safe-area-inset-bottom, 0px); --ust: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; background: var(--zemin); color: var(--sut); font: 700 17px/1.4 'Josefin Sans', 'Trebuchet MS', sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+body { position: fixed; inset: 0; }
+#oyun, #dokunma { position: absolute; inset: 0; }
+#oyun canvas { display: block; width: 100% !important; height: 100% !important; }
+.dugme { position: absolute; width: 74px; height: 74px; border: 3px solid var(--sut); border-radius: 50%; background: rgb(21 29 56 / .5); opacity: .82; }
+.dugme svg { width: 100%; height: 100%; fill: none; stroke: var(--sut); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+.dugme .sapka { fill: #2b3763; stroke-width: 2.6; } .dugme .serit { fill: var(--safran); }
+.dugme.basili { background: var(--gul); opacity: 1; }
+[data-dugme=sol] { left: calc(max(var(--sol), 14px) + 8px); bottom: calc(max(var(--alt), 10px) + 6px); }
+[data-dugme=sag] { left: calc(max(var(--sol), 14px) + 98px); bottom: calc(max(var(--alt), 10px) + 6px); }
+[data-dugme=zipla] { right: calc(max(var(--sag), 14px) + 6px); bottom: calc(max(var(--alt), 10px) + 18px); width: 82px; height: 82px; }
+[data-dugme=sapka] { right: calc(max(var(--sag), 14px) + 102px); bottom: calc(max(var(--alt), 10px) + 2px); }
+.vurgu { background: var(--gul); opacity: 1; animation: cagir .8s ease-in-out infinite alternate; }
+@keyframes cagir { to { transform: scale(1.18); } }
+@media (hover: hover) and (pointer: fine) { .dugme:not(.vurgu) { display: none; } .vurgu::after { content: 'X'; position: absolute; right: -4px; top: -4px; width: 28px; height: 28px; border-radius: 6px; background: var(--sut); color: var(--koyu); text-align: center; line-height: 31px; } }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid var(--sut); outline-offset: 3px; }
+#ses, #gec { position: absolute; top: calc(var(--ust) + 8px); right: calc(max(var(--sag), 12px) + 4px); height: 44px; border: 0; background: none; }
+#ses { width: 44px; padding: 8px; } #ses svg { width: 28px; height: 28px; stroke: var(--sut); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; } #ses .dolu { fill: var(--sut); }
+#ses .carpi, #ses.kapali .dalga { display: none; } #ses.kapali .carpi { display: inline; }
+#gec { right: calc(max(var(--sag), 12px) + 56px); padding: 6px 16px 2px; border-radius: 22px; background: rgb(21 29 56 / .6); }
+#giris, #bitis { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+#giris { flex-direction: column; align-items: center; justify-content: center; gap: 5vh; padding: 0 0 26px 27vw; transition: opacity .35s; } #giris.gidiyor { opacity: 0; pointer-events: none; }
+#giris h1 { margin: 0; line-height: 0; } #giris h1 img { width: min(54vw, 100vh); height: auto; }
+#giris .kapak { position: absolute; left: calc(var(--sol) + 5vw); bottom: -9vh; height: 104vh; width: auto; }
+#basla, #tekrar { min-height: 52px; padding: 12px 30px 8px; border: 3px solid var(--koyu); border-radius: 8px; background: var(--safran); color: var(--koyu); font-size: 21px; box-shadow: 0 0 0 3px var(--sut), 4px 8px 0 3px rgb(6 32 31 / .5); }
+#basla:disabled { background: #2b3763; color: var(--sut); }
+#ipucu { position: absolute; bottom: calc(max(var(--alt), 6px) + 2px); margin: 0; font-size: 15px; text-align: center; }
+#bitis { gap: min(6vw, 56px); padding: 12px max(var(--sag), 16px) 12px max(var(--sol), 16px); animation: gel .5s both; } @keyframes gel { from { opacity: 0; } }
+#bitis img { height: min(86vh, 520px); width: auto; box-shadow: 6px 10px 0 rgb(6 32 31 / .5); transform: rotate(-2deg); } #bitis img.soluk { filter: grayscale(1) contrast(.9); }
+#bitis div { max-width: 340px; } #bitis h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 40px); line-height: 1.05; } #bitis p { margin: 0 0 14px; }
+.harfler { display: flex; gap: 10px; font-size: 32px; line-height: 1; } .harfler span { opacity: .35; } .harfler .var { color: var(--safran); opacity: 1; }
+#cevir { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--zemin); font-size: 22px; z-index: 9; } #cevir svg { width: 120px; fill: none; stroke: var(--safran); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } #cevir p { margin: 0; }
+@media (orientation: portrait) and (pointer: coarse) { #cevir { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .vurgu, #bitis { animation: none; } }

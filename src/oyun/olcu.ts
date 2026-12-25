@@ -1,0 +1,25 @@
+// Oyunun bütün hareket ölçüleri. Birim: iPhone 12 yatay ekranında bir nokta (844 x 390). y aşağı doğru büyür.
+export const ADIM = 1 / 120;
+
+export const BOY = 60;
+export const EN = 28;
+
+export const KOSU = 210;
+export const ZIPLA = 104;
+export const TEPE = 0.36;
+export const G = (2 * ZIPLA) / TEPE ** 2;
+export const V0 = (2 * ZIPLA) / TEPE;
+export const DUS_CARPAN = 1.5;
+export const KES_CARPAN = 2.8;
+export const EN_HIZLI_DUSUS = 720;
+export const HOSGORU = 0.1;
+export const TAMPON = 0.12;
+export const IVME = { yer: 2000, hava: 1500, durYer: 2400, durHava: 900 };
+
+export const SAPKA = { vx: 420, vy: 380, g: 1200, firla: 72, omur: 4, elYuksekligi: 34, enUzak: 700, yari: 15, boy: 18 };
+export const FIRLA_HIZI = Math.sqrt(2 * G * SAPKA.firla);
+
+export const EL = { iner: 0.22, yoklar: 1.6, bosYoklar: 0.5, cekilir: 0.45, bekle: 1.2, kavrama: 46, kovalaHizi: 165, kovalaGeri: 190, kovalaEnUzak: 205, oyalanir: 1.2, yetisHizi: 330 };
+
+export const DUSME_SINIRI = 720;
+export const SURE = { yakalandi: 1.7, dustu: 0.9 };

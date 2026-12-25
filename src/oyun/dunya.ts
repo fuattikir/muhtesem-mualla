@@ -1,0 +1,271 @@
+import type { Bolum, Yer } from './bolum1';
+import { ADIM, BOY, DUS_CARPAN, DUSME_SINIRI, EL, EN, EN_HIZLI_DUSUS, FIRLA_HIZI, G, HOSGORU, IVME, KES_CARPAN, KOSU, SAPKA, SURE, TAMPON, V0 } from './olcu';
+
+export interface Girdi { sol: boolean; sag: boolean; zipla: boolean; sapka: boolean }
+export const BOS: Girdi = { sol: false, sag: false, zipla: false, sapka: false };
+
+export type Olay =
+  | 'zipla' | 'indi' | 'at' | 'cik' | 'sapkaKondu' | 'sapkaSekti' | 'sapkaDondu' | 'harf' | 'bayrak'
+  | 'golge' | 'elIndi' | 'elBuldu' | 'irkildi' | 'yakalandi' | 'dustu' | 'dogdu' | 'kovala' | 'oyalandi' | 'bitti';
+
+export type ElDurumu = 'yok' | 'golge' | 'iner' | 'yoklar' | 'cekilir' | 'kovala' | 'oyalanir';
+
+const YARI = EN / 2;
+const kati = (t: Yer) => t.tur === 'zemin' || t.tur === 'sandik' || t.tur === 'yumusak';
+const sinirla = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const yaklas = (v: number, hedef: number, adim: number) => (v < hedef ? Math.min(hedef, v + adim) : Math.max(hedef, v - adim));
+
+/** Oyunun kuralları. Çizimden habersizdir; her çağrıda tam 1/120 saniye ilerler. */
+export class Dunya {
+  t = 0;
+  durum: 'oyun' | 'yakalandi' | 'dustu' | 'bitti' = 'oyun';
+  durumSuresi = 0;
+  bayrak = 0;
+  yakalanma = 0;
+  harfler: boolean[];
+  yerler: Yer[];
+  m = { x: 0, y: 0, vx: 0, vy: 0, yon: 1, yerde: true, atis: 9, cikis: 9 };
+  s = { durum: 'basta' as 'basta' | 'ucuyor' | 'yerde' | 'elde', x: 0, y: 0, vx: 0, vy: 0, sure: 0 };
+  e = { durum: 'yok' as ElDurumu, x: 0, y: 440, t: 0, havuz: -1, bekle: 0, tuttu: false };
+  private hos = 0;
+  private tampon = 0;
+  private kesilir = false;
+  private havadaAtti = false;
+  private onceki: Girdi = BOS;
+  private birikim = 0;
+  private olaylar: Olay[] = [];
+  private makara?: Yer;
+  private tasiyan?: Yer;
+  private sapkaTasiyan?: Yer;
+
+  constructor(readonly b: Bolum) {
+    this.yerler = b.yerler.map((y) => ({ ...y }));
+    this.makara = this.yerler.find((y) => y.tur === 'hareketli');
+    this.harfler = b.harfler.map(() => false);
+    this.yerlestir();
+  }
+
+  /** Biriken olayları verir ve listeyi boşaltır. */
+  al(): Olay[] { const o = this.olaylar; this.olaylar = []; return o; }
+
+  /** Geçen gerçek süreyi sabit adımlara böler. Takılan karede en çok 0,1 saniye ilerler. */
+  ilerle(sn: number, g: Girdi) {
+    this.birikim += Math.min(sn, 0.1);
+    while (this.birikim >= ADIM) { this.adim(g); this.birikim -= ADIM; }
+  }
+
+  adim(g: Girdi) {
+    this.t += ADIM;
+    this.durumSuresi += ADIM;
+    this.makaraIlerle();
+    const zb = g.zipla && !this.onceki.zipla, sb = g.sapka && !this.onceki.sapka;
+    this.onceki = { ...g };
+    if (this.durum === 'yakalandi' || this.durum === 'dustu') {
+      if (this.durumSuresi >= SURE[this.durum]) this.dogur();
+      return;
+    }
+    if (this.durum === 'bitti') g = BOS;
+    this.m.atis += ADIM; this.m.cikis += ADIM;
+    if (this.durum === 'oyun' && sb) this.sapkaBas();
+    this.hareket(g, zb && this.durum === 'oyun');
+    this.sapkaIlerle();
+    this.elIlerle();
+    this.topla();
+    if (this.durum === 'oyun' && this.m.y > DUSME_SINIRI) this.gec('dustu');
+    if (this.durum === 'oyun' && this.m.x >= this.b.bitis && this.m.yerde) { this.sapkaDon(false); this.gec('bitti'); }
+  }
+
+  private gec(d: 'yakalandi' | 'dustu' | 'bitti') {
+    this.durum = d; this.durumSuresi = 0; this.olaylar.push(d);
+    if (d !== 'bitti') this.yakalanma++;
+  }
+
+  private yerlestir() {
+    const b = this.b.bayraklar[this.bayrak];
+    Object.assign(this.m, { x: b.x, y: b.y, vx: 0, vy: 0, yon: 1, yerde: true, atis: 9, cikis: 9 });
+    Object.assign(this.s, { durum: 'basta', vx: 0, vy: 0, sure: 0 });
+    Object.assign(this.e, { durum: 'yok', t: 0, havuz: -1, bekle: 0.8, tuttu: false });
+    this.havadaAtti = false; this.hos = HOSGORU; this.tampon = 0; this.tasiyan = this.sapkaTasiyan = undefined;
+  }
+
+  private dogur() { this.yerlestir(); this.durum = 'oyun'; this.durumSuresi = 0; this.olaylar.push('dogdu'); }
+
+  private makaraIlerle() {
+    if (!this.makara) return;
+    const { x0, x1, hiz, bekle } = this.b.makara, yol = (x1 - x0) / hiz, p = this.t % (2 * (yol + bekle));
+    const x = p < bekle ? x0 : p < bekle + yol ? x0 + (p - bekle) * hiz : p < 2 * bekle + yol ? x1 : x1 - (p - 2 * bekle - yol) * hiz;
+    const dx = x - this.makara.x;
+    this.makara.x = x;
+    if (this.tasiyan === this.makara && this.durum === 'oyun') this.m.x += dx;
+    if (this.sapkaTasiyan === this.makara && this.s.durum === 'yerde') this.s.x += dx;
+  }
+
+  // --- Mualla ---
+
+  private hareket(g: Girdi, ziplaBasildi: boolean) {
+    const m = this.m, yon = (g.sag ? 1 : 0) - (g.sol ? 1 : 0);
+    if (yon) m.yon = yon;
+    const ivme = yon ? (m.yerde ? IVME.yer : IVME.hava) : m.yerde ? IVME.durYer : IVME.durHava;
+    m.vx = yaklas(m.vx, yon * KOSU, ivme * ADIM);
+    this.hos = m.yerde ? HOSGORU : this.hos - ADIM;
+    this.tampon = ziplaBasildi ? TAMPON : this.tampon - ADIM;
+    if (this.tampon > 0 && this.hos > 0) {
+      m.vy = -V0; m.yerde = false; this.kesilir = true; this.hos = this.tampon = 0; this.tasiyan = undefined;
+      this.olaylar.push('zipla');
+    }
+    const carpan = m.vy < 0 ? (this.kesilir && !g.zipla ? KES_CARPAN : 1) : DUS_CARPAN;
+    m.vy = Math.min(EN_HIZLI_DUSUS, m.vy + G * carpan * ADIM);
+
+    m.x += m.vx * ADIM;
+    for (const y of this.yerler) if (kati(y) && this.kesisir(m.x, m.y, y)) {
+      m.x = m.x < y.x + y.en / 2 ? y.x - YARI : y.x + y.en + YARI; m.vx = 0;
+    }
+    if (m.x < YARI - 200) m.x = YARI - 200;
+
+    const once = m.y, havada = !m.yerde;
+    m.y += m.vy * ADIM; m.yerde = false;
+    if (m.vy >= 0) {
+      let ust: Yer | undefined;
+      for (const y of this.yerler) if (m.x + YARI > y.x + 0.01 && m.x - YARI < y.x + y.en - 0.01 && once <= y.y + 0.01 && m.y >= y.y && (!ust || y.y < ust.y)) ust = y;
+      if (ust) {
+        m.y = ust.y; m.vy = 0; m.yerde = true; this.tasiyan = ust; this.havadaAtti = false; this.kesilir = false;
+        if (havada) this.olaylar.push('indi');
+      } else this.tasiyan = undefined;
+    } else for (const y of this.yerler) if (kati(y) && this.kesisir(m.x, m.y, y)) { m.y = y.y + y.boy + BOY; m.vy = 0; }
+  }
+
+  private kesisir(x: number, y: number, k: Yer) {
+    return x + YARI > k.x + 0.01 && x - YARI < k.x + k.en - 0.01 && y > k.y + 0.01 && y - BOY < k.y + k.boy - 0.01;
+  }
+
+  // --- Şapka ---
+
+  private sapkaBas() {
+    const { m, s } = this;
+    if (s.durum === 'basta') {
+      if (!m.yerde) { if (this.havadaAtti) return; this.havadaAtti = true; }
+      Object.assign(s, { durum: 'ucuyor', x: m.x + m.yon * 8, y: m.y - SAPKA.elYuksekligi, vx: m.yon * SAPKA.vx, vy: -SAPKA.vy, sure: 0 });
+      this.sapkaTasiyan = undefined; m.atis = 0; this.olaylar.push('at');
+      return;
+    }
+    const elde = s.durum === 'elde', yer = this.bosYer(s.x, s.y);
+    m.x = yer.x; m.y = yer.y; m.vy = -FIRLA_HIZI; m.vx = 0; m.yerde = false; m.cikis = 0;
+    this.kesilir = false; this.hos = 0; this.tampon = 0; this.tasiyan = undefined;
+    s.durum = 'basta'; this.olaylar.push('cik');
+    if (elde || this.e.durum === 'oyalanir') this.elIrkil();
+  }
+
+  /** Mualla'nın sığdığı en yakın nokta. */
+  private bosYer(x: number, y: number) {
+    const dolu = (a: number, b: number) => this.yerler.some((k) => kati(k) && this.kesisir(a, b, k));
+    for (let r = 0; r <= 64; r += 4) for (const [a, b] of [[0, 0], [0, -1], [-1, 0], [1, 0], [-1, -1], [1, -1]]) {
+      if (!dolu(x + a * r, y + b * r)) return { x: x + a * r, y: y + b * r };
+    }
+    return { x: this.m.x, y: this.m.y };
+  }
+
+  private sapkaDon(duyur = true) {
+    if (this.s.durum === 'basta') return;
+    this.s.durum = 'basta'; this.sapkaTasiyan = undefined;
+    if (duyur) this.olaylar.push('sapkaDondu');
+  }
+
+  private sapkaIlerle() {
+    const s = this.s;
+    if (s.durum === 'basta') { s.x = this.m.x; s.y = this.m.y; return; }
+    if (s.durum === 'elde') return;
+    s.sure += ADIM;
+    if (s.durum === 'yerde') { if (s.sure > SAPKA.omur) this.sapkaDon(); return; }
+    s.vy += SAPKA.g * ADIM;
+    s.x += s.vx * ADIM;
+    for (const y of this.yerler) if (kati(y) && s.x + SAPKA.yari > y.x && s.x - SAPKA.yari < y.x + y.en && s.y > y.y + 0.01 && s.y - SAPKA.boy < y.y + y.boy) {
+      s.x = s.x < y.x + y.en / 2 ? y.x - SAPKA.yari : y.x + y.en + SAPKA.yari; s.vx *= -0.3; this.olaylar.push('sapkaSekti');
+    }
+    const once = s.y;
+    s.y += s.vy * ADIM;
+    if (s.vy > 0) for (const y of this.yerler) if (s.x + 8 > y.x && s.x - 8 < y.x + y.en && once <= y.y + 0.01 && s.y >= y.y) {
+      s.y = y.y; s.vx = s.vy = 0; s.durum = 'yerde'; s.sure = 0; this.sapkaTasiyan = y; this.olaylar.push('sapkaKondu'); break;
+    }
+    if (s.y > DUSME_SINIRI || Math.abs(s.x - this.m.x) > SAPKA.enUzak) this.sapkaDon();
+  }
+
+  // --- Eldiven: her zaman şapkanın olduğu yere gider ---
+
+  private get hedef() { return this.s.durum === 'basta' ? { x: this.m.x, y: this.m.y, vx: this.m.vx } : { x: this.s.x, y: this.s.y, vx: this.s.vx }; }
+
+  private el(d: ElDurumu, olay?: Olay) { this.e.durum = d; this.e.t = 0; if (olay) this.olaylar.push(olay); }
+
+  private elIrkil() {
+    this.e.tuttu = false;
+    this.olaylar.push('irkildi');
+    if (this.e.durum !== 'oyalanir') this.el('cekilir'); else this.e.t = 0;
+  }
+
+  private elIlerle() {
+    const e = this.e, s = this.s;
+    if (this.durum !== 'oyun') return;
+    e.t += ADIM;
+    if (e.durum === 'kovala' || e.durum === 'oyalanir') return this.kovala();
+    if (this.m.x >= this.b.kacis) { e.x = this.m.x - EL.kovalaGeri; e.y = 440; e.tuttu = false; if (s.durum === 'elde') s.durum = 'yerde'; return this.el('kovala', 'kovala'); }
+    const h = this.b.havuzlar[e.havuz], hedef = this.hedef;
+    switch (e.durum) {
+      case 'yok': {
+        e.bekle -= ADIM;
+        const i = this.b.havuzlar.findIndex((p) => hedef.x >= p.x && hedef.x <= p.x + p.en);
+        if (i >= 0 && e.bekle <= 0) { e.havuz = i; e.x = hedef.x; e.y = this.zeminde(hedef.x); this.el('golge', 'golge'); }
+        break;
+      }
+      case 'golge': {
+        const onde = hedef.x + hedef.vx * EL.iner;
+        if (hedef.x > h.x - 60 && hedef.x < h.x + h.en + 60) e.x = sinirla(onde, h.x + 20, h.x + h.en - 20);
+        if (e.t >= h.golge) this.el('iner');
+        break;
+      }
+      case 'iner': {
+        if (e.t < EL.iner) break;
+        // Işığın dışındaki hiçbir şeye dokunmaz.
+        const isikta = (x: number) => x > h.x - 6 && x < h.x + h.en + 6 && Math.abs(x - e.x) < EL.kavrama;
+        if (s.durum !== 'basta' && isikta(s.x)) {
+          Object.assign(s, { durum: 'elde', x: e.x, y: e.y, vx: 0, vy: 0, sure: 0 }); e.tuttu = true; this.el('yoklar', 'elBuldu');
+        } else if (s.durum === 'basta' && isikta(this.m.x)) this.gec('yakalandi');
+        else this.el('yoklar', 'elIndi');
+        break;
+      }
+      case 'yoklar':
+        if (e.t < (e.tuttu ? EL.yoklar : EL.bosYoklar)) break;
+        // Bırakılan şapka, Eldiven yeniden uzanmadan Mualla'ya döner.
+        if (s.durum === 'elde') { s.durum = 'yerde'; s.sure = SAPKA.omur - 1; }
+        e.tuttu = false; this.el('cekilir');
+        break;
+      case 'cekilir':
+        if (e.t >= EL.cekilir) { e.bekle = EL.bekle; this.el('yok'); }
+    }
+  }
+
+  private zeminde(x: number) { return Math.min(...this.yerler.filter((y) => y.tur === 'zemin' && x >= y.x && x <= y.x + y.en).map((y) => y.y), 900); }
+
+  private kovala() {
+    const e = this.e, s = this.s, m = this.m;
+    if (e.durum === 'oyalanir') { if (e.t >= EL.oyalanir) { this.sapkaDon(); this.el('kovala'); } return; }
+    const hedef = this.hedef;
+    // Mualla'nın ensesinden ayrılmaz; ama şapka başka yerdeyse şapkaya gider, sonra hızla yetişir.
+    const geride = s.durum === 'basta' && m.x - e.x > EL.kovalaEnUzak;
+    e.x = geride ? Math.max(e.x + EL.yetisHizi * ADIM, m.x - 420) : yaklas(e.x, hedef.x, EL.kovalaHizi * ADIM);
+    if (s.durum === 'yerde' && Math.abs(s.x - e.x) < 30) return this.el('oyalanir', 'oyalandi');
+    if (s.durum === 'basta' && Math.abs(m.x - e.x) < EL.kavrama) this.gec('yakalandi');
+  }
+
+  // --- Harfler ve bayraklar ---
+
+  private topla() {
+    const { m, s } = this;
+    this.b.harfler.forEach((h, i) => {
+      if (this.harfler[i]) return;
+      const degdi = Math.abs(h.x - m.x) < 32 && h.y > m.y - BOY - 16 && h.y < m.y + 16;
+      const sapka = s.durum === 'ucuyor' && Math.abs(h.x - s.x) < 30 && Math.abs(h.y - s.y + 9) < 30;
+      if (degdi || sapka) { this.harfler[i] = true; this.olaylar.push('harf'); }
+    });
+    const b = this.b.bayraklar[this.bayrak + 1];
+    if (b && m.yerde && m.x >= b.x && Math.abs(m.y - b.y) < 4) { this.bayrak++; this.olaylar.push('bayrak'); }
+  }
+}

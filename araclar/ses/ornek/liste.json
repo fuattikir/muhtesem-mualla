@@ -1,0 +1,488 @@
+[
+ {
+  "calgi": "arp",
+  "ad": "arp_A2.flac",
+  "midi": 44.97,
+  "guven": 1
+ },
+ {
+  "calgi": "arp",
+  "ad": "arp_A4.flac",
+  "midi": 68.91,
+  "guven": 1
+ },
+ {
+  "calgi": "arp",
+  "ad": "arp_B3.flac",
+  "midi": 58.88,
+  "guven": 1
+ },
+ {
+  "calgi": "arp",
+  "ad": "arp_C3.flac",
+  "midi": 47.97,
+  "guven": 1
+ },
+ {
+  "calgi": "arp",
+  "ad": "arp_C5.flac",
+  "midi": 71.88,
+  "guven": 1
+ },
+ {
+  "calgi": "arp",
+  "ad": "arp_D4.flac",
+  "midi": 61.88,
+  "guven": 1
+ },
+ {
+  "calgi": "arp",
+  "ad": "arp_E3.flac",
+  "midi": 51.97,
+  "guven": 1
+ },
+ {
+  "calgi": "arp",
+  "ad": "arp_E5.flac",
+  "midi": 75.88,
+  "guven": 1
+ },
+ {
+  "calgi": "arp",
+  "ad": "arp_F4.flac",
+  "midi": 65,
+  "guven": 1
+ },
+ {
+  "calgi": "arp",
+  "ad": "arp_G3.flac",
+  "midi": 54.94,
+  "guven": 1
+ },
+ {
+  "calgi": "bas",
+  "ad": "bas_As0.flac",
+  "midi": 34.03,
+  "guven": 0.98
+ },
+ {
+  "calgi": "bas",
+  "ad": "bas_C1.flac",
+  "midi": 36.03,
+  "guven": 0.97
+ },
+ {
+  "calgi": "bas",
+  "ad": "bas_Cs2.flac",
+  "midi": 48.97,
+  "guven": 0.66
+ },
+ {
+  "calgi": "bas",
+  "ad": "bas_D1.flac",
+  "midi": 38.03,
+  "guven": 0.99
+ },
+ {
+  "calgi": "bas",
+  "ad": "bas_E2.flac",
+  "midi": 52.06,
+  "guven": 0.88
+ },
+ {
+  "calgi": "bas",
+  "ad": "bas_Fs1.flac",
+  "midi": 42.09,
+  "guven": 0.86
+ },
+ {
+  "calgi": "bas",
+  "ad": "bas_Gs1.flac",
+  "midi": 44,
+  "guven": 0.95
+ },
+ {
+  "calgi": "celik",
+  "ad": "celik_C5.flac",
+  "midi": 84,
+  "guven": 1
+ },
+ {
+  "calgi": "celik",
+  "ad": "celik_C6.flac",
+  "midi": 96,
+  "guven": 1
+ },
+ {
+  "calgi": "celik",
+  "ad": "celik_G4.flac",
+  "midi": 79,
+  "guven": 1
+ },
+ {
+  "calgi": "celik",
+  "ad": "celik_G5.flac",
+  "midi": 91,
+  "guven": 1
+ },
+ {
+  "calgi": "fagot",
+  "ad": "fagot_A2.flac",
+  "midi": 57,
+  "guven": 1
+ },
+ {
+  "calgi": "fagot",
+  "ad": "fagot_C2.flac",
+  "midi": 48,
+  "guven": 1
+ },
+ {
+  "calgi": "fagot",
+  "ad": "fagot_C3.flac",
+  "midi": 60,
+  "guven": 1
+ },
+ {
+  "calgi": "fagot",
+  "ad": "fagot_E2.flac",
+  "midi": 52,
+  "guven": 1
+ },
+ {
+  "calgi": "fagot",
+  "ad": "fagot_E3.flac",
+  "midi": 64,
+  "guven": 1
+ },
+ {
+  "calgi": "fagot",
+  "ad": "fagot_G2.flac",
+  "midi": 55,
+  "guven": 1
+ },
+ {
+  "calgi": "fagot",
+  "ad": "fagot_G3.flac",
+  "midi": 67,
+  "guven": 1
+ },
+ {
+  "calgi": "fagotu",
+  "ad": "fagotu_C2.flac",
+  "midi": 48,
+  "guven": 1
+ },
+ {
+  "calgi": "fagotu",
+  "ad": "fagotu_C3.flac",
+  "midi": 60,
+  "guven": 1
+ },
+ {
+  "calgi": "fagotu",
+  "ad": "fagotu_Ds3.flac",
+  "midi": 63.03,
+  "guven": 1
+ },
+ {
+  "calgi": "fagotu",
+  "ad": "fagotu_G2.flac",
+  "midi": 55,
+  "guven": 1
+ },
+ {
+  "calgi": "keman",
+  "ad": "keman_A3.flac",
+  "midi": 57.06,
+  "guven": 0.96
+ },
+ {
+  "calgi": "keman",
+  "ad": "keman_A4.flac",
+  "midi": 69.06,
+  "guven": 0.99
+ },
+ {
+  "calgi": "keman",
+  "ad": "keman_C4.flac",
+  "midi": 60.27,
+  "guven": 0.99
+ },
+ {
+  "calgi": "keman",
+  "ad": "keman_C5.flac",
+  "midi": 72,
+  "guven": 1
+ },
+ {
+  "calgi": "keman",
+  "ad": "keman_E4.flac",
+  "midi": 64.03,
+  "guven": 1
+ },
+ {
+  "calgi": "keman",
+  "ad": "keman_E5.flac",
+  "midi": 76.09,
+  "guven": 0.98
+ },
+ {
+  "calgi": "keman",
+  "ad": "keman_G3.flac",
+  "midi": 54.94,
+  "guven": 0.99
+ },
+ {
+  "calgi": "keman",
+  "ad": "keman_G4.flac",
+  "midi": 67,
+  "guven": 0.97
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_As2.flac",
+  "midi": 58,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_As3.flac",
+  "midi": 70.03,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_As4.flac",
+  "midi": 82.06,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_D2.flac",
+  "midi": 50.03,
+  "guven": 0.99
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_D3.flac",
+  "midi": 62.03,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_D4.flac",
+  "midi": 74.03,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_D5.flac",
+  "midi": 86.06,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_F2.flac",
+  "midi": 53,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_F3.flac",
+  "midi": 65.06,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnet",
+  "ad": "klarnet_F4.flac",
+  "midi": 77.06,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnetk",
+  "ad": "klarnetk_As2.flac",
+  "midi": 57.55,
+  "guven": 0.99
+ },
+ {
+  "calgi": "klarnetk",
+  "ad": "klarnetk_As3.flac",
+  "midi": 69.85,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnetk",
+  "ad": "klarnetk_As4.flac",
+  "midi": 81.97,
+  "guven": 0.99
+ },
+ {
+  "calgi": "klarnetk",
+  "ad": "klarnetk_D2.flac",
+  "midi": 49.7,
+  "guven": 0.96
+ },
+ {
+  "calgi": "klarnetk",
+  "ad": "klarnetk_D3.flac",
+  "midi": 61.67,
+  "guven": 0.99
+ },
+ {
+  "calgi": "klarnetk",
+  "ad": "klarnetk_D4.flac",
+  "midi": 73.76,
+  "guven": 0.94
+ },
+ {
+  "calgi": "klarnetk",
+  "ad": "klarnetk_D5.flac",
+  "midi": 86,
+  "guven": 1
+ },
+ {
+  "calgi": "klarnetk",
+  "ad": "klarnetk_F2.flac",
+  "midi": 52.67,
+  "guven": 0.96
+ },
+ {
+  "calgi": "ksilofon",
+  "ad": "ksilofon_C4.flac",
+  "midi": 72.09,
+  "guven": 0.99
+ },
+ {
+  "calgi": "ksilofon",
+  "ad": "ksilofon_C5.flac",
+  "midi": 84.15,
+  "guven": 1
+ },
+ {
+  "calgi": "ksilofon",
+  "ad": "ksilofon_C6.flac",
+  "midi": 96.15,
+  "guven": 1
+ },
+ {
+  "calgi": "ksilofon",
+  "ad": "ksilofon_G3.flac",
+  "midi": 66.97,
+  "guven": 0.99
+ },
+ {
+  "calgi": "ksilofon",
+  "ad": "ksilofon_G4.flac",
+  "midi": 79.18,
+  "guven": 1
+ },
+ {
+  "calgi": "ksilofon",
+  "ad": "ksilofon_G5.flac",
+  "midi": 91,
+  "guven": 0.98
+ },
+ {
+  "calgi": "piyano",
+  "ad": "piyano_014.flac",
+  "midi": 49,
+  "guven": 1
+ },
+ {
+  "calgi": "piyano",
+  "ad": "piyano_016.flac",
+  "midi": 53,
+  "guven": 1
+ },
+ {
+  "calgi": "piyano",
+  "ad": "piyano_018.flac",
+  "midi": 57.03,
+  "guven": 1
+ },
+ {
+  "calgi": "piyano",
+  "ad": "piyano_020.flac",
+  "midi": 61.03,
+  "guven": 1
+ },
+ {
+  "calgi": "piyano",
+  "ad": "piyano_022.flac",
+  "midi": 65,
+  "guven": 1
+ },
+ {
+  "calgi": "piyano",
+  "ad": "piyano_024.flac",
+  "midi": 69,
+  "guven": 1
+ },
+ {
+  "calgi": "piyano",
+  "ad": "piyano_026.flac",
+  "midi": 73.06,
+  "guven": 1
+ },
+ {
+  "calgi": "titrek",
+  "ad": "titrek_A3.flac",
+  "midi": 68.97,
+  "guven": 0.97
+ },
+ {
+  "calgi": "titrek",
+  "ad": "titrek_B2.flac",
+  "midi": 59.09,
+  "guven": 0.92
+ },
+ {
+  "calgi": "titrek",
+  "ad": "titrek_C4.flac",
+  "midi": 72,
+  "guven": 0.99
+ },
+ {
+  "calgi": "titrek",
+  "ad": "titrek_D3.flac",
+  "midi": 61.97,
+  "guven": 0.86
+ },
+ {
+  "calgi": "titrek",
+  "ad": "titrek_G2.flac",
+  "midi": 54.97,
+  "guven": 0.79
+ },
+ {
+  "calgi": "trompet",
+  "ad": "trompet_A2.flac",
+  "midi": 56.79,
+  "guven": 0.92
+ },
+ {
+  "calgi": "trompet",
+  "ad": "trompet_As3.flac",
+  "midi": 70.06,
+  "guven": 0.99
+ },
+ {
+  "calgi": "trompet",
+  "ad": "trompet_C3.flac",
+  "midi": 60.21,
+  "guven": 0.91
+ },
+ {
+  "calgi": "trompet",
+  "ad": "trompet_D4.flac",
+  "midi": 74.09,
+  "guven": 0.99
+ },
+ {
+  "calgi": "trompet",
+  "ad": "trompet_Ds3.flac",
+  "midi": 63.03,
+  "guven": 0.98
+ }
+]

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Muhteşem Mualla</title>
+<meta name="claude:search" content="Yan ekranda oynanan 2D platform oyunu. Şapkasını atıp içinden çıkan bir sihirbaz tavşanı yönetirsin. Eski sahne afişleri gibi petrol yeşili, gül ve safran renklerinde. Telefonda dokunmatik düğmeler, bilgisayarda klavye.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mualla">
+<meta name="theme-color" content="#0E5552">
+<link rel="icon" href="simge.png">
+<link rel="apple-touch-icon" href="simge.png">
+</head>
+<body>
+<div id="oyun"></div>
+<div id="dokunma" aria-hidden="true">
+  <div class="dugme" data-dugme="sol" hidden><svg viewBox="0 0 64 64"><path d="M39 16 22 32l17 16"/></svg></div>
+  <div class="dugme" data-dugme="sag" hidden><svg viewBox="0 0 64 64"><path d="m25 16 17 16-17 16"/></svg></div>
+  <div class="dugme" data-dugme="sapka" hidden><svg viewBox="0 0 64 64" class="sapka"><path d="M19 42c1-9 0-16-2-23 10-4 20-4 30 0-2 7-3 14-2 23z"/><path class="serit" d="M18.4 30c9 3 18 3 27.200 0l-.4 7c-9 3-17 3-26 0z"/><path d="M8 41c14 7 34 7 48 0-6-3-42-3-48 0z"/></svg></div>
+  <div class="dugme" data-dugme="zipla" hidden><svg viewBox="0 0 64 64"><path d="m16 39 16-17 16 17"/></svg></div>
+</div>
+<button id="ses" type="button" aria-label="Sesi kapat" hidden><svg viewBox="0 0 32 32"><path class="dolu" d="M5 12h5l7-6v20l-7-6H5z"/><path class="dalga" d="M21 11c3 3 3 7 0 10M24 7c6 5 6 13 0 18"/><path class="carpi" d="m21 12 8 8m0-8-8 8"/></svg></button>
+<button id="gec" type="button" hidden>Geç</button>
+<main id="giris">
+  <img class="kapak" src="resim/kapak.webp" alt="" width="300" height="422">
+  <h1><img src="resim/baslik.webp" alt="Muhteşem Mualla" width="420" height="170"></h1>
+  <button id="basla" type="button" disabled>Yükleniyor</button>
+  <p id="ipucu"></p>
+</main>
+<section id="bitis" aria-labelledby="bitisBaslik" hidden>
+  <img id="afis" src="resim/afis.webp" alt="Bölümün afişi: Mualla şapkadan çıkıyor" width="300" height="420">
+  <div>
+    <h1 id="bitisBaslik">Şapkadan Tavşan</h1>
+    <p id="bitisHarf" class="harfler"></p>
+    <p id="bitisYazi"></p>
+    <button id="tekrar" type="button">Tekrar oyna</button>
+  </div>
+</section>
+<div id="cevir" role="alert"><svg viewBox="0 0 96 96"><rect x="32" y="14" width="32" height="58" rx="6"/><path d="M74 40a30 30 0 0 1-14 34m0-12v12h12"/></svg><p>Telefonu yan çevir</p></div>
+<script type="module" src="/src/ana.ts"></script>
+</body>
+</html>

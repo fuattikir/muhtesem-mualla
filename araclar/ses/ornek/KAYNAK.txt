@@ -1,0 +1,3 @@
+Bu klasördeki çalgı kayıtları VSCO 2 Community Edition kütüphanesindendir (Versilian Studios).
+Lisans: CC0 1.0. https://github.com/sgossner/VSCO-2-CE
+Kayıtlar kırpılmış ve düzeyleri eşitlenmiştir.

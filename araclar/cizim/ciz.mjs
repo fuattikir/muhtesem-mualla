@@ -1,0 +1,49 @@
+// Bütün resimleri üretir: node araclar/cizim/ciz.mjs
+// Çizimler Chrome'da resme çevrilir, boşlukları kırpılır ve public/resim içine WebP olarak yazılır.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const burasi = path.dirname(fileURLToPath(import.meta.url)), hedef = path.resolve(burasi, '../../public/resim');
+fs.mkdirSync(hedef, { recursive: true });
+const tarayici = await chromium.launch({ channel: 'chrome' });
+const sayfa = await tarayici.newPage();
+sayfa.on('pageerror', (e) => console.error('SAYFA HATASI', e.message));
+await sayfa.setContent('<!DOCTYPE html><body></body>');
+const kod = ['kit.js', 'mualla.js', 'kareler.js', 'dekor.js'].map((f) => fs.readFileSync(path.join(burasi, f), 'utf8')).join('\n');
+await sayfa.addScriptTag({ content: `${kod}\nwindow.CIZIM={simge,KARELER,KARE,kareCiz,sapkaYeri,DEKOR,BUYUK,TANIM};` });
+
+const sonuc = await sayfa.evaluate(async () => {
+  const { simge, KARELER, KARE, kareCiz, sapkaYeri, DEKOR, BUYUK, TANIM } = window.CIZIM, PX = 3;
+  const resim = (en, boy, s, px) => new Promise((tamam, hata) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${en * px}" height="${boy * px}" viewBox="0 0 ${en} ${boy}">${TANIM}${s}</svg>`;
+    const i = new Image(); i.onload = () => { const c = new OffscreenCanvas(Math.round(en * px), Math.round(boy * px)); c.getContext('2d', { willReadFrequently: true }).drawImage(i, 0, 0); URL.revokeObjectURL(i.src); tamam(c); };
+    i.onerror = () => hata(new Error('çizilemedi')); i.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  });
+  const b64 = async (c, q) => { const b = new Uint8Array(await (await c.convertToBlob({ type: 'image/webp', quality: q })).arrayBuffer()); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+  const kirp = (c) => { const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let a = w, b = h, e = -1, f = -1; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 3) { if (x < a) a = x; if (x > e) e = x; if (y < b) b = y; if (y > f) f = y; } return { x: a, y: b, w: e - a + 1, h: f - b + 1 }; };
+  const atlas = async (isler, en, q) => {
+    const parcalar = await Promise.all(isler.map(async ([ad, w, h, s, kirpma]) => { const c = await resim(w, h, s, PX); return { ad, c, k: kirpma ? kirp(c) : { x: 0, y: 0, w: c.width, h: c.height } }; }));
+    parcalar.sort((a, b) => b.k.h - a.k.h); let x = 2, y = 2, sira = 0;
+    for (const p of parcalar) { if (x + p.k.w + 2 > en) { x = 2; y += sira + 4; sira = 0; } p.x = x; p.y = y; x += p.k.w + 4; sira = Math.max(sira, p.k.h); }
+    const boy = y + sira + 2, tuval = new OffscreenCanvas(en, boy), g = tuval.getContext('2d'), frames = {};
+    for (const p of parcalar) { g.drawImage(p.c, p.k.x, p.k.y, p.k.w, p.k.h, p.x, p.y, p.k.w, p.k.h); frames[p.ad] = { frame: { x: p.x, y: p.y, w: p.k.w, h: p.k.h }, rotated: false, trimmed: true, spriteSourceSize: { x: p.k.x, y: p.k.y, w: p.k.w, h: p.k.h }, sourceSize: { w: p.c.width, h: p.c.height } }; }
+    return { json: { frames, meta: { app: 'ciz.mjs', size: { w: en, h: boy }, scale: PX } }, webp: await b64(tuval, q), en, boy };
+  };
+  const mIs = [], yer = {}, sayilar = {};
+  for (const [ad, liste] of Object.entries(KARELER)) { sayilar[ad] = liste.length; liste.forEach((p, i) => { mIs.push([`${ad}${i}`, KARE.en, KARE.boy, kareCiz(p), true]); yer[`${ad}${i}`] = sapkaYeri(p); }); }
+  const [mualla, dekor, ...buyukler] = await Promise.all([atlas(mIs, 3072, 0.88), atlas(Object.entries(DEKOR).map(([ad, [w, h, s]]) => [ad, w, h, s, !/^(zemin|isik)/.test(ad)]), 3072, 0.88),
+    ...Object.entries(BUYUK).map(async ([ad, [w, h, s, px, q = 0.84]]) => ({ ad, webp: await b64(await resim(w, h, s, px), q) }))]);
+  const ic = await resim(180, 180, simge(), 3), sb = new Uint8Array(await (await ic.convertToBlob({ type: 'image/png' })).arrayBuffer());
+  return { simge: btoa(Array.from(sb, (v) => String.fromCharCode(v)).join('')), mualla, dekor, buyukler, bilgi: { sayilar, sapka: yer, kare: KARE } };
+});
+await tarayici.close();
+
+const yazB = (ad, b) => { const v = Buffer.from(b, 'base64'); fs.writeFileSync(path.join(hedef, ad), v); return v.length; };
+fs.writeFileSync(path.resolve(hedef, '../simge.png'), Buffer.from(sonuc.simge, 'base64'));
+let toplam = 0;
+for (const ad of ['mualla', 'dekor']) { const a = sonuc[ad]; const n = yazB(`${ad}.webp`, a.webp); toplam += n; fs.writeFileSync(path.join(hedef, `${ad}.json`), JSON.stringify(a.json)); console.log(ad, `${a.en}x${a.boy}`, Object.keys(a.json.frames).length, 'parça', (n / 1024).toFixed(0), 'KB'); }
+for (const b of sonuc.buyukler) { const n = yazB(`${b.ad}.webp`, b.webp); toplam += n; console.log(b.ad, (n / 1024).toFixed(0), 'KB'); }
+fs.writeFileSync(path.resolve(burasi, '../../src/sahne/kareler.json'), JSON.stringify(sonuc.bilgi));
+console.log('toplam', (toplam / 1048576).toFixed(2), 'MB');
