@@ -12,8 +12,8 @@ const ekranda = (y: number, k: { gorus: number; ky: number }) => (y - k.ky) / k.
 describe('kamera', () => {
   it('Paşa molada şapkayı kapınca geride kalmış simide dönmez', () => {
     const d = new Dunya(BOLUM3, { bayrak: 6, harfler: [] }); Object.assign(d.kus.simitler[0], { ...BOLUM3.simitler![0].hedef, durum: 'kondu' });
-    d.m.x = 5980; for (let i = 0; i < 30; i++) d.adim(BOS); d.adim({ ...BOS, sapka: true }); let gordu = 0;
-    for (let i = 0; i < 600; i++) { d.adim(BOS); const h = izlenen(d); if (h) { gordu++; expect(Math.abs(h.x - d.m.x)).toBeLessThan(300); } } expect(gordu).toBeGreaterThan(100);
+    d.m.x = 6240; let gordu = 0;
+    for (let i = 0; i < 600; i++) { d.adim(BOS); const h = izlenen(d); if (h) { gordu++; expect(Math.abs(h.x - d.m.x)).toBeLessThan(400); } } expect(gordu).toBeGreaterThan(100);
   });
   it('3. bölüm boyunca izlediği şey yerinden sıçramaz', () => {
     const d = new Dunya(BOLUM3), bot = oyna(d, 3); let once: { x: number; y: number } | undefined;

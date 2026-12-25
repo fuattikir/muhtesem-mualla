@@ -31,7 +31,7 @@ export class KusCizim {
     if (d.kus.pasa) this.pasa = im('pasa0', 7.5, OLCEK * 1.14);
   }
 
-  urktu(pasa: boolean, x: number, y: number) { if (pasa) this.saskin = 0.9; for (let i = 0; i < (pasa ? 9 : 6); i++) { const a = Math.random() * Math.PI * 2; this.p.at('tuy', x, y, { vx: Math.cos(a) * 90, vy: Math.sin(a) * 70 - 50, ag: 130, omur: 0.9 + Math.random() * 0.5, don: Math.random() * 400 - 200, olcek: 0.7, derinlik: 8 }); } }
+  urktu(pasa: boolean, x: number, y: number, takla = pasa) { if (pasa) this.saskin = takla ? 0.9 : 0.38; for (let i = 0; i < (pasa ? 9 : 6); i++) { const a = Math.random() * Math.PI * 2; this.p.at('tuy', x, y, { vx: Math.cos(a) * 90, vy: Math.sin(a) * 70 - 50, ag: 130, omur: 0.9 + Math.random() * 0.5, don: Math.random() * 400 - 200, olcek: 0.7, derinlik: 8 }); } }
 
   ciz(t: number, dt: number, kx: number, ky: number, en: number) {
     const { d } = this, mx = d.m.x;
@@ -53,14 +53,14 @@ export class KusCizim {
     const p = d.kus.pasa, g = this.pasa; if (!p || !g) return;
     // Paşa'nın aklı simitte.
     const istiyor = !this.pasaElle && p.durum !== 'gelir' && d.kus.simitler.some((q) => q.durum === 'asili' && Math.abs(q.x - p.x) < 420); this.dusunce!.setVisible(istiyor).setPosition(p.x + 14, p.y - 44).setScale(PX * (1 + 0.05 * Math.sin(t * 4)));
-    const e = this.pasaElle, x = e?.x ?? p.x, y = e?.y ?? p.y, ucar = e ? e.ucar : p.durum === 'gelir' || p.durum === 'tasir' || p.durum === 'doner';
-    this.pasaYon = e ? e.yon : Math.abs(p.vx) > 20 ? Math.sign(p.vx) : mx < x ? -1 : 1; this.saskin = Math.max(0, this.saskin - dt); const c = Math.sin(t * 27);
-    g.setFrame(ucar ? (c > 0 ? 'pasa2' : 'pasa3') : Math.sin(t * 2.1) > 0.4 ? 'pasa1' : 'pasa0').setFlipX(this.pasaYon > 0).setPosition(x + (this.saskin > 0 ? Math.sin(t * 60) * 2 : 0), y - (ucar ? c * 2.5 : 0)).setScale(PX * OLCEK * 1.14 * (e?.k ?? 1)).setAngle(this.saskin > 0.4 ? (0.9 - this.saskin) * 720 * this.pasaYon : 0);
+    const e = this.pasaElle, x = e?.x ?? p.x, y = e?.y ?? p.y, ucar = e ? e.ucar : p.durum === 'gelir' || p.durum === 'tasir' || p.durum === 'doner' || p.durum === 'binek' || (p.durum === 'tutar' && d.b.pasa?.[p.sahne].ucus !== undefined), binek = !e && p.durum === 'binek';
+    this.pasaYon = e ? e.yon : Math.abs(p.vx) > 20 ? Math.sign(p.vx) : mx < x ? -1 : 1; this.saskin = Math.max(0, this.saskin - dt); const c = Math.sin(t * (binek && d.m.vy < 0 ? 40 : 27)); g.setDepth(binek ? 9.4 : 7.5);
+    g.setFrame(ucar ? (c > 0 ? 'pasa2' : 'pasa3') : Math.sin(t * 2.1) > 0.4 ? 'pasa1' : 'pasa0').setFlipX(this.pasaYon > 0).setPosition(x + (this.saskin > 0 ? Math.sin(t * 60) * 2 : 0), y - (ucar ? c * 2.5 : 0)).setScale(PX * OLCEK * 1.14 * (e?.k ?? (binek ? 1.42 : 1))).setAngle(this.saskin > 0.4 ? (0.9 - this.saskin) * 720 * this.pasaYon : binek ? sinirla(d.m.vy * 0.07, -18, 16) + (d.ucus.sersem > 0.5 && d.ucus.carpma ? Math.sin(t * 40) * 14 : 0) : 0);
   }
   /** Şapkanın kuştaki yeri: Paşa konunca başına geçirir, uçarken ayaklarında taşır. */
   sapkaYeri(t: number) {
     const { tasiyan: k, pasa: p } = this.d.kus; if (!k) return undefined;
-    if (k === p) return p.durum === 'tutar' ? { x: p.x + this.pasaYon * 13, y: p.y - 30, a: this.pasaYon * -9, k: 0.5 } : { x: p.x + this.pasaYon * 4, y: p.y + 24, a: Math.sin(t * 10) * 8, k: 0.62 };
+    if (k === p) return p.durum === 'tutar' && this.d.b.pasa?.[p.sahne].ucus === undefined ? { x: p.x + this.pasaYon * 13, y: p.y - 30, a: this.pasaYon * -9, k: 0.5 } : { x: p.x + this.pasaYon * 4, y: p.y + 24, a: Math.sin(t * 10) * 8, k: 0.62 };
     return { x: k.x, y: k.y + 25, a: Math.sin(t * 9) * 9, k: 0.7 };
   }
   /** Bu yükseklikten bakınca Mualla'nın omzuna konmuş Paşa için ölçek. */

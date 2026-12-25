@@ -16,6 +16,7 @@ export const DIP = 664; // çizilmiş zeminlerin altı; kamera bunun altını g�
 /** Şapka kuştayken kamera kuşu, simit fırlayınca simidi izler. Mualla'dan uzaktaki hiçbir şeye gitmez. */
 export function izlenen(d: Dunya): { x: number; y: number } | undefined {
   if (d.durum !== 'oyun') return undefined;
+  if (d.ucus.aktif) return undefined;
   const simit = d.kus.simitler.find((q) => q.durum === 'ucuyor'); if (simit) return simit;
   return d.s.durum === 'kusta' ? d.s : undefined;
 }

@@ -74,6 +74,11 @@ export const sesler3 = ({ c, n, TEK }) => {
     pasaUrktu: TEK(1.1, (k) => { k.ekle(c.fagot(n('B3'), 0.22, 1.2, -9), 0); k.ekle(c.supurme(480, 1150, 0.16, 0.5), 0.02); for (let i = 0; i < 10; i++) cirp(k, 0.12 + i * 0.055, 1.1 - i * 0.07); k.ekle(gu(0.22, 520, 0.7), 0.6); }, 0.18),
     kart: TEK(0.2, (k) => { k.ekle(c.hisirti(0.05, 1500, 3600, 0.7, 1), 0); k.ekle(c.tek(0.5, 1.25), 0.045); }, 0.06),
     kartlar: TEK(1.0, (k) => { for (let i = 0; i < 13; i++) { const t = i * 0.045 + 0.02 * c.rasgele(); k.ekle(c.hisirti(0.05, 1800, 900, 0.6 - i * 0.03, 1), Math.max(0, t)); k.ekle(c.tek(0.42 - i * 0.02, 1.1 - i * 0.03), Math.max(0, t + 0.02)); } }, 0.1),
+    susam: TEK(0.4, (k) => { k.ekle(c.kutu(n('D5'), 0.8, 0.35), 0); k.ekle(c.ksilofon(n('D6'), 0.35), 0, 0.5); }, 0.1),
+    bindi: TEK(1.2, (k) => { k.ekle(c.supurme(260, 900, 0.09, 0.9, 0.7), 0); k.ekle(c.fagot(n('A3'), 0.16, 1.1, -7), 0.06); k.ekle(c.fagot(n('E3'), 0.2, 1, 3), 0.24); for (let i = 0; i < 9; i++) cirp(k, 0.14 + i * 0.085, 1.1 - i * 0.07); ['D5', 'G5', 'B5'].forEach((m, i) => k.ekle(c.kutu(n(m), 0.6, 0.5), 0.06 + i * 0.06, 0.5)); }, 0.18),
+    atladi: TEK(0.5, (k) => { k.ekle(c.supurme(240, 520, 0.12, 0.6), 0); for (let i = 0; i < 4; i++) cirp(k, 0.05 + i * 0.08, 0.8); }, 0.12),
+    carpti: TEK(0.9, (k) => { k.ekle(c.dum(1.2), 0); k.ekle(c.tek(0.8, 0.6), 0.01); k.ekle(c.supurme(420, 110, 0.22, 0.9, 1.2), 0.01); k.ekle(c.fagot(n('F#3'), 0.12, 1.2, -5), 0.1); k.ekle(c.fagot(n('D3'), 0.2, 1.1, -3), 0.24); for (let i = 0; i < 6; i++) cirp(k, 0.16 + i * 0.07, 0.9 - i * 0.1); }, 0.16),
+    hamle: TEK(0.8, (k) => { k.ekle(c.yayli(n('D3'), 0.5, 1.1, 13), 0, 0.9); k.ekle(c.yayli(n('Ab3'), 0.5, 0.9, 14), 0.02, 0.7); k.ekle(c.hisirti(0.42, 400, 1900, 0.9, 1.1), 0.22); }, 0.18),
     simit: TEK(0.9, (k) => { ['G5', 'B5', 'D6'].forEach((m, i) => k.ekle(c.ksilofon(n(m), 0.9), i * 0.06, 0.7)); k.ekle(c.supurme(300, 900, 0.3, 0.35), 0.1); k.ekle(c.kutu(n('G6'), 0.5, 0.6), 0.2, 0.4); }, 0.2),
   };
 };

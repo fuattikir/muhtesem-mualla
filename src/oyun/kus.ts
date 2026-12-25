@@ -24,7 +24,7 @@ export class UcusYolu {
 /** bekler: tüneğinde; atilir: yakından geçen şapkaya uzanır; tasir: şapkayla uçar; konar: yolun sonunda şapkayla bekler; doner: boş döner. */
 export interface KusDurum { yol: UcusYolu; hiz: number; x: number; y: number; vx: number; vy: number; durum: 'bekler' | 'atilir' | 'tasir' | 'konar' | 'doner'; u: number; v: number; t: number; /** Yoldan sapma: şapkaya atılırken açılır, sonra kapanır. */ ox: number; oy: number }
 export interface SimitDurum extends Simit { ilk: Yer2; durum: 'asili' | 'ucuyor' | 'kondu'; t: number }
-export interface PasaDurum { x: number; y: number; vx: number; durum: 'bekler' | 'gelir' | 'tasir' | 'tutar' | 'doner'; sahne: number; t: number; soguma: number }
+export interface PasaDurum { x: number; y: number; vx: number; durum: 'bekler' | 'gelir' | 'tasir' | 'tutar' | 'doner' | 'binek'; sahne: number; t: number; soguma: number }
 
 /** Şapkayı kapan kuşlar. Şapka kuştayken düğmeye basınca Mualla kuşun olduğu yerden çıkar. */
 export class Kuslar {
@@ -47,7 +47,7 @@ export class Kuslar {
     this.tasiyan = undefined; const mx = this.d.m.x;
     for (const k of this.liste) { const p = k.yol.at(0); Object.assign(k, { x: p.x, y: p.y, vx: 0, vy: 0, durum: 'bekler', u: 0, v: 0, t: 0, ox: 0, oy: 0 }); }
     for (const s of this.simitler) if (mx < s.hedef.x - 60) Object.assign(s, { ...s.ilk, durum: 'asili', t: 0 });
-    const p = this.pasa; if (p) { const i = this.sahneler.findIndex((q) => mx <= q.bolge[1] + 60); p.sahne = i < 0 ? this.sahneler.length - 1 : i; Object.assign(p, { ...this.sahneler[p.sahne].ev, durum: 'bekler', soguma: 0, vx: 0 }); }
+    const p = this.pasa; if (p) { const i = this.sahneler.findIndex((q) => mx <= q.bolge[1] + (q.ucus === undefined ? 60 : 200)); p.sahne = i < 0 ? this.sahneler.length - 1 : i; Object.assign(p, { ...this.sahneler[p.sahne].ev, durum: 'bekler', soguma: 0, vx: 0 }); }
   }
 
   ilerle() {
@@ -59,6 +59,12 @@ export class Kuslar {
     for (const k of this.liste) this.kusIlerle(k);
     for (const q of this.simitler) this.simitIlerle(q);
     if (this.pasa) this.pasaIlerle(this.pasa);
+  }
+
+  /** Şapka Paşa'dayken basınca, bu sahnede Mualla onun sırtına çıkar. */
+  bin() {
+    const p = this.pasa, i = p && this.sahneler[p.sahne].ucus, { m, s } = this.d; if (!p || i === undefined || this.tasiyan !== p) return false;
+    this.tasiyan = undefined; s.durum = 'basta'; Object.assign(m, { x: p.x, y: p.y + 6 }); p.durum = 'binek'; this.d.duyur('bindi'); this.d.ucus.basla(i); return true;
   }
 
   private bosta() { const s = this.d.s; return !this.tasiyan && (s.durum === 'ucuyor' || s.durum === 'yerde') && s.sure > 0.06; }
@@ -98,7 +104,8 @@ export class Kuslar {
   private pasaIlerle(p: PasaDurum) {
     const { d } = this, { m, s } = d, S = this.sahneler[p.sahne], once = p.x;
     p.t += ADIM; p.soguma -= ADIM;
-    if ((p.durum === 'bekler' || p.durum === 'doner') && m.x > S.bolge[1] + 60 && p.sahne < this.sahneler.length - 1) { p.sahne++; p.durum = 'doner'; this.uc(this.ev, 380, 90); }
+    if (p.durum === 'binek') { if (d.ucus.aktif) { p.x = m.x; p.y = m.y - 6; p.vx = m.vx; return; } p.durum = 'doner'; p.soguma = 1.5; this.uc({ x: p.x + 160, y: p.y - 90 }, 300, 20); }
+    if ((p.durum === 'bekler' || p.durum === 'doner') && m.x > S.bolge[1] + (S.ucus === undefined ? 60 : 200) && !this.d.ucus.aktif && p.sahne < this.sahneler.length - 1) { p.sahne++; p.durum = 'doner'; this.uc(this.ev, 380, 90); }
     if (p.durum === 'bekler' && d.durum === 'oyun' && p.soguma <= 0) {
       if (this.bosta() && this.yakin(p, 100)) this.pasaKap(p);
       else if (s.durum === 'basta' && m.yerde && m.x > S.bolge[0] && m.x < S.bolge[1]) { p.durum = 'gelir'; p.t = 0; }

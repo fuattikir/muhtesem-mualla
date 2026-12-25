@@ -6,7 +6,10 @@ export interface Yol { x: number; y: number; x2: number; y2: number; tur: 'kayak
 /** Tüneğinde bekler; yakınına atılan şapkayı kapıp yol boyunca uçar. */
 export interface Kus { yol: [number, number][]; hiz?: number }
 /** Paşa: bölgeye girenin şapkasını kapar, bildiği yere ya da simidin olduğu yere götürür. */
-export interface PasaSahnesi { bolge: [number, number]; ev: { x: number; y: number }; gotur: { x: number; y: number } }
+export interface PasaSahnesi { bolge: [number, number]; ev: { x: number; y: number }; gotur: { x: number; y: number }; /** Şapkadan çıkınca Paşa'nın sırtında başlayan uçuş. */ ucus?: number }
+/** baca: aşağıdan y'ye kadar yükselir; kafes: yukarıdan y'ye kadar sarkar. */
+export interface Engel { x: number; y: number; en: number; tur: 'baca' | 'kafes' }
+export interface UcusSahnesi { x1: number; tavan: number; taban: number; kovala?: boolean; engeller: Engel[]; susam: [number, number][] }
 /** Dokununca hedefteki çengele uçan simit. */
 export interface Simit { x: number; y: number; hedef: { x: number; y: number } }
 export interface Havuz { x: number; en: number; golge: number }
@@ -19,6 +22,7 @@ export interface Bolum {
   kuslar?: Kus[];
   pasa?: PasaSahnesi[];
   simitler?: Simit[];
+  ucuslar?: UcusSahnesi[];
   havuzlar: Havuz[];
   makara?: { x0: number; x1: number; hiz: number; bekle: number };
   bayraklar: { x: number; y: number }[];

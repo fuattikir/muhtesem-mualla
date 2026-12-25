@@ -27,7 +27,10 @@ export const KAY = { hiz: 390, yavas: 150, ivme: 640, havaSonum: 240, yerSonum: 
 export const YAY = { kucuk: 160, buyuk: 236, sapka: 190, pay: 0.1 };
 
 /** Kuşlar: uçuş ve dönüş hızı, şapkayı kapma ve üstüne atılma uzaklığı, yolun sonunda bekleme, şapkanın kuşun altındaki yeri; şapka kuştayken Mualla'nın süzülme hızı. */
-export const KUS = { hiz: 250, donus: 520, kapma: 72, atilma: 145, atilmaHizi: 640, bekle: 4, aski: 24, pasaHizi: 520, suzulme: 190 };
+export const KUS = { hiz: 345, donus: 520, kapma: 72, atilma: 145, atilmaHizi: 640, bekle: 4, aski: 24, pasaHizi: 520, suzulme: 190 };
+
+/** Paşa'nın sırtında uçuş. ara: Eldiven'in uzaklığı; her çarpma onu yaklaştırır, temiz uçuş uzaklaştırır. */
+export const UCUS = { hiz: 262, hizli: 312, yavas: 205, dikey: 285, kaldir: 1150, dusur: 860, sersem: 1.15, araIlk: 330, araOlagan: 275, araKayip: 66, araKazanc: 34, hamleArasi: 3.3, hamleBoyu: 165, kavrama: 50 };
 
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };

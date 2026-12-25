@@ -1,5 +1,6 @@
 import type { Bolum, Yer, Yol } from './bolum';
 import { Kuslar } from './kus';
+import { Ucus } from './ucus';
 import { ADIM, BOY, DUS_CARPAN, DUSME_SINIRI, EL, EN, EN_HIZLI_DUSUS, FIRLA_HIZI, G, HOSGORU, IVME, KAY, KES_CARPAN, KOSU, KUS, SAPKA, SURE, TAMPON, V0, YAY } from './olcu';
 
 export interface Girdi { sol: boolean; sag: boolean; zipla: boolean; sapka: boolean }
@@ -7,7 +8,7 @@ export const BOS: Girdi = { sol: false, sag: false, zipla: false, sapka: false }
 
 export type Olay =
   | 'zipla' | 'indi' | 'at' | 'atamaz' | 'cik' | 'sapkaKondu' | 'sapkaSekti' | 'sapkaDondu' | 'harf' | 'bayrak'
-  | 'kusKapti' | 'kusUrktu' | 'pasaKapti' | 'pasaUrktu' | 'simit' | 'sekti' | 'yaySekti' | 'golge' | 'elIndi' | 'elBuldu' | 'irkildi' | 'yakalandi' | 'dustu' | 'dogdu' | 'kovala' | 'oyalandi' | 'bitti';
+  | 'kusKapti' | 'kusUrktu' | 'pasaKapti' | 'pasaUrktu' | 'bindi' | 'atladi' | 'carpti' | 'susam' | 'hamle' | 'simit' | 'sekti' | 'yaySekti' | 'golge' | 'elIndi' | 'elBuldu' | 'irkildi' | 'yakalandi' | 'dustu' | 'dogdu' | 'kovala' | 'oyalandi' | 'bitti';
 
 export type ElDurumu = 'yok' | 'golge' | 'iner' | 'yoklar' | 'cekilir' | 'kovala' | 'oyalanir';
 
@@ -60,10 +61,12 @@ export class Dunya {
   /** Bölüm bittikten sonraki kısa sahnede Mualla'nın hareketi. */
   gosteri: Girdi = BOS;
   readonly kus: Kuslar;
+  readonly ucus: Ucus;
 
   constructor(readonly b: Bolum, baslangic: { bayrak: number; harfler: boolean[] } = { bayrak: 0, harfler: [] }) {
     this.yerler = b.yerler.map((y) => ({ ...y }));
     this.yollar = (b.yollar ?? []).map((y) => ({ ...y, z: 0, vz: 0, u: 0.5 }));
+    this.ucus = new Ucus(this, b.ucuslar);
     this.kus = new Kuslar(this, b.kuslar, b.pasa, b.simitler);
     this.makara = this.yerler.find((y) => y.tur === 'hareketli');
     this.harfler = b.harfler.map((_, i) => baslangic.harfler[i] === true);
@@ -98,6 +101,7 @@ export class Dunya {
       if (sb) this.sapkaBas();
       else if (this.sapkaTampon > 0 && this.m.yerde && this.s.durum === 'basta') this.sapkaBas(); // inmeden az önce basılmıştı
     }
+    if (this.ucus.aktif) { this.ucus.ilerle(g); this.sapkaIlerle(); this.kus.ilerle(); if (this.durum === 'oyun') this.topla(); return; }
     this.hareket(g, zb && this.durum === 'oyun');
     this.sapkaIlerle();
     this.kus.ilerle();
@@ -107,6 +111,7 @@ export class Dunya {
     if (this.durum === 'oyun' && this.m.x >= this.b.bitis && this.m.yerde) { this.sapkaDon(false); this.gec('bitti'); }
   }
 
+  yakala() { this.gec('yakalandi'); }
   private gec(d: 'yakalandi' | 'dustu' | 'bitti') {
     this.durum = d; this.durumSuresi = 0; this.olaylar.push(d);
     if (d !== 'bitti') this.yakalanma++;
@@ -117,7 +122,7 @@ export class Dunya {
     Object.assign(this.m, { x: b.x, y: b.y, vx: 0, vy: 0, yon: 1, yerde: true, atis: 9, cikis: 9 });
     Object.assign(this.s, { durum: 'basta', vx: 0, vy: 0, sure: 0 });
     Object.assign(this.e, { durum: 'yok', t: 0, havuz: -1, bekle: 0.8, tuttu: false });
-    this.havadaAtti = false; this.hos = HOSGORU; this.tampon = this.sapkaTampon = 0; this.tasiyan = this.sapkaTasiyan = undefined; this.yol = this.sapkaYol = undefined; this.yayPay = 0; this.kus.sifirla();
+    this.havadaAtti = false; this.hos = HOSGORU; this.tampon = this.sapkaTampon = 0; this.tasiyan = this.sapkaTasiyan = undefined; this.yol = this.sapkaYol = undefined; this.yayPay = 0; this.ucus.sifirla(); this.kus.sifirla();
   }
 
   /** Oyuncu isteyince son lambadan yeniden başlatır. */
@@ -216,10 +221,11 @@ export class Dunya {
   // --- Şapka ---
 
   /** Şapka düğmesi şu an bir işe yarar mı? Işınlandıktan sonra yeniden atmak için yere basmak gerekir. */
-  get sapkaHazir() { return this.s.durum !== 'basta' || this.m.yerde || !this.havadaAtti; }
+  get sapkaHazir() { return !this.ucus.aktif && (this.s.durum !== 'basta' || this.m.yerde || !this.havadaAtti); }
 
   private sapkaBas() {
     const { m, s } = this;
+    if (this.ucus.aktif || this.kus.bin()) return;
     if (!this.sapkaHazir) { this.sapkaTampon = TAMPON; this.olaylar.push('atamaz'); return; }
     this.sapkaTampon = 0;
     if (s.durum === 'basta') {

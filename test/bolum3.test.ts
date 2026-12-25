@@ -25,21 +25,24 @@ describe('3. bölüm', () => {
   });
 });
 
-/** Tereddüt eden bir insan: kenarda rastgele yerde durur, her karardan önce duraksar, kuş inilecek yere gelince gecikerek basar. */
-describe('3. bölümün finali insan hızında geçilir', () => {
-  let r = 12345; const rs = (a: number, b: number) => { r = (r * 16807) % 2147483647; return a + (b - a) * (r / 2147483647); };
-  const INIS: [number, number][] = [[9690, 9840], [10310, 10460], [10940, 11600]];
-  const oyna1 = (tepki: [number, number]) => {
-    const d = new Dunya(BOLUM3, { bayrak: 8, harfler: [] }); let t = 0; const adim = (g = {}) => { d.adim({ ...BOS, ...g }); t += 1 / 120; return !d.yakalanma && t < 90; }, bekle = (sn: number) => { for (let i = 0; i < sn * 120; i++) if (!adim()) return false; return true; }, kusta = () => d.kus.tasiyan !== undefined;
-    let hedef = 9200 - rs(12, 90);
-    for (const [k, [a, b]] of INIS.entries()) {
-      while (d.m.yerde && d.m.x < hedef) if (!adim({ sag: true })) return false;
-      for (let i = 0; !kusta(); i++) { if (i > 5 || !bekle(rs(...tepki)) || !adim({ sapka: true }) || !adim()) return false; while (d.s.durum === 'ucuyor') if (!adim()) return false; }
-      while (kusta() && d.s.x < a + 8) if (!adim()) return false;
-      if (!bekle(rs(...tepki)) || !kusta()) return false; adim({ sapka: true }); adim();
-      if (k < 2) { while (!d.m.yerde) if (!adim({ sol: d.m.x > b - 14, sag: d.m.x < a + 14 })) return false; hedef = rs(a + 20, b - 12); }
-    }
-    while (d.durum === 'oyun') if (!adim({ sag: true })) return false; return d.durum === 'bitti';
-  };
-  for (const [ad, tepki, enAz] of [['orta', [0.35, 0.9], 0.97], ['yavaş', [0.7, 1.6], 0.95]] as [string, [number, number], number][]) it(`${ad} tepkiyle`, () => { let g = 0; for (let i = 0; i < 120; i++) if (oyna1(tepki)) g++; expect(g / 120).toBeGreaterThanOrEqual(enAz); });
+/** İnsan gibi pilot: kararını ancak arada bir verir, hedefi de biraz şaşırır. */
+export function ucur(d: Dunya, r: () => number, tepki: [number, number], sapma: number) {
+  let tut = false, bekle = 0, hedef = 0, son = -1; const u = d.ucus;
+  while (u.aktif && d.durum === 'oyun') {
+    const m = d.m, on = u.aktif.engeller.filter((e) => e.x + e.en > m.x - 30), x = on[0]?.x ?? 0, k = on.filter((e) => e.x === x), b = k.find((e) => e.tur === 'baca'), f = k.find((e) => e.tur === 'kafes');
+    if (x !== son) { son = x; hedef = (b && f ? (b.y + f.y) / 2 + 16 : b ? b.y - 74 : f ? f.y + 108 : 190) + (r() - 0.5) * 2 * sapma; }
+    if ((bekle -= 1 / 120) <= 0) { tut = m.y + m.vy * 0.2 > hedef; bekle = tepki[0] + r() * (tepki[1] - tepki[0]); }
+    d.adim({ ...BOS, zipla: tut });
+  }
+  return d.durum === 'oyun';
+}
+describe('Paşa\'nın sırtında uçuş', () => {
+  const baslat = (i: number, lamba: number) => { const d = new Dunya(BOLUM3, { bayrak: lamba, harfler: [] }); Object.assign(d.m, { x: i ? 9300 : 6590, y: 230 }); d.ucus.basla(i); return d; };
+  const rasgele = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  it('basılı tutunca yükselir, bırakınca alçalır', () => { const d = baslat(0, 6), y = d.m.y; for (let i = 0; i < 60; i++) d.adim({ ...BOS, zipla: true }); const ust = d.m.y; expect(ust).toBeLessThan(y - 60); for (let i = 0; i < 80; i++) d.adim(BOS); expect(d.m.y).toBeGreaterThan(ust + 40); });
+  it('engele çarpınca düşürmez, sersemletir; Eldiven yaklaşır', () => { const d = baslat(1, 7), o: string[] = []; for (let i = 0; i < 400 && !o.includes('carpti'); i++) { d.adim(BOS); o.push(...d.al()); } expect(o).toContain('carpti'); expect(d.durum).toBe('oyun'); expect(d.ucus.ara).toBeLessThan(230); });
+  it('hiç yükselmeyen Eldiven\'e yakalanır', () => { const d = baslat(1, 7); for (let i = 0; i < 120 * 14 && d.durum === 'oyun'; i++) d.adim(BOS); expect(d.durum).toBe('yakalandi'); });
+  it('susamların hepsi güvenli yoldadır', () => { for (const s of BOLUM3.ucuslar!) for (const [x, y] of s.susam) for (const e of s.engeller) if (x > e.x - 10 && x < e.x + e.en + 10) { if (e.tur === 'baca') expect(y).toBeLessThan(e.y - 30); else expect(y).toBeGreaterThan(e.y + 30); } });
+  for (const [ad, tepki, sapma, i, enAz, enCok] of [['ilk uçuş, acemi', [0.12, 0.38], 34, 0, 1, 1], ['Eldiven\'li uçuş, orta oyuncu', [0.08, 0.26], 24, 1, 0.75, 1], ['Eldiven\'li uçuş, acemi', [0.14, 0.42], 40, 1, 0.35, 0.95]] as [string, [number, number], number, number, number, number][])
+    it(ad, () => { let g = 0, c = 0; const r = rasgele(77); for (let n = 0; n < 200; n++) { const d = baslat(i, i ? 7 : 6); if (ucur(d, r, tepki, sapma)) g++; c += d.ucus.carpma; } console.log(ad, 'geçme %' + (g / 2).toFixed(0), 'uçuş başına çarpma', (c / 200).toFixed(1)); expect(g / 200).toBeGreaterThanOrEqual(enAz); expect(g / 200).toBeLessThanOrEqual(enCok); });
 });

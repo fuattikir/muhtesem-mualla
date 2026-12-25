@@ -34,7 +34,16 @@ function eller(d: Dunya) {
     if (dursun) yield* dur(0.14); yield* bas(); for (let t = 0; d.s.durum !== 'kusta'; t += 1 / 120) { if (t > 3 || d.durum !== 'oyun') return; yield BOS; }
     while (d.s.durum === 'kusta' && d.s.x < x) yield BOS; yield* bas(g);
   }
-  return { kos, dur, in_, zipla, bas, gec, yuksek, sek, kay, kusla };
+  /** Paşa'nın sırtında: önündeki engelin boşluğuna göre basılı tutar ya da bırakır. */
+  function* uc(gecikme = 0): Oyna {
+    const sira: boolean[] = [];
+    while (d.ucus.aktif) {
+      const S = d.ucus.aktif, m = d.m, on = S.engeller.filter((e) => e.x + e.en > m.x - 30), x = on[0]?.x, k = on.filter((e) => e.x === x), b = k.find((e) => e.tur === 'baca'), f = k.find((e) => e.tur === 'kafes');
+      const y = x === undefined ? 190 : b && f ? (b.y + f.y) / 2 + 16 : b ? b.y - 74 : f!.y + 108; sira.push(m.y + m.vy * 0.17 > y); yield { ...BOS, zipla: sira.length > gecikme ? sira[sira.length - 1 - gecikme] : false };
+    }
+    yield* in_();
+  }
+  return { kos, dur, in_, zipla, bas, gec, yuksek, sek, kay, kusla, uc };
 }
 
 /** Bölümleri baştan sona oynayan otomatik oyuncular. Testlerde ve tanıtım videosunda kullanılır. */
@@ -85,7 +94,7 @@ function* oyna2(d: Dunya): Oyna {
 }
 
 function* oyna3(d: Dunya): Oyna {
-  const { kos, dur, in_, zipla, bas, kusla } = eller(d), pasada = function* (): Oyna { while (d.kus.pasa!.durum !== 'tutar' || d.s.durum !== 'kusta') yield BOS; };
+  const { kos, dur, in_, zipla, bas, kusla, uc } = eller(d), pasada = function* (): Oyna { while (d.kus.pasa!.durum !== 'tutar' || d.s.durum !== 'kusta') yield BOS; };
   yield* kos(370); yield* zipla(); // M
   yield* kos(450); yield* kusla(965); yield* in_(); // ilk kuş, karşı bina
   yield* kos(1180); yield* kusla(2040); yield* in_(); // boşluk ve U
@@ -94,12 +103,8 @@ function* oyna3(d: Dunya): Oyna {
   yield* kos(3920); while (!d.kus.tasiyan) yield BOS; yield* kos(4005); yield* zipla(); // simit
   while (d.kus.pasa!.x < 4595) yield BOS; yield* pasada(); yield* bas(BOS); yield* in_(BOS);
   yield* kos(4938); yield* dur(0.12); yield* bas(); while (d.e.durum !== 'yoklar') yield BOS; yield* dur(0.15); yield* kos(5365); yield* zipla(); // ışıklar ve L
-  yield* kos(6235); while (d.s.durum !== 'basta') yield BOS;
-  yield* kusla(7255); yield* in_(); // L, ikinci boşluk
-  yield* kos(7505); yield* kusla(8140, BOS); yield* in_(BOS);
-  yield* kos(8215); yield* kusla(8790, BOS); yield* in_(BOS); // sakin prova
-  yield* kos(9180); yield* kusla(9760, BOS); yield* in_(BOS); yield* dur(0.8); // gökyüzü: tünekten tüneğe
-  yield* kos(9815); yield* kusla(10380, BOS); yield* in_(BOS); yield* dur(0.8); yield* kos(10440); yield* kusla(11010); yield* in_();
+  yield* kos(6000); while (d.s.durum !== 'basta') yield BOS; yield* kos(6240); yield* pasada(); yield* bas(BOS); yield* uc(); // mola, ilk uçuş ve L
+  yield* kos(8930); yield* pasada(); yield* bas(BOS); yield* uc(); // Eldiven'li uçuş ve A
   while (d.durum !== 'bitti') yield SAG;
 }
 
