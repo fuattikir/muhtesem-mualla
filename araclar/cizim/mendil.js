@@ -10,7 +10,9 @@ const sarkma = (n) => { const [a, b, t, c] = DESEN[n]; return `<clipPath id="sr$
 /** Çamaşır direği: üstünde kalas, altında burgulu direk. */
 const direkUst = (en) => K(P(`M2,4 H${en - 2} V15 H2Z`, C.milk, 1.8) + F(`M3,10 H${en - 3} V14 H3Z`, C.milkD, cr) + Array.from({ length: Math.floor(en / 20) }, (_, i) => F('M-7,0 H7 L0,9Z', DESEN[i % 6][0], `transform="translate(${10 + (i * (en - 20)) / Math.max(1, Math.floor(en / 20) - 1)},15.500)" stroke="${C.navy}" stroke-width="1.400" stroke-linejoin="round"`)).join(''));
 const direkGovde = () => `<rect x="4" width="16" height="96" fill="#8E7BB0"/>` + [0, 1, 2, 3].map((i) => F(`M4,${i * 24 + 14} L20,${i * 24} V${i * 24 + 11} L4,${i * 24 + 25}Z`, '#5B3F63')).join('') + F('M14,0 H20 V96 H14Z', '#3A2A52', cr) + L('M4,0 V96 M20,0 V96', '#1B1230', 1.8);
-const yayDirek = () => K(P('M6,16 H18 L20,64 H4Z', C.milkD, 1.8) + [0, 1, 2].map((i) => F(`M5.600,${26 + i * 13} L18.800,${20 + i * 13} V${26 + i * 13} L5.200,${32 + i * 13}Z`, C.roseD)).join('') + `<circle cx="12" cy="11" r="8" fill="${C.saf}" stroke="${C.navy}" stroke-width="1.8"/>` + F('M12,3.500 a7.500,7.500 0 0 1 0,15 a10,10 0 0 0 0,-15Z', C.safD, cr));
+/** Zıplatan mendilin ayağı: sarmal yay, tepesinde topuz. */
+const yayDirek = () => K(P('M2,58 H30 V66 H2Z', C.roseD, 1.8) + [0, 1, 2, 3].map((n) => `<path d="M5,${54 - n * 10} C5,${60 - n * 10} 27,${58 - n * 10} 27,${50 - n * 10}" fill="none" stroke="${C.navy}" stroke-width="7" stroke-linecap="round"/><path d="M5,${54 - n * 10} C5,${60 - n * 10} 27,${58 - n * 10} 27,${50 - n * 10}" fill="none" stroke="${C.milk}" stroke-width="3.6" stroke-linecap="round"/>`).join('') + `<circle cx="16" cy="11" r="9.500" fill="${C.roseD}" stroke="${C.navy}" stroke-width="1.8"/>` + F('M16,1.500 a9.500,9.500 0 0 1 0,19 a13,13 0 0 0 0,-19Z', KOYU, cr));
+const yukariOk = () => K(P('M4,20 L20,5 L36,20 L36,29 L20,14 L4,29Z', C.saf, 2));
 /** Kırkyama: her yama başka kumaştan, dikişleri görünür. */
 const YAMA = [['#8A3F5E', 'nokta', '#D98BA0'], ['#356F74', 'kare', '#8FC3BC'], ['#A5662F', 'cizgi', '#E4B46A'], ['#594487', 'nokta', '#B9A4DD'], ['#6E3557', '', ''], ['#2C5A68', 'cizgi', '#77AEB4'], ['#7C5A9C', 'kare', '#C7B3E2'], ['#94503C', 'nokta', '#E0A98A']];
 const kirkyama = (tohum) => {
@@ -79,7 +81,7 @@ const TANIM2 = `<linearGradient id="asagi2" x1="0" y1="0" x2="0" y2="1"><stop of
 
 const MENDIL = {
   ...Object.fromEntries(DESEN.flatMap((_, n) => [[`mdl_${n}`, [72, 40, `<g transform="translate(5,5)">${mdl(n)}</g>`]], [`dugum_${n}`, [32, 30, `<g transform="translate(4,7)">${dugumK(n)}</g>`]], [`sarkma_${n}`, [64, 260, sarkma(n)]]])),
-  ...Object.fromEntries([160, 200, 250].map((e) => [`direk_${e}`, [e + 8, 36, `<g transform="translate(4,2)">${direkUst(e)}</g>`]])), direkGovde: [24, 96, direkGovde()], yayDirek: [30, 74, `<g transform="translate(3,3)">${yayDirek()}</g>`],
+  ...Object.fromEntries([160, 200, 250].map((e) => [`direk_${e}`, [e + 8, 36, `<g transform="translate(4,2)">${direkUst(e)}</g>`]])), direkGovde: [24, 96, direkGovde()], yayDirek: [40, 76, `<g transform="translate(4,3)">${yayDirek()}</g>`], yukariOk: [46, 38, `<g transform="translate(3,2)">${yukariOk()}</g>`],
   zemin2_0: [128, 170, kirkyama(0)], zemin2_1: [128, 170, kirkyama(1)], sacak2: [128, 18, ponpon()],
   corap: [62, 72, corap()], yuzuk: [72, 90, yuzuk()], paraIp: [48, 52, paraIp()], gozluk: [80, 44, gozluk()], zarf: [66, 56, zarf()], ...Object.fromEntries([0, 1, 3, 4, 5].map((n) => [`sallanan_${n}`, [46, 156, sallanan(n)]])),
   paraYigini: [110, 60, paraYigini()], dikis: [108, 78, `<g transform="translate(0,3)">${dikis()}</g>`], makaraIp1: [54, 52, makaraIp('#B4576F', '#7E3650')], makaraIp2: [54, 52, makaraIp(B2.lila, B2.lilaK)], esyaYigini: [226, 114, esyaYigini()],

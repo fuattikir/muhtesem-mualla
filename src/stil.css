@@ -18,6 +18,9 @@ body { position: fixed; inset: 0; }
 [data-dugme=sapka] { right: calc(max(var(--sag), 14px) + 102px); bottom: calc(max(var(--alt), 10px) + 2px); }
 .dugme.vurgu { background: var(--gul); opacity: 1; animation: cagir .8s ease-in-out infinite alternate; }
 @keyframes cagir { to { transform: scale(1.18); } }
+/* Basılı tutmayı anlatan düğme: içi yavaşça dolar, üstünde yazar. */
+.dugme.tut { opacity: 1; background: linear-gradient(var(--gul) 0 0) bottom / 100% 0% no-repeat rgb(21 29 56 / .6); animation: dol 1.5s ease-out infinite; } @keyframes dol { 70%, 100% { background-size: 100% 100%; } }
+.dugme.tut::before { content: 'Basılı tut'; position: absolute; right: 0; bottom: calc(100% + 12px); padding: 7px 14px 4px; border: 2.5px solid var(--koyu); border-radius: 8px; background: var(--safran); color: var(--koyu); font-size: 18px; line-height: 1.1; white-space: nowrap; }
 /* Klavyeyle oynayana tuşlar; dokunmatikte hiçbiri görünmez. */
 .tuslar { display: none; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin: 0; }
 .tusu { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }

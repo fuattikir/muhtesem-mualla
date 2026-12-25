@@ -63,7 +63,7 @@ function* oyna1(d: Dunya): Oyna {
 function* oyna2(d: Dunya): Oyna {
   const { kos, dur, zipla, bas, gec, sek, kay } = eller(d);
   yield* kos(800); yield* zipla(); // köprü ve M
-  yield* kos(1185); yield* sek(1290); // gergin mendil, ilk direk
+  yield* kos(1185); yield* sek(1290, true); // gergin mendil, ilk direk
   yield* kos(1770); yield* zipla(); // kayarken U
   yield* kos(2365); yield* sek(2470);
   yield* kay(3135); // uçurumun üstünden, A
