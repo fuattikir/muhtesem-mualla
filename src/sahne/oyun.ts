@@ -206,7 +206,7 @@ export class Oyun extends Phaser.Scene {
   }
 
   private olay(o: Olay) {
-    const { m, s, e } = this.d, sayi = this.d.harfler.filter(Boolean).length;
+    const { m, s, e } = this.d, d3 = this.d.kus.pasa ?? s, sayi = this.d.harfler.filter(Boolean).length;
     if (o === 'bitti') {
       if (!this.bot) defter.bolumBitti(this.no, this.d.harfler, oynanir(this.no + 1) ? this.no + 1 : this.no); this.game.events.emit('bolumbitti'); (this.registry.get('kumanda') as Kumanda).goster({ hareket: false, sapka: false });
       // Bitiş sahnesini daha önce görmüş olan dokunup geçebilir.
@@ -219,8 +219,8 @@ export class Oyun extends Phaser.Scene {
       case 'sekti': case 'yaySekti': { const b = o === 'yaySekti'; this.sekme = b ? 0 : this.sekme + 1; if (b) this.tutOgrendi = true; else this.azSekti = true; this.zipT = 0; this.zipY = m.y; this.ezil = b ? { x: 0.7, y: 1.36 } : { x: 0.8, y: 1.22 }; this.mualla.sars(b ? 260 : 160); this.yayS.vy -= b ? 150 : 100; for (const q of b ? [-1.1, -0.55, 0, 0.55, 1.1] : [-0.8, 0, 0.8]) this.p.at('yildiz', m.x + q * 16, m.y, { vx: Math.sin(q) * 190, vy: -Math.cos(q) * (b ? 170 : 120), ag: 300, omur: 0.4, olcek: b ? 0.6 : 0.45, buyu: -0.6, don: 300, derinlik: 8 }); this.p.toz(m.x - 10, m.y + 6, 1); this.p.toz(m.x + 10, m.y + 6, -1); break; }
       case 'kusUrktu': this.kusCikis++; this.kuslar.urktu(false, s.x, s.y - 20); break;
       case 'pasaKapti': this.sarsinti = 0.12; this.mualla.sars(220); this.ezil = { x: 1.12, y: 0.88 }; break;
-      case 'pasaUrktu': this.kusCikis++; this.kuslar.urktu(true, s.x, s.y - 20); break;
-      case 'bindi': this.kusCikis++; this.kuslar.urktu(true, m.x, m.y - 10, false); this.p.duman(this.catiYeri.x, this.catiYeri.y - 34, 9, 0.8); this.p.duman(m.x, m.y - 30, 6, 0.6); this.sarsinti = 0.15; this.ezil = { x: 0.7, y: 1.35 }; this.mualla.sars(260); break;
+      case 'pasaUrktu': this.kusCikis++; this.kuslar.urktu(true, d3.x, d3.y); break;
+      case 'bindi': this.kusCikis++; this.kuslar.urktu(true, m.x, m.y + 4); this.p.duman(this.catiYeri.x, this.catiYeri.y - 34, 9, 0.8); this.p.duman(m.x, m.y - 30, 6, 0.6); this.sarsinti = 0.15; this.ezil = { x: 0.7, y: 1.35 }; this.mualla.sars(260); break;
       case 'carpti': this.ucusC.carpti(); this.sarsinti = 0.3; this.mualla.sars(-320); this.ezil = { x: 1.25, y: 0.78 }; break;
       case 'susam': this.ucusC.topla(); break;
       case 'atladi': this.zipT = 0; this.zipY = m.y; this.ezil = { x: 0.8, y: 1.25 }; this.p.konfeti(m.x, m.y - 20, 10); break;

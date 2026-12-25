@@ -14,8 +14,9 @@ export class KusCizim {
   private simitler: { g: Phaser.GameObjects.Image; ip: Phaser.GameObjects.Rectangle; cengel: Phaser.GameObjects.Image; yol: Phaser.GameObjects.Image[] }[] = [];
   private dusunce?: Phaser.GameObjects.Image;
   private pasaYon = 1;
-  /** Paşa korkunca kısa süre döner ve titrer. */
-  private saskin = 0;
+  /** Paşa ürkünce: ezilir, yay gibi uzar, donakalır. Geçen süre; 9 olağan hal. */
+  private sok = 9;
+  private binekK = 1;
   /** Bitiş sahnesinde Paşa'yı sahne yönetir. */
   pasaElle?: { x: number; y: number; ucar: boolean; yon: number; k?: number };
 
@@ -31,7 +32,7 @@ export class KusCizim {
     if (d.kus.pasa) this.pasa = im('pasa0', 7.5, OLCEK * 1.14);
   }
 
-  urktu(pasa: boolean, x: number, y: number, takla = pasa) { if (pasa) this.saskin = takla ? 0.9 : 0.38; for (let i = 0; i < (pasa ? 9 : 6); i++) { const a = Math.random() * Math.PI * 2; this.p.at('tuy', x, y, { vx: Math.cos(a) * 90, vy: Math.sin(a) * 70 - 50, ag: 130, omur: 0.9 + Math.random() * 0.5, don: Math.random() * 400 - 200, olcek: 0.7, derinlik: 8 }); } }
+  urktu(pasa: boolean, x: number, y: number) { if (pasa) this.sok = 0; for (let i = 0; i < (pasa ? 9 : 6); i++) { const a = pasa ? (i / 9) * Math.PI * 2 + Math.random() * 0.5 : Math.random() * Math.PI * 2, r = pasa ? 24 : 0; this.p.at('tuy', x + Math.cos(a) * r, y + Math.sin(a) * r * 0.7, { vx: Math.cos(a) * (pasa ? 170 : 90), vy: Math.sin(a) * (pasa ? 110 : 70) - 50, ag: 130, omur: 0.9 + Math.random() * 0.5, don: Math.random() * 400 - 200, olcek: 0.7, derinlik: pasa ? 7.2 : 8 }); } } // tüyler Paşa'nın arkasından saçılır, yüzünü örtmez
 
   ciz(t: number, dt: number, kx: number, ky: number, en: number) {
     const { d } = this, mx = d.m.x;
@@ -52,10 +53,12 @@ export class KusCizim {
     });
     const p = d.kus.pasa, g = this.pasa; if (!p || !g) return;
     // Paşa'nın aklı simitte.
-    const istiyor = !this.pasaElle && p.durum !== 'gelir' && d.kus.simitler.some((q) => q.durum === 'asili' && Math.abs(q.x - p.x) < 420); this.dusunce!.setVisible(istiyor).setPosition(p.x + 14, p.y - 44).setScale(PX * (1 + 0.05 * Math.sin(t * 4)));
+    const istiyor = this.sok > 1.2 && Math.abs(p.x - mx) < 560 && !this.pasaElle && p.durum !== 'gelir' && d.kus.simitler.some((q) => q.durum === 'asili' && Math.abs(q.x - p.x) < 420); this.dusunce!.setVisible(istiyor).setPosition(p.x + 14, p.y - 44).setScale(PX * (1 + 0.05 * Math.sin(t * 4)));
     const e = this.pasaElle, x = e?.x ?? p.x, y = e?.y ?? p.y, ucar = e ? e.ucar : p.durum === 'gelir' || p.durum === 'tasir' || p.durum === 'doner' || p.durum === 'binek' || (p.durum === 'tutar' && d.b.pasa?.[p.sahne].ucus !== undefined), binek = !e && p.durum === 'binek';
-    this.pasaYon = e ? e.yon : Math.abs(p.vx) > 20 ? Math.sign(p.vx) : mx < x ? -1 : 1; this.saskin = Math.max(0, this.saskin - dt); const c = Math.sin(t * (binek && d.m.vy < 0 ? 40 : 27)); g.setDepth(binek ? 9.4 : 7.5);
-    g.setFrame(ucar ? (c > 0 ? 'pasa2' : 'pasa3') : Math.sin(t * 2.1) > 0.4 ? 'pasa1' : 'pasa0').setFlipX(this.pasaYon > 0).setPosition(x + (this.saskin > 0 ? Math.sin(t * 60) * 2 : 0), y - (ucar ? c * 2.5 : 0)).setScale(PX * OLCEK * 1.14 * (e?.k ?? (binek ? 1.42 : 1))).setAngle(this.saskin > 0.4 ? (0.9 - this.saskin) * 720 * this.pasaYon : binek ? sinirla(d.m.vy * 0.07, -18, 16) + (d.ucus.sersem > 0.5 && d.ucus.carpma ? Math.sin(t * 40) * 14 : 0) : 0);
+    this.pasaYon = e ? e.yon : this.sok < 0.4 && !binek ? this.pasaYon : Math.abs(p.vx) > 20 ? Math.sign(p.vx) : mx < x ? -1 : 1; this.sok = Math.min(9, this.sok + dt); this.binekK += ((binek ? 1.42 : 1) - this.binekK) * (1 - Math.exp(-dt * 9)); const c = Math.sin(t * (binek && d.m.vy < 0 ? 40 : 27)); g.setDepth(binek ? 9.4 : 7.5);
+    // Mualla başından fırlarken ezilir (ilk 0,1 sn), geri uzar, sönerek titrer.
+    const q = this.sok, ez = q < 0.09 ? q / 0.09 : q < 0.24 ? 1 - ((q - 0.09) / 0.15) * 1.6 : -0.6 * Math.exp(-(q - 0.24) * 9) * Math.cos((q - 0.24) * 26), sx = q < 1.2 ? 1 + 0.34 * ez : 1, sy = q < 1.2 ? 1 - 0.4 * ez : 1, k = PX * OLCEK * 1.14 * (e?.k ?? this.binekK), sok = q < 0.62 && !e;
+    g.setFrame(sok ? 'pasaSok' : ucar ? (c > 0 ? 'pasa2' : 'pasa3') : Math.sin(t * 2.1) > 0.4 ? 'pasa1' : 'pasa0').setFlipX(this.pasaYon > 0).setPosition(x, y - (ucar && !sok ? c * 2.5 : 0) + (1 - sy) * 25).setScale(k * sx, k * sy).setAngle(sok ? Math.sin(q * 34) * 7 * Math.exp(-q * 4) : binek ? sinirla(d.m.vy * 0.07, -18, 16) + (d.ucus.sersem > 0.5 && d.ucus.carpma ? Math.sin(t * 40) * 14 : 0) : 0);
   }
   /** Şapkanın kuştaki yeri: Paşa konunca başına geçirir, uçarken ayaklarında taşır. */
   sapkaYeri(t: number) {

@@ -53,7 +53,7 @@ export class Kuslar {
   ilerle() {
     const { d } = this, s = d.s;
     if (this.tasiyan && s.durum !== 'kusta') { // şapkanın içinden Mualla çıktı ya da şapkayı Eldiven aldı
-      const p = this.pasa; if (this.tasiyan === p && p) { d.duyur('pasaUrktu'); p.soguma = 2.4; this.uc(this.ev, 300, 40); p.durum = 'doner'; } else { d.duyur('kusUrktu'); (this.tasiyan as KusDurum).durum = 'doner'; }
+      const p = this.pasa; if (this.tasiyan === p && p) { d.duyur('pasaUrktu'); p.soguma = 2.4; this.uc(this.ev, 300, 40, 0.42 /* bir an donakalır, sonra kaçar */); p.durum = 'doner'; } else { d.duyur('kusUrktu'); (this.tasiyan as KusDurum).durum = 'doner'; }
       this.tasiyan = undefined;
     }
     for (const k of this.liste) this.kusIlerle(k);
@@ -99,13 +99,13 @@ export class Kuslar {
   private get ev() { return this.sahneler[this.pasa!.sahne].ev; }
   /** Paşa simidi görürse ona, görmezse kendi bildiği yere gider. */
   private get hedef(): Yer2 { const S = this.sahneler[this.pasa!.sahne], q = this.simitler.find((z) => z.durum !== 'asili' && z.ilk.x > S.bolge[0] - 60 && z.ilk.x < S.bolge[1] + 60); return q ? { x: q.hedef.x, y: q.hedef.y } : S.gotur; }
-  private uc(b: Yer2, hiz: number, kavis: number) { const p = this.pasa!; this.ucus = { a: { x: p.x, y: p.y }, b: { ...b }, u: 0, sure: Math.max(0.25, Math.hypot(b.x - p.x, b.y - p.y) / hiz), kavis }; }
+  private uc(b: Yer2, hiz: number, kavis: number, dur = 0) { const p = this.pasa!, sure = Math.max(0.25, Math.hypot(b.x - p.x, b.y - p.y) / hiz); this.ucus = { a: { x: p.x, y: p.y }, b: { ...b }, u: -dur / sure, sure, kavis }; }
 
   private pasaIlerle(p: PasaDurum) {
     const { d } = this, { m, s } = d, S = this.sahneler[p.sahne], once = p.x;
     p.t += ADIM; p.soguma -= ADIM;
     if (p.durum === 'binek') { if (d.ucus.aktif) { p.x = m.x; p.y = m.y - 6; p.vx = m.vx; return; } p.durum = 'doner'; p.soguma = 1.5; this.uc({ x: p.x + 160, y: p.y - 90 }, 300, 20); }
-    if ((p.durum === 'bekler' || p.durum === 'doner') && m.x > S.bolge[1] + (S.ucus === undefined ? 60 : 200) && !this.d.ucus.aktif && p.sahne < this.sahneler.length - 1) { p.sahne++; p.durum = 'doner'; this.uc(this.ev, 380, 90); }
+    if ((p.durum === 'bekler' || p.durum === 'doner') && m.x > S.bolge[1] + (S.ucus === undefined ? 60 : 200) && !this.d.ucus.aktif && this.ucus.u >= 0 && p.sahne < this.sahneler.length - 1) { p.sahne++; p.durum = 'doner'; this.uc(this.ev, 380, 90); }
     if (p.durum === 'bekler' && d.durum === 'oyun' && p.soguma <= 0) {
       if (this.bosta() && this.yakin(p, 100)) this.pasaKap(p);
       else if (s.durum === 'basta' && m.yerde && m.x > S.bolge[0] && m.x < S.bolge[1]) { p.durum = 'gelir'; p.t = 0; }
@@ -118,10 +118,10 @@ export class Kuslar {
       else if (p.t > 14) { this.birak(); p.soguma = 2.5; p.durum = 'doner'; this.uc(this.ev, 300, 40); }
     }
     if (p.durum === 'tasir' || p.durum === 'doner') {
-      const f = this.ucus; f.u = Math.min(1, f.u + ADIM / f.sure); const e = f.u * f.u * (3 - 2 * f.u); p.x = f.a.x + (f.b.x - f.a.x) * e; p.y = f.a.y + (f.b.y - f.a.y) * e - f.kavis * 4 * e * (1 - e);
+      const f = this.ucus; f.u = Math.min(1, f.u + ADIM / f.sure); const v = Math.max(0, f.u), e = v * v * (3 - 2 * v); p.x = f.a.x + (f.b.x - f.a.x) * e; p.y = f.a.y + (f.b.y - f.a.y) * e - f.kavis * 4 * e * (1 - e);
       if (f.u >= 1) { p.durum = p.durum === 'tasir' ? 'tutar' : 'bekler'; p.t = 0; }
     }
-    p.vx = (p.x - once) / ADIM; if (this.tasiyan === p) { s.x = p.x; s.y = p.y + KUS.aski; }
+    p.vx = (p.x - once) / ADIM; if (this.tasiyan === p) { s.x = p.x; s.y = p.y + (p.durum === 'tutar' && this.sahneler[p.sahne].ucus === undefined ? KUS.basta : KUS.aski); } // konunca şapka başındadır, Mualla oradan çıkar
   }
   private pasaKap(p: PasaDurum) { this.kap(p); this.d.duyur('pasaKapti'); p.durum = 'tasir'; p.t = 0; this.uc(this.hedef, 340, 70); }
 }
