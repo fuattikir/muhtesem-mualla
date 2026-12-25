@@ -88,15 +88,6 @@ const perdeK = () => {
 const kapak = () => K(T(134, 308, 0.72, M2({ ...CANLI.DUR(0), k: [-40, -42], k2: [-18, -42], aF: { e: [88, 50], h: [126, -14], r: 4, o: 1 }, once: (f) => f.ham(G(160, -152, 0.62, 8, hat(false))) })));
 const masaK = () => K(P('M14,22 C10,70 2,100 0,128 H170 C168,100 160,70 156,22Z', C.navyL, 2) + F('M100,24 H155 C160,70 166,100 168,126 H120Z', C.navy, cr) + P('M4,8 H166 V20 L150,32 L134,20 L118,32 L102,20 L85,32 L68,20 L52,32 L36,20 L20,32 L4,20Z', C.saf, 2) + P('M2,4 H168 V13 H2Z', C.milk, 2) + F('M85,56 l9,26 l27,1 l-22,17 l8,26 l-22,-15 l-22,15 l8,-26 l-22,-17 l27,-1Z', C.saf));
 
-function afis() {
-  let s = R(0, 0, 300, 420, C.navy) + `<clipPath id="a"><rect x="9" y="9" width="282" height="402"/></clipPath><g clip-path="url(#a)">` + R(0, 0, 300, 420, C.bg);
-  for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU, q = (t) => [150 + cos(t) * 420, 250 + sin(t) * 420]; s += F(`M150,250 L${q(a)} L${q(a + 0.157)}Z`, C.g1); }
-  s += `<circle cx="150" cy="232" r="98" fill="${C.saf}" stroke="${C.navy}" stroke-width="3"/>`;
-  s += T(72, 196, 0.4, card(0, 0, 118, 176, -24, 'k')) + T(232, 190, 0.4, card(0, 0, 118, 176, 22, 'h'));
-  s += K(T(146, 262, 0.44, M2({ ...CANLI.CIK(0.2), yarim: true }))) + K(T(150, 296, 1.02, hat(true))) + K(T(76, 270, 0.42, dove(0, 0, 1, 1))) + K(T(226, 270, 0.42, dove(0, 0, 1, -1)));
-  s += R(0, 9, 300, 78, C.roseD) + R(0, 85, 300, 3, C.navy);
-  return s + '</g>' + yaz('MUHTEŞEM', 150, 21, 22, C.milk) + yaz('MUALLA', 150, 50, 30, C.saf) + `<rect x="5" y="5" width="290" height="410" fill="none" stroke="${C.saf}" stroke-width="2"/>`;
-}
 const baslik = () => yaz('MUHTEŞEM', 210, 10, 40, C.milk, 7) + yaz('MUALLA', 210, 66, 84, C.saf, 9, C.navy, 16);
 
 const EK_TANIM = `<filter id="kagitK" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="g"/><feFlood flood-color="${C.milk}"/><feComposite in2="g" operator="in" result="k"/><feOffset in="g" dx="1.6" dy="2.6" result="o"/><feFlood flood-color="#06201F" flood-opacity=".45"/><feComposite in2="o" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -128,4 +119,4 @@ const DEKOR = {
 };
 function simge() { let s = R(0, 0, 180, 180, C.bg); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, q = (t) => [90 + cos(t) * 160, 96 + sin(t) * 160]; s += F(`M90,96 L${q(a)} L${q(a + 0.196)}Z`, C.g1); } return s + K(T(92, 160, 0.52, svgCiz((f) => CANLI.basCiz(f, { ...CANLI.DUR(0), k: [-22, -30], k2: [2, -30], bag: [-84, -20] }, 0, 0)))); }
 const TANIM = defs2.replace('</defs>', EK_TANIM + `<pattern id="tehlikeK" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="4" height="8" fill="${C.rose}"/></pattern></defs>`);
-const BUYUK = { arkaplan: [EN_ARKA, 330, arkaplan(), 2], istanbul: [1200, 230, istanbul(), 2, 1], tepeler: [1050, 200, tepeler(), 2, 1], kapak: [308, 446, kapak(), 3], perde: [462, 330, perdeK(), 2], afis: [300, 420, afis(), 2.4], baslik: [420, 170, baslik(), 2.4] };
+const BUYUK = { arkaplan: [EN_ARKA, 330, arkaplan(), 2], istanbul: [1200, 230, istanbul(), 2, 1], tepeler: [1050, 200, tepeler(), 2, 1], kapak: [308, 446, kapak(), 3], perde: [462, 330, perdeK(), 2], baslik: [420, 170, baslik(), 2.4] };

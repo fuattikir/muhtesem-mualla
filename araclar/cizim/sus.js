@@ -70,7 +70,21 @@ const SUS = {
   ay: [200, 200, ay()], sacak: [128, 22, sacak(128)], puskul: [120, 116, puskul()], iris: [128, 128, irisK()],
   yerGolge: [60, 10, `<ellipse cx="30" cy="5" rx="29" ry="4.4" fill="${C.navy}" opacity=".5"/>`], toz: [8, 8, `<circle cx="4" cy="4" r="2.6" fill="#F6D98A" opacity=".8"/>`],
 };
-const SUS_BUYUK = {
+/** Bölüm sonu afişi: Mualla şapkanın içinden çıkar; bir kenarda Paşa, öbüründe çay. */
+const yildiz = (x, y, r, renk, a = 0) => `<path d="M${Array.from({ length: 10 }, (_, n) => { const q = a - Math.PI / 2 + (n * Math.PI) / 5, u = n % 2 ? r * 0.44 : r; return `${(x + Math.cos(q) * u).toFixed(1)},${(y + Math.sin(q) * u).toFixed(1)}`; }).join(' L')}Z" fill="${renk}" stroke="${C.navy}" stroke-width="1.8" stroke-linejoin="round"/>`;
+function afis() {
+  const o = 296, poz = { ...CANLI.DUR(0), yarim: true, yuz: CANLI.YUZ.goz, bas: -6, k: [-14, -26], k2: [18, -10], bag: [-122, 34], aB: { e: [-78, 14], h: [-130, -64], r: -40, o: 0 }, aF: { e: [76, 2], h: [118, -62], r: 38, o: 1 } };
+  let s = R(0, 0, 300, 420, C.navy) + '<clipPath id="a"><rect x="9" y="9" width="282" height="402"/></clipPath><clipPath id="agiz"><path d="M0,0 H300 V' + o + ' H209 A59,10 0 0 1 91,' + o + ' H0Z"/></clipPath><g clip-path="url(#a)">' + R(0, 0, 300, 420, C.bg);
+  for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU, q = (t) => [150 + cos(t) * 420, 250 + sin(t) * 420]; s += F(`M150,250 L${q(a)} L${q(a + 0.157)}Z`, C.g1); }
+  s += R(0, 9, 300, 78, C.roseD) + R(0, 85, 300, 3, C.navy) + `<circle cx="150" cy="214" r="104" fill="${C.saf}" stroke="${C.navy}" stroke-width="3"/>`;
+  s += K(T(150, o, 1.02, hat(true)));
+  const yelpaze = K([[-48, 'k'], [-22, 'h'], [4, 'k']].map(([a, r]) => `<g transform="translate(71,212) rotate(${a}) translate(0,-30)">${T(0, 0, 0.37, card(0, 0, 118, 176, 0, r))}</g>`).join(''));
+  s += `<g clip-path="url(#agiz)">${yelpaze}${K(T(150, 314, 0.52, M2(poz)))}</g>`;
+  s += K(T(105, o - 57, 0.8, pasaCiz(0, -8).replace(' filter="url(#kagitK)"', ''), -1)) + K(T(193, o - 52, 0.64, cay()));
+  s += K(yildiz(246, 160, 13, C.milk, 0.2) + yildiz(268, 196, 8, C.rose, 0.5) + yildiz(219, 128, 8, C.rose, -0.2));
+  return s + '</g>' + yaz('MUHTEŞEM', 150, 21, 22, C.milk) + yaz('MUALLA', 150, 50, 30, C.saf) + `<rect x="5" y="5" width="290" height="410" fill="none" stroke="${C.saf}" stroke-width="2"/>`;
+}
+const SUS_BUYUK = { afis: [300, 420, afis(), 2.4],
   gokGece: [EN_ARKA, 330, isinlar3('#0E4652', '#0C3E4A', '#06222C'), 2], gokKacis: [EN_ARKA, 330, isinlar3('#4E1A36', '#59203E', '#200A22'), 2],
   dalga1: [360, 120, dalgaK('#1F7770', '#155E59', '#63B3A6'), 2, 0.92], dalga2: [360, 120, dalgaK('#125650', '#0D4340', '#2F8278'), 2, 0.92], kararti: [200, 100, kararti(), 1, 0.9], doku: [128, 128, doku(), 2, 0.6],
 };
