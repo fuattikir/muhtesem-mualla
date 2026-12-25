@@ -19,7 +19,18 @@ const anahtar = () => s1('M20,4 a14,14 0 1 1 -.1,0Z M20,11 a7,7 0 1 0 .1,0Z', S.
 const kagitKart = () => G(26, 38, 0.32, -11, P('M-58,-100 h116 v200 h-116Z', S.acik, 5) + F('M0,-38 L28,0 L0,38 L-28,0Z', S.gul) + F('M-52,10 h104 v84 h-104Z', S.acikK, cr));
 
 // İstanbul'dan düşenler
-const cay = () => s1('M6,70 C6,78 60,78 60,70 C60,66 6,66 6,70Z', S.acik) + s1('M20,10 C20,28 26,32 24,44 C22,58 20,64 24,68 H42 C46,64 44,58 42,44 C40,32 46,28 46,10Z', S.acik) + '<path d="M22,22 C23,30 27,34 25.500,45 C23.500,57 22.500,62 25,66 H41 C43.500,62 42.500,57 40.500,45 C39,34 43,30 44,22Z" fill="#A8472F"/>' + golgeli('M36,22 H44 C43,30 39,34 40.5,45 C42.5,57 43.5,62 41,66 H35 C38,56 36,46 34,40 C38,34 38,28 36,22Z', '#6E2A22') + cz('M20,10 H46', 2.6, S.altin) + cz('M26,14 C26,26 29,32 28,40', 2, '#D9E6DF') + cz('M50,70 L62,58', 2.4, S.altinK) + cz('M28,3 q4,-5 0,-9 M37,3 q4,-5 0,-9', 1.6, S.acikK);
+/** İnce belli çay bardağı: geniş ağız, dar bel, tombul karın; kırmızı desenli tabak, iki şeker, tavşan kanı çay. */
+const cay = () => {
+  const el = (y, rx, ry, f2, w = 1.7) => `<ellipse cx="44" cy="${y}" rx="${rx}" ry="${ry}" fill="${f2}" stroke="${S.cizgi}" stroke-width="${w}"/>`;
+  const desen = Array.from({ length: 18 }, (_, n) => { const a = (n * Math.PI) / 9; return `<ellipse cx="${(44 + Math.cos(a) * 34).toFixed(1)}" cy="${(82 + Math.sin(a) * 6.6).toFixed(1)}" rx="2.7" ry="1.3" fill="#B0392F"/>`; }).join('');
+  return cz('M36,12 q5,-5 0,-10 M50,13 q5,-5 0,-10', 1.8, S.acikK) + el(83, 40, 9, '#D5E0D6') + desen + el(81.5, 24, 5, '#B9CBC1', 1.1)
+    + s1('M23,20 C24,31 33,35 32,43 C31,50 21,53 21,63 C21,72 27,78 33,79 H55 C61,78 67,72 67,63 C67,53 57,50 56,43 C55,35 64,31 65,20Z', '#A9CCC2', 2)
+    + '<path d="M27.500,30 C30.500,34 35.500,37 35,43.500 C34.500,51 24.500,55 24.500,63 C24.500,70 29,75.500 34,76 H54 C59,75.500 63.500,70 63.500,63 C63.500,55 53.500,51 53,43.500 C52.500,37 57.500,34 60.500,30Z" fill="#B5371F"/>'
+    + golgeli('M50,30 H60.500 C57.500,34 52.500,37 53,43.500 C53.500,51 63.500,55 63.500,63 C63.500,70 59,75.500 54,76 H44 C54,70 55,60 49,52 C45,45 47,36 50,30Z', '#7A2118')
+    + '<ellipse cx="44" cy="30" rx="16.400" ry="2.700" fill="#D8633A"/>' + el(20, 21, 3.6, '#CFE3DB', 1.8) + '<ellipse cx="44" cy="20" rx="21" ry="3.600" fill="none" stroke="#C79A3A" stroke-width="1.300"/>'
+    + '<path d="M28.500,26 C31,34 36,37 35.500,43 M27.500,59 C26.500,64 28,69 31,72" fill="none" stroke="#EAF4EE" stroke-width="2.400" stroke-linecap="round" opacity=".85"/>'
+    + s1('M10,75 l7,-2.500 l6,2.500 v5.500 l-6,2.500 l-7,-2.500Z', '#EEF3EA', 1.2) + cz('M10,75 l7,2.500 l6,-2.500 M17,77.500 v5.500', 1) + cz('M62,84 L83,70', 2.4, S.altin) + s1('M58,87 C56,83 62,80.500 65,83 C66,86 61,89 58,87Z', S.altin, 1.1);
+};
 const simit = () => s1('M31,5 a26,26 0 1 1 -.1,0Z M31,16 a15,15 0 1 0 .1,0Z', '#C98A38', 1.8) + golgeli('M31,5 a26,26 0 0 1 2,52 C46,54 56,40 50,20 C46,12 38,6 31,5Z', '#94591F') + Array.from({ length: 26 }, (_, i) => { const a = i * 2.4, r = 17.5 + (i * 5) % 6; return `<ellipse cx="${(31 + Math.cos(a) * r).toFixed(1)}" cy="${(31 + Math.sin(a) * r).toFixed(1)}" rx="1.9" ry="1.1" fill="#EBD9A8" transform="rotate(${(i * 47) % 180} ${(31 + Math.cos(a) * r).toFixed(1)} ${(31 + Math.sin(a) * r).toFixed(1)})"/>`; }).join('') + cz('M14,20 q6,4 4,11 M44,14 q-1,7 6,10 M40,52 q-2,-6 5,-9 M18,46 q6,-1 8,5', 1.4, '#7D4A1B');
 const nazar = () => cz('M27,0 V6', 1.6, S.altinK) + dr(27, 30, 23, '#23407A') + golgeli('M27,7 a23,23 0 0 1 0,46 C40,46 44,22 27,7Z', '#142650') + dr(27, 30, 14.5, '#DCE8E2', 1.2) + dr(27, 30, 9.5, '#5FA6B5', 1.2) + dr(27, 30, 4.6, '#0E1B33', 1) + '<ellipse cx="18" cy="19" rx="5" ry="3" fill="#8FB0DA" opacity=".7" transform="rotate(-38 18 19)"/>';
 const cezve = () => cz('M52,26 C70,18 82,12 92,2', 5.4, S.altinK) + s1('M14,22 C10,40 6,46 8,56 C10,66 52,66 54,56 C56,46 50,40 48,22Z', S.altin) + golgeli('M36,22 H48 C50,40 56,46 54,56 C52,64 40,65 32,65 C46,54 42,38 36,22Z', S.altinK) + s1('M8,18 L14,25 H50 L54,17 C44,21 20,21 8,18Z', S.altin) + cz('M11,46 H52 M10,51 H53', 1.4, S.altinK) + cz('M24,12 q4,-5 0,-10 M35,12 q4,-5 0,-10', 1.6, S.acikK);
@@ -53,7 +64,7 @@ const doku = () => `<filter id="dk" x="0" y="0" width="100%" height="100%"><feTu
 
 const SUS = {
   saat: [70, 78, saat()], para: [48, 48, para()], semsiye: [120, 100, semsiye()], kafes: [80, 100, kafes()], hilal: [90, 104, hilal()], kagitBulut: [112, 62, kagitBulut()], anahtar: [40, 82, anahtar()], kagitKart: [54, 76, kagitKart()],
-  cay: [68, 84, `<g transform="translate(1,8)">${cay()}</g>`], simit: [62, 62, simit()], nazar: [54, 56, nazar()], cezve: [96, 74, `<g transform="translate(0,4)">${cezve()}</g>`],
+  cay: [90, 96, `<g transform="translate(1,2)">${cay()}</g>`], simit: [62, 62, simit()], nazar: [54, 56, nazar()], cezve: [96, 74, `<g transform="translate(0,4)">${cezve()}</g>`],
   yildizB: [56, 56, katliYildiz(28, 29, 25, S.altin, S.altinK)], yildizK: [36, 36, katliYildiz(18, 19, 15, S.acik, S.acikK)],
   gramofon: [104, 126, gramofon()], kutular: [92, 122, `<g transform="translate(1,8)">${kutular()}</g>`], ayna: [88, 132, `<g transform="translate(0,4)">${ayna()}</g>`], samdan: [80, 126, samdan()],
   ay: [200, 200, ay()], sacak: [128, 22, sacak(128)], puskul: [120, 116, puskul()], iris: [128, 128, irisK()],
