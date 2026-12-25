@@ -3,8 +3,8 @@ import { BOS, type Dunya, type Girdi } from './dunya';
 type Oyna = Generator<Girdi, void, void>;
 const SAG: Girdi = { ...BOS, sag: true };
 
-/** Bölümü baştan sona oynayan otomatik oyuncu. Testlerde ve tanıtım videosunda kullanılır. */
-export function* oyna(d: Dunya): Oyna {
+/** Otomatik oyuncunun hareketleri. */
+function eller(d: Dunya) {
   function* kos(x: number): Oyna { while (d.m.x < x) yield SAG; }
   function* dur(sn: number): Oyna { for (let t = 0; t < sn; t += 1 / 120) yield BOS; }
   function* in_(g = SAG): Oyna { yield g; while (!d.m.yerde) yield g; }
@@ -21,7 +21,20 @@ export function* oyna(d: Dunya): Oyna {
     const inis = ilerle ? SAG : BOS;
     yield* bas(inis); yield* in_(inis);
   }
+  /** Gergin mendile (x) atlar, sekince sağdaki yüksek yere konar. */
+  function* sek(x: number, buyuk = false, atla = true): Oyna {
+    if (atla) yield { ...SAG, zipla: true };
+    while (d.m.vy > -600) { if (d.durum !== 'oyun') return; yield { ...BOS, sag: d.m.x < x, sol: d.m.x > x + 8, zipla: d.m.vy < 0 ? atla : buyuk }; }
+    while (!d.m.yerde) yield { ...SAG, zipla: buyuk };
+  }
+  /** Şelaleden kayar, x noktasında zıplar. */
+  function* kay(x: number): Oyna { while (d.m.x < x) yield SAG; yield* zipla(); }
+  return { kos, dur, in_, zipla, bas, gec, yuksek, sek, kay };
+}
 
+/** Bölümleri baştan sona oynayan otomatik oyuncular. Testlerde ve tanıtım videosunda kullanılır. */
+function* oyna1(d: Dunya): Oyna {
+  const { kos, dur, zipla, bas, gec, yuksek } = eller(d);
   yield* kos(385); yield* zipla(); yield* kos(505); yield* zipla(); yield* kos(610); yield* zipla(); // sandıklar ve M
   yield* kos(885); if (d.m.yerde) yield* zipla();
   yield* kos(1535); yield* dur(0.3); yield* kos(1605); // ağa in, U harfini al
@@ -46,3 +59,24 @@ export function* oyna(d: Dunya): Oyna {
   yield* kos(9010); yield* zipla(); yield* kos(9132); yield* yuksek(true, true, true); // son atlayış: şapka havadayken çıkar
   while (d.durum !== 'bitti') yield SAG;
 }
+
+function* oyna2(d: Dunya): Oyna {
+  const { kos, dur, zipla, bas, gec, sek, kay } = eller(d);
+  yield* kos(800); yield* zipla(); // köprü ve M
+  yield* kos(1185); yield* sek(1290); // gergin mendil, ilk direk
+  yield* kos(1770); yield* zipla(); // kayarken U
+  yield* kos(2365); yield* sek(2470);
+  yield* kay(3135); // uçurumun üstünden, A
+  yield* kos(3852); yield* dur(0.12); yield* bas(); while (d.s.durum === 'ucuyor' && !(d.s.x > 4090 && d.s.vy < 0)) yield BOS; yield* bas(); yield* sek(4150, true, false);
+  yield* kos(4455); yield* dur(0.2); yield* bas(); while (d.e.durum !== 'yoklar') yield BOS; yield* dur(0.2); yield* kos(4700); yield* zipla(); // köprüde Eldiven'i kandır, L
+  yield* kos(5700); while (d.s.durum !== 'basta') yield BOS; yield* dur(0.1);
+  yield* sek(5810);
+  yield* kay(6485); while (d.m.x < 7028) yield SAG; yield* sek(7290, true);
+  yield* kos(7625); yield* zipla();
+  yield* kay(8735); yield* kay(9385);
+  yield* kos(9790); yield* zipla();
+  while (d.durum !== 'bitti') yield SAG;
+  void gec;
+}
+
+export const oyna = (d: Dunya, bolum = 1) => (bolum === 2 ? oyna2(d) : oyna1(d));

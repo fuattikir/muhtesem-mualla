@@ -10,8 +10,8 @@ describe('kayıt', () => {
     const d = new Defter(depo()); expect(d.devamVar).toBe(false); expect(d.veri).toMatchObject({ acilis: false, muzik: 80, efekt: 80 });
   });
   it('kapatıp açınca aynı bölümün aynı lambasından ve aynı harflerle sürer', () => {
-    const s = depo(); new Defter(s).lamba(4, 3, [true, false, true]);
-    const d = new Defter(s); expect(d.devamVar).toBe(true); expect(d.veri.ilerleme).toEqual({ bolum: 4, bayrak: 3, harfler: [true, false, true] });
+    const s = depo(); new Defter(s).lamba(2, 3, [true, false, true]);
+    const d = new Defter(s); expect(d.devamVar).toBe(true); expect(d.veri.ilerleme).toEqual({ bolum: 2, bayrak: 3, harfler: [true, false, true] });
   });
   it('lambaya varmadan alınan harf de kaydolur', () => {
     const s = depo(); new Defter(s).harf(1, [true]); const d = new Defter(s); expect(d.devamVar).toBe(true); expect(d.veri.ilerleme.bayrak).toBe(0);

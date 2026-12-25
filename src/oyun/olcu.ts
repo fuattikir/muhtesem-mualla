@@ -21,5 +21,10 @@ export const FIRLA_HIZI = Math.sqrt(2 * G * SAPKA.firla);
 
 export const EL = { iner: 0.22, yoklar: 1.6, bosYoklar: 0.5, cekilir: 0.45, bekle: 1.2, kavrama: 46, kovalaHizi: 165, kovalaGeri: 190, kovalaEnUzak: 205, oyalanir: 1.2, yetisHizi: 330 };
 
+/** Mendil şelalesinde kayış: hız sınırı, frenleyince hız, hızlanma; hız fazlasının havada ve yerde sönmesi. */
+export const KAY = { hiz: 390, yavas: 150, ivme: 640, havaSonum: 240, yerSonum: 900, sapka: 350 };
+/** Gergin mendil: kendiliğinden, zıpla basılıyken ve şapkayı ne kadar yükseğe fırlatır. */
+export const YAY = { kucuk: 160, buyuk: 236, sapka: 190, pay: 0.1 };
+
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };

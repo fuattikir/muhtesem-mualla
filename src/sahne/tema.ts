@@ -1,0 +1,67 @@
+/** Bölümün görünüşü. Kurallara dokunmaz; oyun sahnesi ve sanat katmanları buradan okur. */
+export interface Tema {
+  /** Gökyüzü resmi; yoksa ipek yeşili ışınlar. */
+  gok?: string;
+  zemin: string[]; sacak: [string, number]; zeminDibi: number; kenarli: boolean;
+  /** Uzak katmanların, asılı ve yerdeki eşyaların rengi. */
+  sehir: number; sehirAlfa: number; uzak: number; yakin: number; orta?: number; ip: number;
+  /** Dalga katmanları. merkez: yalnızca bu x çevresinde görünür. */
+  deniz: { doku: [string, string]; merkez?: number; dip?: number };
+  ay?: number; vapur: boolean;
+  pasa?: { x: number; y: number; sol: number; sag: number };
+  /** [bölümde ortalandığı x, resim, ip boyu, büyüklük, 0 uzak 1 yakın] */
+  asili: [number, string, number, number, 0 | 1][];
+  /** [x, zemin yüksekliği, resim, büyüklük, ters mi] */
+  yerde: [number, number, string, number, boolean][];
+  /** Önden geçen püsküllü kordonlar. */
+  on: number[];
+  /** [başlangıç x, gece payı] */
+  duygu: [number, number][];
+  muzik: string;
+  /** Bölüm sonundaki ilan direği. */
+  ilan?: { x: number; y: number };
+}
+
+export const TEMA: Record<number, Tema> = {
+  1: {
+    zemin: ['zemin'], sacak: ['sacak', 22], zeminDibi: 0x4a1b34, kenarli: true, sehir: 0xffffff, sehirAlfa: 1, uzak: 0x9fc4bd, yakin: 0xc4d6d0, ip: 0x0a3635,
+    deniz: { doku: ['dalga2', 'dalga1'], merkez: 5990 }, ay: 5990, vapur: true, pasa: { x: 6060, y: 440, sol: 5800, sag: 6250 }, muzik: 'bolum1',
+    asili: [
+  // İpek astar: ilk kaybolan küçük şeyler
+  [150, 'yildizK', 60, 1, 0], [330, 'saat', 92, 0.9, 1], [520, 'yildizB', 40, 0.8, 0], [760, 'kagitKart', 70, 0.9, 1], [940, 'simit', 112, 0.95, 0], [1130, 'semsiye', 58, 0.95, 1], [1330, 'yildizK', 96, 1.1, 0], [1480, 'anahtar', 66, 0.9, 1],
+  [1660, 'nazar', 58, 1, 1], [1800, 'yildizB', 104, 0.9, 1], [2010, 'kafes', 60, 0.95, 1], [2190, 'yildizK', 44, 1, 0], [2360, 'cezve', 92, 0.9, 1], [2560, 'saat', 48, 0.9, 0],
+  // Yukarı: göğe yaklaşırız
+  [2790, 'yildizB', 46, 1, 0], [2920, 'kagitBulut', 84, 1.2, 1], [3250, 'yildizK', 40, 1.2, 0], [3060, 'hilal', 46, 1, 1], [3390, 'yildizB', 112, 0.7, 0], [3560, 'kagitBulut', 60, 1, 0], [3720, 'yildizK', 90, 1.1, 1], [3860, 'yildizB', 44, 0.9, 0],
+  // Işık havuzlarının arası
+  [4060, 'cay', 52, 0.95, 0], [4480, 'kafes', 44, 0.8, 0], [4920, 'semsiye', 40, 0.85, 0], [5400, 'yildizK', 70, 1, 0],
+  // Mola: ayın çevresi
+  [5560, 'yildizB', 52, 0.8, 0], [5700, 'yildizK', 104, 1, 0], [5790, 'kagitBulut', 134, 1.1, 1], [6190, 'yildizB', 46, 1, 1], [6300, 'kagitBulut', 92, 0.9, 0], [6420, 'yildizK', 62, 1.2, 0],
+  // Sınav
+  [6630, 'cay', 56, 1, 1], [6850, 'yildizK', 42, 1, 0], [6990, 'simit', 74, 0.9, 0], [7330, 'yildizB', 44, 0.8, 0], [7490, 'nazar', 60, 1, 1], [7680, 'semsiye', 46, 0.8, 0], [7930, 'kagitKart', 74, 1, 1],
+  // Kaçış
+  [8240, 'kafes', 52, 0.9, 0], [8480, 'cezve', 78, 1, 1], [8700, 'saat', 48, 0.9, 0], [8950, 'yildizB', 78, 0.9, 1], [9180, 'cay', 56, 0.95, 0], [9420, 'yildizK', 66, 1.1, 1],
+],
+    yerde: [
+  [120, 500, 'kutular', 0.92, false], [760, 500, 'samdan', 0.9, false], [1080, 500, 'gramofon', 0.95, false], [1330, 500, 'ayna', 0.95, true], [1900, 500, 'kutular', 0.85, true], [2400, 500, 'samdan', 0.95, false], [2570, 500, 'ayna', 0.9, false],
+  [4110, 440, 'samdan', 0.85, false], [5040, 440, 'kutular', 0.8, false], [5420, 440, 'gramofon', 1, true], [5560, 440, 'kutular', 0.95, false], [5880, 440, 'samdan', 1, false], [6240, 440, 'ayna', 1, true], [7960, 440, 'kutular', 0.9, false], [8080, 440, 'ayna', 0.95, false], [8960, 440, 'samdan', 0.85, false],
+],
+    on: [700, 1960, 3020, 4560, 6480, 7300, 8420, 9330],
+    duygu: [[0, 0], [2700, 0.15], [3900, 0.75], [5450, 1], [6500, 0.7], [7700, 0.35]],
+  },
+  2: {
+    gok: 'gokMor', zemin: ['zemin2_0', 'zemin2_1'], sacak: ['sacak2', 18], zeminDibi: 0x170e28, kenarli: false, sehir: 0x8f79c4, sehirAlfa: 0.5, uzak: 0x8672b2, yakin: 0xb2a4d0, orta: 0xcbbfe2, ip: 0x8d79bb,
+    deniz: { doku: ['ortu2', 'ortu1'], dip: 0x3b2c5c }, vapur: false, pasa: { x: 5480, y: 440, sol: 5250, sag: 5700 }, muzik: 'bolum2', ilan: { x: 10590, y: 500 },
+    asili: [
+      [120, 'sallanan_1', 20, 1, 0], [300, 'corap', 64, 0.95, 1], [470, 'sallanan_4', 34, 1, 0], [640, 'paraIp', 96, 0.9, 1], [860, 'sallanan_0', 16, 1.05, 0], [1010, 'gozluk', 70, 0.9, 1], [1200, 'sallanan_3', 28, 1, 0], [1390, 'zarf', 54, 0.95, 1], [1560, 'sallanan_5', 12, 1, 0], [1740, 'corap', 40, 0.9, 1], [1930, 'yuzuk', 78, 0.9, 1], [2120, 'sallanan_1', 20, 1, 0],
+      [2300, 'saat', 74, 0.9, 1], [2490, 'sallanan_4', 24, 1.05, 0], [2700, 'paraIp', 60, 1, 1], [2900, 'sallanan_0', 14, 1, 0], [3080, 'gozluk', 48, 0.9, 1], [3290, 'sallanan_3', 30, 1, 0], [3480, 'semsiye', 52, 0.85, 1], [3700, 'corap', 80, 0.95, 1], [3900, 'sallanan_5', 18, 1.05, 0], [4130, 'zarf', 44, 0.9, 1], [4330, 'sallanan_1', 10, 1, 0], [4560, 'anahtar', 40, 0.9, 1],
+      [4960, 'sallanan_4', 22, 1, 0], [5150, 'paraIp', 86, 1, 1], [5330, 'sallanan_0', 16, 1, 0], [5620, 'corap', 58, 1, 1], [5840, 'sallanan_3', 26, 1, 0], [6040, 'gozluk', 40, 0.9, 1], [6260, 'sallanan_5', 14, 1, 0], [6460, 'yuzuk', 56, 0.9, 1], [6700, 'sallanan_1', 24, 1.05, 0], [6900, 'zarf', 64, 0.95, 1], [7130, 'sallanan_4', 18, 1, 0], [7360, 'saat', 48, 0.85, 1], [7600, 'sallanan_0', 12, 1, 0], [7830, 'paraIp', 52, 0.9, 1],
+      [8060, 'sallanan_3', 20, 1, 0], [8300, 'corap', 44, 0.95, 1], [8560, 'sallanan_1', 16, 1.05, 0], [8800, 'gozluk', 60, 0.9, 1], [9060, 'sallanan_5', 22, 1, 0], [9320, 'zarf', 50, 0.95, 1], [9560, 'sallanan_4', 14, 1, 0], [9820, 'yuzuk', 62, 0.9, 1], [10080, 'sallanan_0', 24, 1, 0], [10330, 'corap', 66, 1, 1],
+    ],
+    yerde: [
+      [180, 440, 'dikis', 0.95, false], [420, 440, 'makaraIp1', 1, false], [590, 440, 'kutular', 0.8, true], [1130, 440, 'makaraIp2', 1.05, true], [1560, 440, 'paraYigini', 0.8, false], [2240, 500, 'makaraIp1', 1.1, true], [2330, 500, 'dikis', 0.9, true], [3560, 500, 'paraYigini', 0.95, false], [3700, 500, 'ayna', 0.9, false],
+      [5230, 440, 'gramofon', 0.95, false], [5410, 440, 'esyaYigini', 1.25, false], [5640, 440, 'makaraIp2', 1, false], [7930, 330, 'kutular', 0.9, false], [8060, 330, 'makaraIp1', 1.05, true], [9690, 565, 'makaraIp2', 1, false], [10300, 500, 'dikis', 0.95, true], [10440, 500, 'makaraIp1', 1.1, false], [10720, 500, 'paraYigini', 0.9, true], [10840, 500, 'kutular', 0.95, false],
+    ],
+    on: [],
+    duygu: [[0, 0], [3700, 0.45], [5000, 0.25], [5900, 0.1], [7700, 0.3]],
+  },
+};

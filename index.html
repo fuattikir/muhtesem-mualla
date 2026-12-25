@@ -30,18 +30,30 @@
   <div>
     <h1><img src="resim/baslik.webp" alt="Muhteşem Mualla" width="420" height="170"></h1>
     <p class="dugmeler"><button id="basla" class="tus" type="button" disabled>Yükleniyor</button><button id="bastan" class="tus ikinci" type="button" hidden>Baştan başla</button></p>
-    <p class="dugmeler kucuk"><button id="tamekran" class="tus ikinci" type="button" hidden>Tam ekran</button><button id="ayarlar" class="tus ikinci" type="button" hidden>Ses</button></p>
+    <p class="dugmeler kucuk"><button id="tamekran" class="tus ikinci" type="button" hidden>Tam ekran</button><button id="programAc" class="tus ikinci" type="button" hidden>Program</button><button id="ayarlar" class="tus ikinci" type="button" hidden>Ses</button></p>
     <p id="durum"></p>
     <p id="ipucu" class="tuslar"></p>
   </div>
 </main>
+<section id="arayazi" aria-live="polite" hidden><div class="kart"><p id="araNo"></p><h2 id="araAd"></h2><p id="araSoz"></p></div></section>
+<section id="yazma" aria-label="Mualla afişe kendi adını yazıyor" hidden>
+  <div id="afisKagit">
+    <div class="yuz"><img src="resim/afisEski.webp" alt="Eski afiş: Büyük Sihirbaz. Altında küçücük harflerle: ve tavşanı." width="300" height="420"><svg class="cember" viewBox="0 0 300 420" aria-hidden="true"><path d="M86,384 C92,362 226,360 232,382 C236,404 96,410 84,388 C80,376 120,364 170,365"/></svg></div>
+    <div class="yuz arka"><img src="resim/afisArka.webp" alt="" width="300" height="420"><img class="yazi ad" src="resim/afisYazi.webp" alt=""><img class="yazi resim" src="resim/afisYazi.webp" alt=""><img class="yazi soz" src="resim/afisYazi.webp" alt=""></div>
+  </div>
+  <p id="yazmaIpucu" aria-live="polite"></p>
+</section>
+<section id="program" aria-labelledby="programBaslik" hidden>
+  <header><h2 id="programBaslik">Mualla'nın gösterisi</h2><p id="programDurum"></p><button id="programGeri" class="tus ikinci" type="button">Geri</button></header>
+  <ol id="biletler"></ol>
+</section>
 <section id="bitis" aria-labelledby="bitisBaslik" hidden>
-  <img id="afis" src="resim/afis.webp" alt="Bölümün afişi: Mualla göz kırparak şapkadan çıkıyor. Şapkanın bir kenarında fesli güvercin Paşa, öbür kenarında ince belli bir bardak çay var." width="300" height="420">
+  <img id="afis" src="resim/afis.webp" alt="Mualla göz kırparak şapkadan çıkıyor. Şapkanın bir kenarında fesli güvercin Paşa, öbür kenarında ince belli bir bardak çay var." width="300" height="420">
   <div>
     <h1 id="bitisBaslik">Şapkadan Tavşan</h1>
     <p id="bitisHarf" class="harfler"></p>
     <p id="bitisYazi"></p>
-    <p class="dugmeler"><button id="tekrar" class="tus" type="button">Tekrar oyna</button><button id="bitisAna" class="tus ikinci" type="button">Ana ekran</button></p>
+    <p class="dugmeler"><button id="siradaki" class="tus" type="button">Sıradaki numara</button><button id="tekrar" class="tus ikinci" type="button">Tekrar oyna</button><button id="bitisAna" class="tus ikinci" type="button">Ana ekran</button></p>
   </div>
 </section>
 <p id="hiz" hidden></p>

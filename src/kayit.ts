@@ -1,3 +1,5 @@
+import { oynanir } from './oyun/bolumler';
+
 export interface Ilerleme { bolum: number; bayrak: number; harfler: boolean[] }
 export interface Kayit { surum: 1; ilerleme: Ilerleme; biten: Record<string, boolean[]>; acilis: boolean; muzik: number; efekt: number }
 type Depo = Pick<Storage, 'getItem' | 'setItem'>;
@@ -25,6 +27,9 @@ export class Defter {
   constructor(private depo: Depo | null) {
     const oku = (ad: string) => { try { return depo?.getItem(ad) ?? null; } catch { return null; } };
     this.veri = coz(oku(AD), oku('mualla-acilis') === '1');
+    // Bölümü eski sürümde bitirmiş olan, yeni gelen sıradaki numaradan sürdürür.
+    const i = this.veri.ilerleme; if (this.veri.biten[i.bolum] && !i.bayrak && !i.harfler.some(Boolean) && oynanir(i.bolum + 1)) i.bolum++;
+    if (!oynanir(i.bolum)) Object.assign(i, { bolum: 1, bayrak: 0, harfler: [] });
   }
   private yaz() { try { this.depo?.setItem(AD, JSON.stringify(this.veri)); } catch { /* gizli pencere: yalnızca bellekte kalır */ } }
 

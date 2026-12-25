@@ -1,22 +1,4 @@
-export type Tur = 'zemin' | 'sandik' | 'yumusak' | 'kart' | 'siginak' | 'hareketli';
-
-export interface Yer { x: number; y: number; en: number; boy: number; tur: Tur }
-export interface Havuz { x: number; en: number; golge: number }
-export interface Gecis { ad: string; kenar: number; hedef: number; y: number; hedefY: number; arac: 'zipla' | 'sapka' }
-
-export interface Bolum {
-  en: number;
-  yerler: Yer[];
-  havuzlar: Havuz[];
-  makara: { x0: number; x1: number; hiz: number; bekle: number };
-  bayraklar: { x: number; y: number }[];
-  harfler: { harf: string; x: number; y: number }[];
-  kacis: number;
-  bitis: number;
-  gecisler: Gecis[];
-}
-
-const y = (x: number, ust: number, en: number, tur: Tur, boy = 12): Yer => ({ x, y: ust, en, boy, tur });
+import { yer as y, type Bolum } from './bolum';
 
 export const BOLUM1: Bolum = {
   en: 9600,

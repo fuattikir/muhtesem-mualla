@@ -15,7 +15,7 @@ const orta = (ad) => oku(`(()=>{const k=document.querySelector('[data-dugme=${ad
 
 await s.goto(sunucu.resolvedUrls.local[0]); await s.waitForFunction("!document.getElementById('basla').disabled");
 await s.tap('#basla'); await bekle(500); await s.tap('#gec');
-await s.waitForFunction("window.__oyun.scene.isActive('Oyun')"); await bekle(1900);
+await s.waitForSelector('#arayazi:not([hidden])'); await bekle(650); await s.tap('#arayazi'); await s.waitForSelector('#arayazi', { state: 'hidden' }); await bekle(1900);
 const [sol, sag, zipla, sapka] = await Promise.all(['sol', 'sag', 'zipla', 'sapka'].map(orta));
 
 let x = await oku(`${D}.m.x`);

@@ -1,4 +1,4 @@
-import type { Yer } from './bolum1';
+import type { Yer } from './bolum';
 
 /** Arka plan, göstergeler ve açılış sahnesi bu yüksekliğe göre çizilir. */
 export const GORUS = 330;

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BOLUM1, type Bolum } from '../src/oyun/bolum1';
+import type { Bolum } from '../src/oyun/bolum';
+import { BOLUM1 } from '../src/oyun/bolum1';
 import { BOS, Dunya, type Girdi } from '../src/oyun/dunya';
 import { ADIM } from '../src/oyun/olcu';
 

@@ -72,9 +72,11 @@ export class Kumanda {
   /** Şapka o an atılamıyorsa düğmesi soluklaşır. */
   sapkaHazir(hazir: boolean) { this.dugmeler.sapka.classList.toggle('soluk', !hazir); }
 
-  /** yazi: şapka tuşunun o anda ne yapacağı. */
-  goster(ne: { hareket: boolean; sapka: boolean; vurgu?: boolean; yazi?: string }) {
+  /** yazi: şapka tuşunun o anda ne yapacağı. basiliTut: zıpla tuşuna basılı tutmayı gösterir. */
+  goster(ne: { hareket: boolean; sapka: boolean; vurgu?: boolean; yazi?: string; basiliTut?: boolean }) {
     for (const t of ['yuru', 'zipla'] as const) this.tusu(t).hidden = !ne.hareket || this.ogrendi.has(t);
+    const z = this.tusu('zipla'); z.lastElementChild!.textContent = ne.basiliTut ? 'basılı tut' : 'zıpla'; z.classList.toggle('cagir', !!ne.basiliTut); if (ne.basiliTut) { z.hidden = false; z.classList.remove('bitti'); }
+    this.dugmeler.zipla.classList.toggle('vurgu', !!ne.basiliTut);
     const s = this.tusu('sapka'); s.hidden = !ne.vurgu; s.classList.add('cagir'); if (ne.yazi) s.lastElementChild!.textContent = ne.yazi;
     for (const a of ['sol', 'sag', 'zipla'] as const) this.dugmeler[a].hidden = !ne.hareket;
     this.dugmeler.sapka.hidden = !ne.sapka;

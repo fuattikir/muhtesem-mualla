@@ -8,7 +8,7 @@ const w = await webkit.launch(), c = await chromium.launch({ channel: 'chrome' }
 const ac = async (t = w, boy = { width: 844, height: 390 }) => { const b = await t.newContext({ viewport: boy, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true, userAgent: devices['iPhone 12'].userAgent }), s = await b.newPage(); s.on('pageerror', (e) => hatalar.push(e.message)); return s; };
 const hazir = async (s) => { await s.goto(U); await s.waitForFunction("!document.getElementById('basla').disabled"); };
 const gorunur = (s, id) => s.evaluate((i) => { const e = document.getElementById(i); return !!e && !e.hidden && e.getClientRects().length > 0; }, id);
-const oyunda = (s) => s.waitForFunction(`window.__oyun.scene.isActive('Oyun') && document.getElementById('giris').hidden`, null, { timeout: 25000 });
+const oyunda = async (s) => { await s.waitForFunction(`window.__oyun.scene.isActive('Oyun') && document.getElementById('giris').hidden`, null, { timeout: 25000 }); if (await gorunur(s, 'arayazi')) { await s.waitForTimeout(650); await s.tap('#arayazi'); await s.waitForSelector('#arayazi', { state: 'hidden', timeout: 3000 }); } };
 const olsun = (s, kosul, sn = 6) => s.waitForFunction(kosul, null, { timeout: sn * 1000, polling: 50 }).then(() => true, () => false);
 const ACIK = "document.getElementById('duraklat').open";
 const cek = (s, ad) => (cikti ? s.screenshot({ path: `${cikti}/${ad}.png` }) : null);
@@ -16,6 +16,14 @@ const kayit = (o) => `localStorage.setItem('mualla-kayit', ${JSON.stringify(JSON
 const IL = { surum: 1, ilerleme: { bolum: 1, bayrak: 3, harfler: [true, true, false, false, false, false] }, biten: {}, acilis: true, muzik: 80, efekt: 80 };
 
 await Promise.all([
+  (async () => { // 0. Program ve sıradaki numara
+    const s = await ac(), biten = { ...IL, ilerleme: { bolum: 1, bayrak: 0, harfler: [] }, biten: { 1: [true, true, true, true, true, false] } }; await s.addInitScript(`if(!sessionStorage.k){sessionStorage.k=1;${kayit(biten)}}`); await hazir(s);
+    say('1. bölümü bitirmiş olan 2. bölümden sürer', (await s.textContent('#durum')).startsWith('2. bölüm') && (await s.textContent('#basla')) === 'Devam et');
+    await s.tap('#programAc'); await s.waitForTimeout(400); say('programda 13 bilet, ikisi oynanır, gerisinin adı gizli', (await s.locator('#biletler li').count()) === 13 && (await s.locator('#biletler button').count()) === 2 && (await s.locator('.bilet.kapali').first().textContent()) === '3Yakında'); say('amacın neresinde olduğu yazar', (await s.textContent('#programDurum')) === "13 numaranın 1'i hazır");
+    await s.tap('#biletler li:nth-child(2) button'); await s.waitForSelector('#arayazi:not([hidden])', { timeout: 8000 }); say('bölüm ara yazıyla açılır', (await s.textContent('#araAd')) === 'Bitmeyen Mendil'); const t0 = await s.evaluate(`${D}.t`); await s.waitForTimeout(500); say('yazı okunurken oyun bekler', (await s.evaluate(`${D}.t`)) === t0); await oyunda(s); say('2. bölüm başlar', (await s.evaluate(`${O}.no`)) === 2);
+    await s.evaluate(`${D}.bayrak=6; Object.assign(${D}.m,{x:10502,y:500,vx:0,vy:0,yerde:true})`); await s.waitForSelector('#yazma:not([hidden])', { timeout: 6000 }); await s.waitForTimeout(1750); for (let i = 0; i < 7; i++) { await s.tap('#yazma'); await s.waitForTimeout(i ? 330 : 1000); } say('Mualla adını yazar', (await s.evaluate("parseFloat(document.getElementById('afisKagit').style.getPropertyValue('--ad'))")) > 85);
+    await s.waitForTimeout(1900); await s.tap('#yazma'); await s.waitForSelector('#bitis:not([hidden])', { timeout: 8000 }); say('bölüm sonunda kendi afişi durur', (await s.getAttribute('#afis', 'src')).includes('afis2') && (await s.textContent('#bitisYazi')).includes("13 numaranın 2'si hazır")); await s.tap('#siradaki'); await s.waitForTimeout(400); say('sıradaki yoksa program açılır', await gorunur(s, 'program')); await s.tap('#programGeri'); await s.waitForTimeout(200); say('programdan ana ekrana dönülür', await gorunur(s, 'giris'));
+  })(),
   (async () => { // 1. Başlık ve gece tabelası üst üste binmez
     const s = await ac(); await hazir(s); say('ilk açılışta "Devam et" ve "Baştan başla" yok', (await s.textContent('#basla')) === 'Başla' && !(await gorunur(s, 'bastan'))); await cek(s, 'm-giris-ilk');
     await s.evaluate(() => { window.__cakisma = 0; window.__indi = false; const f = () => { const a = window.__oyun.scene.getScene('Acilis'), g = document.getElementById('giris'), ty = a.tabela?.y ?? -330; if (ty > -300) { window.__indi = true; if (!g.hidden) window.__cakisma++; } requestAnimationFrame(f); }; f(); });

@@ -15,8 +15,8 @@ await sayfa.setContent('<!DOCTYPE html><body></body>');
 // Mualla'nın çizimi oyunun kendi kodundan gelir (src/cizim); tek kaynak, iki yerde kullanılır.
 const canli = ['firca', 'mualla', 'pozlar'].map((f) => stripTypeScriptTypes(fs.readFileSync(path.join(burasi, `../../src/cizim/${f}.ts`), 'utf8')).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 const oku = (f) => fs.readFileSync(path.join(burasi, f), 'utf8');
-const kod = [oku('kit.js'), `const CANLI=(()=>{${canli.replace('const RENK =', 'const C =').replace(/\bRENK\b/g, 'C')}\nreturn {muallaCiz,basCiz,DUR,CIK,YUZ};})();`, oku('svg.js'), oku('dekor.js'), oku('sus.js')].join('\n');
-await sayfa.addScriptTag({ content: `${kod}\nwindow.CIZIM={simge,DEKOR:{...DEKOR,...SUS},BUYUK:{...BUYUK,...SUS_BUYUK},TANIM};` });
+const kod = [oku('kit.js'), `const CANLI=(()=>{${canli.replace('const RENK =', 'const C =').replace(/\bRENK\b/g, 'C')}\nreturn {muallaCiz,basCiz,DUR,CIK,YUZ};})();`, oku('svg.js'), oku('dekor.js'), oku('sus.js'), oku('mendil.js')].join('\n');
+await sayfa.addScriptTag({ content: `${kod}\nwindow.CIZIM={simge,DEKOR:{...DEKOR,...SUS,...MENDIL},BUYUK:{...BUYUK,...SUS_BUYUK,...MENDIL_BUYUK},TANIM:TANIM.replace('</defs>',TANIM2+'</defs>')};` });
 
 const sonuc = await sayfa.evaluate(async () => {
   const { simge, DEKOR, BUYUK, TANIM } = window.CIZIM, PX = 3;

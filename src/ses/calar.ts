@@ -1,8 +1,7 @@
 import bilgi from './parcalar.json';
 
 type Dongu = { kaynak: AudioBufferSourceNode; ses: GainNode };
-const DONGULER = ['acilis', 'sakin', 'eldiven', 'kacis'];
-const DUZEY: Record<string, number> = { zipla: 0.35, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
+const DUZEY: Record<string, number> = { zipla: 0.35, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sekti: 0.5, yaySekti: 0.7, kayma: 0.34, firca: 0.5, sok: 0.7, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
 
 /** Ses çalar. Katmanlı müzikte üç parça aynı anda akar, yalnızca düzeyleri değişir. */
 class Calar {
@@ -20,7 +19,7 @@ class Calar {
   indir() {
     if (this.ham.size) return;
     // Sesler JSON içinde gelir: indirme yöneticileri .mp3 isteklerini kapıp oyunu sessiz bırakabiliyor.
-    for (const [paket, adlar] of [['efekt', ['bitis', ...bilgi.sesler]], ['muzik', DONGULER]] as const) {
+    for (const [paket, adlar] of [['efekt', ['bitis', ...bilgi.sesler]], ...Object.entries(bilgi.paket)] as [string, string[]][]) {
       const p = fetch(`ses/${paket}.json`).then((r) => r.json() as Promise<Record<string, string>>).catch(() => null);
       for (const ad of adlar) this.ham.set(ad, p.then((v) => (v?.[ad] ? Uint8Array.from(atob(v[ad]), (h) => h.charCodeAt(0)).buffer : null)));
     }
@@ -37,11 +36,13 @@ class Calar {
     this.muzikG.gain.value = this.oran.muzik; this.efektG.gain.value = this.oran.efekt;
     this.muzikG.connect(this.ana); this.efektG.connect(this.ana); this.ana.connect(sikistir).connect(c.destination);
     void c.resume();
-    await Promise.all([...this.ham].map(async ([ad, p]) => {
-      const b = await p; if (!b) return;
-      try { this.depo.set(ad, await c.decodeAudioData(b)); } catch { return; }
-      if (this.istenen.includes(ad)) this.dongulariBaslat();
-    }));
+    await Promise.all(['bitis', ...bilgi.sesler, ...this.istenen].map((ad) => this.coz(ad))); this.dongulariBaslat();
+  }
+  /** Sesi çalınacak hale getirir. Müzik belleği çok yer tuttuğu için yalnızca çalınan bölümünki açık tutulur. */
+  private async coz(ad: string) {
+    if (!this.ctx || this.depo.has(ad)) return;
+    const b = await this.ham.get(ad); if (!b || this.depo.has(ad)) return;
+    try { this.depo.set(ad, await this.ctx.decodeAudioData(b.slice(0))); } catch { /* çözülemeyen ses susar */ }
   }
 
   cal(ad: string, hiz = 1, guc = 1) {
@@ -51,12 +52,14 @@ class Calar {
     k.connect(g).connect(ad === 'bitis' ? this.muzikG! : this.efektG!); k.start();
   }
 
-  muzik(ne: 'acilis' | 'bolum' | null) {
-    const yeni = ne === 'acilis' ? ['acilis'] : ne === 'bolum' ? ['sakin', 'eldiven', 'kacis'] : [];
+  /** ne: 'acilis' ya da bölümün müziği ('bolum1', 'bolum2'). */
+  muzik(ne: string | null) {
+    const no = ne?.startsWith('bolum') ? ne.slice(5) : '', yeni = ne === 'acilis' ? ['acilis'] : ne ? ['sakin', 'eldiven', 'kacis'].map((a) => a + (no === '1' ? '' : no)) : [];
     if (yeni.join() === this.istenen.join()) return;
     this.istenen = yeni; this.katmanlar.clear();
     for (const [ad, d] of this.donguler) { this.kaydir(d.ses.gain, 0, 0.7); d.kaynak.stop(this.ctx!.currentTime + 1.6); this.donguler.delete(ad); }
-    this.dongulariBaslat();
+    for (const ad of Object.values(bilgi.paket).flat()) if (!yeni.includes(ad)) this.depo.delete(ad); // çalmakta olan kaynak kendi kopyasını tutar
+    void Promise.all(yeni.map((ad) => this.coz(ad))).then(() => this.dongulariBaslat());
   }
 
   private dongulariBaslat() {
@@ -65,8 +68,8 @@ class Calar {
     for (const ad of this.istenen) {
       const kaynak = this.ctx.createBufferSource(), ses = this.ctx.createGain();
       kaynak.buffer = this.depo.get(ad)!; kaynak.loop = true;
-      kaynak.loopStart = bilgi.pay; kaynak.loopEnd = bilgi.pay + (ad === 'acilis' ? bilgi.acilis : bilgi.sure);
-      ses.gain.value = 0; if (ad === 'acilis' || ad === 'sakin') this.kaydir(ses.gain, 0.55, ad === 'acilis' ? 0.5 : 1.6);
+      kaynak.loopStart = bilgi.pay; kaynak.loopEnd = bilgi.pay + (bilgi.sure as Record<string, number>)[ad];
+      ses.gain.value = 0; if (ad === 'acilis' || ad.startsWith('sakin')) this.kaydir(ses.gain, 0.55, ad === 'acilis' ? 0.5 : 1.6);
       kaynak.connect(ses).connect(this.muzikG!); kaynak.start(t, bilgi.pay);
       this.donguler.set(ad, { kaynak, ses });
     }
@@ -78,7 +81,7 @@ class Calar {
     for (const d of this.donguler.values()) this.kaydir(d.kaynak.playbackRate, kacis > 0.5 ? 1.08 : 1, 0.4);
   }
 
-  private duzey(ad: string, v: number) { const d = this.donguler.get(ad); if (d && Math.abs((this.katmanlar.get(ad) ?? -1) - v) > 0.001) { this.katmanlar.set(ad, v); this.kaydir(d.ses.gain, v, 0.9); } }
+  private duzey(ne: string, v: number) { const ad = this.istenen.find((a) => a.startsWith(ne)) ?? ne, d = this.donguler.get(ad); if (d && Math.abs((this.katmanlar.get(ad) ?? -1) - v) > 0.001) { this.katmanlar.set(ad, v); this.kaydir(d.ses.gain, v, 0.9); } }
   private katmanlar = new Map<string, number>();
   private kaydir(p: AudioParam, v: number, sn: number) { p.setTargetAtTime(v, this.ctx!.currentTime, sn / 3); }
 
