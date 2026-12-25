@@ -74,7 +74,7 @@ export class Suslar {
       if (ad === 'samdan') for (const [dx, dy] of [[-26, 104], [0, 110], [26, 104]]) this.mumlar.push({ x: x + dx * olcek * 0.82, y: y + 2 - dy * olcek * 0.82 });
       s.add.image(x, y + 1, 'dekor', 'yerGolge').setScale(PX * 1.5, PX).setDepth(0.5).setAlpha(0.7);
     }
-    for (const x of ON) this.on.push({ g: im('puskul', 14).setOrigin(0.5, 0).setAlpha(0.94), x, ust: -14 });
+    for (const x of ON) this.on.push({ g: im('puskul', 10.9).setOrigin(0.5, 0).setAlpha(0.94), x, ust: -14 });
     for (const h of havuzlar) for (let i = 0; i < 16; i++) this.tozlar.push({ g: im('toz', -3).setScale(PX * (0.45 + Math.random() * 0.7)), hx: h.x + h.en / 2, hw: h.en * 0.42, x: Math.random() * 2 - 1, y: Math.random(), h: 0.02 + Math.random() * 0.035, faz: Math.random() * 9 });
     this.baski = new Baski(s);
   }

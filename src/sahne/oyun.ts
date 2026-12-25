@@ -222,6 +222,11 @@ export class Oyun extends Phaser.Scene {
     const golgeVar = d.durum === 'oyun' && this.yerVar(e.x) && (e.durum === 'golge' || e.durum === 'iner' || e.durum === 'kovala');
     this.golge.setVisible(golgeVar).setPosition(e.x, e.y + 3).setScale(PX * (e.durum === 'golge' ? 0.55 + 0.45 * Math.min(1, e.t / 0.4) : 1), PX).setAlpha(0.75 + 0.25 * Math.sin(t * 22));
 
+    if (golgeVar) { // gölge zeminin kenarından taşmaz
+      const z = BOLUM1.yerler.find((q) => q.tur === 'zemin' && e.x > q.x && e.x < q.x + q.en), yari = this.golge.displayWidth / 2;
+      if (z) { const sol = Math.max(e.x - yari, z.x), sag = Math.min(e.x + yari, z.x + z.en); this.golge.setX((sol + sag) / 2).setDisplaySize(Math.max(1, sag - sol), this.golge.displayHeight); }
+    }
+
     // Mualla
     const kare = this.kare(), dususte = this.giris > BAGLAMA - 0.4 ? (1 - (1 - (this.giris - BAGLAMA + 0.4) / 0.4) ** 2) * 330 : 0;
     let y = m.y - dususte, x = m.x;
