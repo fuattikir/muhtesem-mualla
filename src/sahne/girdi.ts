@@ -80,7 +80,7 @@ export class Kumanda {
     const s = this.tusu('sapka'); s.hidden = !ne.vurgu; s.classList.add('cagir'); if (ne.yazi) s.lastElementChild!.textContent = ne.yazi;
     for (const a of ['sol', 'sag', 'zipla'] as const) this.dugmeler[a].hidden = !ne.hareket;
     this.dugmeler.sapka.hidden = !ne.sapka;
-    this.dugmeler.sapka.classList.toggle('vurgu', !!ne.vurgu);
+    this.dugmeler.sapka.classList.toggle('vurgu', !!ne.vurgu); this.dugmeler.sapka.dataset.yazi = ne.vurgu ? ne.yazi ?? '' : '';
     this.alan.classList.toggle('acik', ne.hareket || ne.sapka);
   }
 }

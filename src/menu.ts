@@ -1,6 +1,6 @@
 import type * as Phaser from 'phaser';
 import { defter } from './kayit';
-import { numara, NUMARA_SAYISI, oynanir } from './oyun/bolumler';
+import { KUMPANYA, numara, NUMARA_SAYISI, oynanir } from './oyun/bolumler';
 import type { Kumanda } from './sahne/girdi';
 import { el } from './sahne/ortak';
 import { calar } from './ses/calar';
@@ -126,7 +126,8 @@ export function bitisiYaz(no: number, harfler: boolean[]) {
 
 /** 13 bilet: oynanabilenler düğmedir. */
 function programiYaz(sec: (no: number) => void) {
-  el('programDurum').textContent = hazirSayisi();
+  const ekip = KUMPANYA.filter(([no]) => defter.veri.biten[no]).map(([, ad]) => ad);
+  el('programDurum').textContent = hazirSayisi() + (ekip.length ? `. Kumpanya: Mualla, ${ekip.join(', ')}` : '');
   el('biletler').replaceChildren(...Array.from({ length: NUMARA_SAYISI }, (_, i) => {
     const no = i + 1, li = document.createElement('li'), acik = oynanir(no) && (no === 1 || !!defter.veri.biten[no - 1]), biten = defter.veri.biten[no], k = document.createElement(acik ? 'button' : 'div');
     k.className = `bilet${acik ? '' : ' kapali'}${biten ? ' hazir' : ''}`; k.append(Object.assign(document.createElement('b'), { textContent: String(no) }), Object.assign(document.createElement('span'), { className: 'ad', textContent: acik ? numara(no).ad : 'Yakında' }));

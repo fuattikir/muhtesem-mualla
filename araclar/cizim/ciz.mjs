@@ -15,8 +15,8 @@ await sayfa.setContent('<!DOCTYPE html><body></body>');
 // Mualla'nın çizimi oyunun kendi kodundan gelir (src/cizim); tek kaynak, iki yerde kullanılır.
 const canli = ['firca', 'mualla', 'pozlar'].map((f) => stripTypeScriptTypes(fs.readFileSync(path.join(burasi, `../../src/cizim/${f}.ts`), 'utf8')).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
 const oku = (f) => fs.readFileSync(path.join(burasi, f), 'utf8');
-const kod = [oku('kit.js'), `const CANLI=(()=>{${canli.replace('const RENK =', 'const C =').replace(/\bRENK\b/g, 'C')}\nreturn {muallaCiz,basCiz,DUR,CIK,YUZ};})();`, oku('svg.js'), oku('dekor.js'), oku('sus.js'), oku('mendil.js')].join('\n');
-await sayfa.addScriptTag({ content: `${kod}\nwindow.CIZIM={simge,DEKOR:{...DEKOR,...SUS,...MENDIL},BUYUK:{...BUYUK,...SUS_BUYUK,...MENDIL_BUYUK},TANIM:TANIM.replace('</defs>',TANIM2+'</defs>')};` });
+const kod = [oku('kit.js'), `const CANLI=(()=>{${canli.replace('const RENK =', 'const C =').replace(/\bRENK\b/g, 'C')}\nreturn {muallaCiz,basCiz,DUR,CIK,YUZ};})();`, oku('svg.js'), oku('dekor.js'), oku('sus.js'), oku('mendil.js'), oku('cati.js')].join('\n');
+await sayfa.addScriptTag({ content: `${kod}\nwindow.CIZIM={simge,DEKOR:{...DEKOR,...SUS,...MENDIL,...CATI},BUYUK:{...BUYUK,...SUS_BUYUK,...MENDIL_BUYUK,...CATI_BUYUK},TANIM:TANIM.replace('</defs>',TANIM2+TANIM3+'</defs>')};` });
 
 const sonuc = await sayfa.evaluate(async () => {
   const { simge, DEKOR, BUYUK, TANIM } = window.CIZIM, PX = 3;
@@ -35,7 +35,7 @@ const sonuc = await sayfa.evaluate(async () => {
     for (const p of parcalar) { g.drawImage(p.c, p.k.x, p.k.y, p.k.w, p.k.h, p.x, p.y, p.k.w, p.k.h); frames[p.ad] = { frame: { x: p.x, y: p.y, w: p.k.w, h: p.k.h }, rotated: false, trimmed: true, spriteSourceSize: { x: p.k.x, y: p.k.y, w: p.k.w, h: p.k.h }, sourceSize: { w: p.c.width, h: p.c.height } }; }
     return { json: { frames, meta: { app: 'ciz.mjs', size: { w: en, h: boy }, scale: PX } }, webp: await b64(tuval, q), en, boy };
   };
-  const [dekor, ...buyukler] = await Promise.all([atlas(Object.entries(DEKOR).map(([ad, [w, h, s]]) => [ad, w, h, s, !/^(zemin|isik|kat_|sacak|iris)/.test(ad)]), 3072, 0.94),
+  const [dekor, ...buyukler] = await Promise.all([atlas(Object.entries(DEKOR).map(([ad, [w, h, s]]) => [ad, w, h, s, !/^(zemin|isik|kat_|sacak|iris)/.test(ad)]), 4096, 0.94),
     ...Object.entries(BUYUK).map(async ([ad, [w, h, s, px, q = 0.94]]) => ({ ad, webp: await b64(await resim(w, h, s, px), q) }))]);
   const ic = await resim(180, 180, simge(), 3), sb = new Uint8Array(await (await ic.convertToBlob({ type: 'image/png' })).arrayBuffer());
   return { simge: btoa(Array.from(sb, (v) => String.fromCharCode(v)).join('')), dekor, buyukler };

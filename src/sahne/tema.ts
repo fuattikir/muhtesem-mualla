@@ -2,12 +2,14 @@
 export interface Tema {
   /** Gökyüzü resmi; yoksa ipek yeşili ışınlar. */
   gok?: string;
+  /** Binaların alt katları; verilirse zemin dibe kadar bununla örülür. */
+  kat?: string[];
   zemin: string[]; sacak: [string, number]; zeminDibi: number; kenarli: boolean;
   /** Uzak katmanların, asılı ve yerdeki eşyaların rengi. */
   sehir: number; sehirAlfa: number; uzak: number; yakin: number; orta?: number; ip: number;
   /** Dalga katmanları. merkez: yalnızca bu x çevresinde görünür. */
   deniz: { doku: [string, string]; merkez?: number; dip?: number };
-  ay?: number; vapur: boolean;
+  ay?: number; ayResim?: string; vapur: boolean;
   pasa?: { x: number; y: number; sol: number; sag: number };
   /** [bölümde ortalandığı x, resim, ip boyu, büyüklük, 0 uzak 1 yakın] */
   asili: [number, string, number, number, 0 | 1][];
@@ -20,6 +22,8 @@ export interface Tema {
   muzik: string;
   /** Bölüm sonunda yukarıdan düşen mendil: Mualla ona tırmanıp sıradaki bölüme çıkar. */
   mendil?: { x: number; y: number };
+  /** Bölüm sonunda Eldiven şapkayı kapar, Paşa geri getirir. */
+  pasaFinali?: boolean;
   /** Bölüm sonundaki ilan direği. */
   ilan?: { x: number; y: number };
 }
@@ -65,5 +69,20 @@ export const TEMA: Record<number, Tema> = {
     ],
     on: [],
     duygu: [[0, 0], [3700, 0.45], [5000, 0.25], [5900, 0.1], [7700, 0.3]],
+  },
+  3: {
+    gok: 'gokSafak', zemin: ['zemin3_0', 'zemin3_1', 'zemin3_2', 'zemin3_3'], kat: ['zemin3k_0', 'zemin3k_1', 'zemin3k_2', 'zemin3k_3'], sacak: ['sacak3', 8], zeminDibi: 0x161a34, kenarli: false, sehir: 0x7a6aa6, sehirAlfa: 0.55, uzak: 0x8d86b8, yakin: 0xc9bfd8, orta: 0xd8cfe4, ip: 0xd3bfe0,
+    deniz: { doku: ['cati2', 'cati1'], dip: 0x5c4c7c }, ay: 6050, ayResim: 'gunes', vapur: false, muzik: 'bolum3', pasaFinali: true,
+    asili: [
+      [200, 'kafes', 50, 0.9, 1], [480, 'bulut3', 70, 1.1, 0], [760, 'yildizK', 40, 0.9, 0], [1120, 'kafes', 44, 0.8, 0], [1560, 'bulut3', 96, 1.2, 0], [1860, 'yildizB', 46, 0.8, 0], [2240, 'kafes', 56, 0.9, 1], [2560, 'bulut3', 60, 1, 0], [2960, 'yildizK', 38, 1, 0], [3180, 'kafes', 40, 0.85, 1], [3900, 'bulut3', 78, 1.1, 0], [4330, 'kafes', 48, 0.9, 0],
+      [5160, 'bulut3', 54, 1.2, 0], [5560, 'yildizB', 40, 0.8, 0], [6350, 'bulut3', 60, 1, 0], [6720, 'kafes', 44, 0.85, 0], [7120, 'bulut3', 86, 1.2, 0], [7480, 'yildizK', 44, 0.9, 0], [7900, 'bulut3', 58, 1, 0], [8560, 'kafes', 50, 0.9, 0], [9040, 'bulut3', 80, 1.3, 0], [9500, 'bulut3', 52, 1, 0], [9960, 'bulut3', 92, 1.2, 0], [10420, 'yildizB', 46, 0.9, 0], [10800, 'kafes', 48, 0.9, 1],
+    ],
+    yerde: [
+      [210, 460, 'baca', 1.05, false], [330, 460, 'saksi', 0.95, false], [540, 460, 'kedi', 0.95, false], [780, 460, 'baca', 0.95, true], [1130, 240, 'guvercinlik', 0.95, false], [1300, 240, 'saksi', 1, true], [2180, 300, 'baca', 1.1, false], [2330, 300, 'uyur', 0.6, false], [2880, 330, 'saksi', 0.95, false], [3000, 330, 'guvercinlik', 0.9, true], [3300, 330, 'baca', 1.15, false],
+      [3840, 430, 'kedi', 0.95, true], [4250, 430, 'baca', 1.55, false], [4400, 430, 'saksi', 1, false], [4840, 440, 'baca', 0.95, true], [5620, 440, 'saksi', 1, false], [5700, 440, 'uyur', 0.62, false], [5830, 440, 'guvercinlik', 1.05, false], [5900, 440, 'uyur', 0.6, true], [5960, 440, 'uyur', 0.66, false], [6030, 440, 'uyur', 0.56, true], [6160, 440, 'uyur', 0.64, false], [6230, 440, 'kedi', 1, false], [6330, 440, 'uyur', 0.6, true],
+      [7300, 300, 'baca', 1, false], [7400, 300, 'uyur', 0.6, true], [8540, 330, 'guvercinlik', 0.9, false], [8760, 330, 'baca', 1.05, true], [10450, 330, 'saksi', 1, false], [10820, 330, 'baca', 1.1, false], [10920, 330, 'guvercinlik', 1, true],
+    ],
+    on: [],
+    duygu: [[0, 0]],
   },
 };

@@ -29,7 +29,12 @@ function eller(d: Dunya) {
   }
   /** Şelaleden kayar, x noktasında zıplar. */
   function* kay(x: number): Oyna { while (d.m.x < x) yield SAG; yield* zipla(); }
-  return { kos, dur, in_, zipla, bas, gec, yuksek, sek, kay };
+  /** Şapkayı kuşa atar, kuş x noktasını geçince içinden çıkar. */
+  function* kusla(x: number, g = SAG, dursun = true): Oyna {
+    if (dursun) yield* dur(0.14); yield* bas(); for (let t = 0; d.s.durum !== 'kusta'; t += 1 / 120) { if (t > 3 || d.durum !== 'oyun') return; yield BOS; }
+    while (d.s.durum === 'kusta' && d.s.x < x) yield BOS; yield* bas(g);
+  }
+  return { kos, dur, in_, zipla, bas, gec, yuksek, sek, kay, kusla };
 }
 
 /** Bölümleri baştan sona oynayan otomatik oyuncular. Testlerde ve tanıtım videosunda kullanılır. */
@@ -79,4 +84,23 @@ function* oyna2(d: Dunya): Oyna {
   void gec;
 }
 
-export const oyna = (d: Dunya, bolum = 1) => (bolum === 2 ? oyna2(d) : oyna1(d));
+function* oyna3(d: Dunya): Oyna {
+  const { kos, dur, in_, zipla, bas, kusla } = eller(d), pasada = function* (): Oyna { while (d.kus.pasa!.durum !== 'tutar' || d.s.durum !== 'kusta') yield BOS; };
+  yield* kos(370); yield* zipla(); // M
+  yield* kos(450); yield* kusla(965); yield* in_(); // ilk kuş, karşı bina
+  yield* kos(1180); yield* kusla(2040); yield* in_(); // boşluk ve U
+  yield* kos(2300); yield* kusla(2690, BOS); yield* in_(BOS); // kulenin tepesi, A
+  yield* kos(3200); yield* pasada(); yield* dur(0.4); yield* bas(BOS); yield* in_(BOS); // Paşa şapkayı kapar
+  yield* kos(3920); while (!d.kus.tasiyan) yield BOS; yield* kos(4005); yield* zipla(); // simit
+  while (d.kus.pasa!.x < 4595) yield BOS; yield* pasada(); yield* bas(BOS); yield* in_(BOS);
+  yield* kos(4938); yield* dur(0.12); yield* bas(); while (d.e.durum !== 'yoklar') yield BOS; yield* dur(0.15); yield* kos(5365); yield* zipla(); // ışıklar ve L
+  yield* kos(6235); while (d.s.durum !== 'basta') yield BOS;
+  yield* kusla(7255); yield* in_(); // L, ikinci boşluk
+  yield* kos(7505); yield* kusla(8140, BOS); yield* in_(BOS);
+  yield* kos(8225); yield* zipla(); yield* kos(8872);
+  yield* kusla(9345, BOS); yield* kusla(9795, BOS, false); yield* kusla(10245, SAG, false); // gökyüzü
+  while (d.durum !== 'bitti') yield SAG;
+}
+
+const BOTLAR = [oyna1, oyna1, oyna2, oyna3];
+export const oyna = (d: Dunya, bolum = 1) => (BOTLAR[bolum] ?? oyna1)(d);

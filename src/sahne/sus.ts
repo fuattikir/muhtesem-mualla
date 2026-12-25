@@ -42,7 +42,7 @@ export class Suslar {
     this.gece = s.add.image(0, 0, 'gokGece').setOrigin(0.5, 0).setScrollFactor(0).setDepth(-29.8);
     this.kacis = s.add.image(0, 0, 'gokKacis').setOrigin(0.5, 0).setScrollFactor(0).setDepth(-29.7);
     this.ayIp = [-1, 1].map(() => s.add.rectangle(0, 0, 1.1, 300, 0x8e6a24).setOrigin(0.5, 1).setDepth(-29.5));
-    this.ay = im('ay', -29.4);
+    this.ay = im(tema.ayResim ?? 'ay', -29.4);
     this.dalgalar = [[tema.deniz.doku[0], -27.6], [tema.deniz.doku[1], -27.5]].map(([k, d]) => s.add.tileSprite(0, 0, 10, 120, k as string).setOrigin(0, 0).setScrollFactor(0).setDepth(d as number).setTileScale(0.5));
     tema.asili.forEach(([x, ad, boy, olcek, kat], i) => {
       const ip = s.add.rectangle(0, 0, 1, 10, tema.ip, 0.5).setOrigin(0.5, 0).setDepth(kat ? -20 : -22), g = im(ad, kat ? -19.9 : -21.9).setOrigin(0.5, 0.04).setScale(PX * olcek);
@@ -73,11 +73,11 @@ export class Suslar {
     o.sehir.setTint(renk(this.tema.sehir, 0xff7a9a)).setAlpha(this.tema.sehirAlfa); o.tepe.setTint(renk(0xffffff, 0xff6f92));
 
     // Birinci bölümde ay ve deniz yalnızca molada öne çıkar; ikincide mendil denizi hep oradadır.
-    const ayX = this.tema.ay ?? 0, deniz = merkez === undefined ? 1 : sinirla(1 - Math.abs(orta - merkez) / 1250, 0, 1), d2 = deniz * deniz * (3 - 2 * deniz);
-    const ax = (sabitEn / 2 + (ayX - orta) * 0.1) * oran + kx, ay = ky + (104 + (1 - d2) * -210 + Math.sin(t * 0.55) * 2.5) * oran;
+    const ayX = this.tema.ay ?? 0, ayGor = !this.tema.ay ? 0 : merkez === undefined ? sinirla(1.6 - Math.abs(orta - ayX) / 900, 0, 1) : 1, deniz = merkez === undefined ? 1 : sinirla(1 - Math.abs(orta - merkez) / 1250, 0, 1), d2 = deniz * deniz * (3 - 2 * deniz);
+    const ax = (sabitEn / 2 + (ayX - orta) * 0.1) * oran + kx, ay = ky + (104 + (this.tema.ayResim ? (1 - ayGor * ayGor * (3 - 2 * ayGor)) * 190 : (1 - d2) * -210) + Math.sin(t * 0.55) * 2.5) * oran;
     o.tepe.setAlpha(1 - d2); // molada ipek tepeler yerini denize bırakır
     this.ay.setPosition(ax, ay).setScale(PX * 0.82 * oran).setAngle(Math.sin(t * 0.55) * 1.6).setVisible(!!ayX && d2 > 0.01);
-    this.ayIp.forEach((r, n) => r.setPosition(ax + (n ? 1 : -1) * 34 * oran, ay - 44 * oran).setScale(oran).setVisible(!!ayX && d2 > 0.01));
+    this.ayIp.forEach((r, n) => r.setPosition(ax + (n ? 1 : -1) * 34 * oran, ay - 44 * oran).setScale(oran).setVisible(!!ayX && !this.tema.ayResim && d2 > 0.01));
     this.dalgalar.forEach((g, n) => g.setVisible(d2 > 0.01).setScale(oran).setSize(sabitEn + 60, 120).setPosition(-30 * oran + Math.sin(t * (n ? 0.9 : 0.7) + n * 2) * 9 * oran, (n ? 208 : 186) * oran + (1 - d2) * 130 * oran + Math.sin(t * (n ? 1.5 : 1.2) + n) * 3 * oran - (ky - 180) * 0.12 * oran)
       .setTilePosition(kx * (n ? 0.42 : 0.3) * 2 + t * (n ? 14 : -9), 0));
 

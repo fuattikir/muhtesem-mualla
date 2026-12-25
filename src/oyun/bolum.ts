@@ -3,6 +3,12 @@ export type Tur = 'zemin' | 'sandik' | 'yumusak' | 'kart' | 'siginak' | 'hareket
 export interface Yer { x: number; y: number; en: number; boy: number; tur: Tur }
 /** Mendilden yol: kayak aşağı kaydırır, köprü ağırlıkla esner, yay zıplatır. Soldan sağa (x, y) → (x2, y2). */
 export interface Yol { x: number; y: number; x2: number; y2: number; tur: 'kayak' | 'kopru' | 'yay'; sark?: number }
+/** Tüneğinde bekler; yakınına atılan şapkayı kapıp yol boyunca uçar. */
+export interface Kus { yol: [number, number][]; hiz?: number }
+/** Paşa: bölgeye girenin şapkasını kapar, bildiği yere ya da simidin olduğu yere götürür. */
+export interface PasaSahnesi { bolge: [number, number]; ev: { x: number; y: number }; gotur: { x: number; y: number } }
+/** Dokununca hedefteki çengele uçan simit. */
+export interface Simit { x: number; y: number; hedef: { x: number; y: number } }
 export interface Havuz { x: number; en: number; golge: number }
 export interface Gecis { ad: string; kenar: number; hedef: number; y: number; hedefY: number; arac: 'zipla' | 'sapka' }
 
@@ -10,13 +16,16 @@ export interface Bolum {
   en: number;
   yerler: Yer[];
   yollar?: Yol[];
+  kuslar?: Kus[];
+  pasa?: PasaSahnesi[];
+  simitler?: Simit[];
   havuzlar: Havuz[];
   makara?: { x0: number; x1: number; hiz: number; bekle: number };
   bayraklar: { x: number; y: number }[];
   harfler: { harf: string; x: number; y: number }[];
   kacis: number;
   /** Kaçışta Eldiven'in hızı ve en çok ne kadar geride kalabileceği. */
-  kovala?: { hiz: number; enUzak: number; yetis: number };
+  kovala?: { hiz: number; enUzak: number; yetis: number; ucar?: boolean };
   bitis: number;
   gecisler: Gecis[];
 }
