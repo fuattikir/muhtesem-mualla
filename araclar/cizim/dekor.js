@@ -102,7 +102,7 @@ const perdeK = () => {
   for (let x = -6; x < 470; x += 26) s += F(`M${x},298 H${x + 26} V310 C${x + 24},324 ${x + 2},324 ${x},310Z`, C.saf) + F(`M${x + 14},299 H${x + 25} V310 C${x + 24},320 ${x + 18},321 ${x + 13},320Z`, C.safD, cr) + L(`M${x},310 C${x + 2},324 ${x + 24},324 ${x + 26},310`, C.navy, 1.7) + `<path d="M${x + 13},321 v8" stroke="${C.navy}" stroke-width="4.6" stroke-linecap="round"/><path d="M${x + 13},321 v8" stroke="${C.saf}" stroke-width="2.6" stroke-linecap="round"/>`;
   return s + R(0, 293, 462, 7, C.safD) + L('M0,293 H462 M0,300 H462', C.navy, 1.8) + L('M460.5,-4 V334', C.navy, 3);
 };
-const kapak = () => K(T(126, 284, 0.72, M2({ ...KARELER.dur[2], yuz: 'kurnaz', k: [-40, -42], k2: [-18, -42], aB: { e: [-60, 44], h: [-16, 88], r: 165 }, aF: { e: [88, 50], h: [126, -14], r: 4, open: 1 }, once: G(160, -152, 0.62, 8, hat(false)) })));
+const kapak = () => K(T(134, 308, 0.72, M2({ ...KARELER.dur[2], yuz: 'kurnaz', k: [-40, -42], k2: [-18, -42], aB: { e: [-60, 44], h: [-16, 88], r: 165 }, aF: { e: [88, 50], h: [126, -14], r: 4, open: 1 }, once: G(160, -152, 0.62, 8, hat(false)) })));
 const masaK = () => K(P('M14,22 C10,70 2,100 0,128 H170 C168,100 160,70 156,22Z', C.navyL, 2) + F('M100,24 H155 C160,70 166,100 168,126 H120Z', C.navy, cr) + P('M4,8 H166 V20 L150,32 L134,20 L118,32 L102,20 L85,32 L68,20 L52,32 L36,20 L20,32 L4,20Z', C.saf, 2) + P('M2,4 H168 V13 H2Z', C.milk, 2) + F('M85,56 l9,26 l27,1 l-22,17 l8,26 l-22,-15 l-22,15 l8,-26 l-22,-17 l27,-1Z', C.saf));
 
 function afis() {
@@ -143,6 +143,6 @@ const DEKOR = {
   tabela: [206, 74, K(`<g transform="translate(6,6)">${P('M0,0 H194 V60 H0Z', C.milk, 2.4)}<path d="M6,6 H188 V54 H6Z" fill="none" stroke="${C.saf}" stroke-width="2.6"/>${[[0, 0], [194, 0], [0, 60], [194, 60]].map(([x, y]) => F('M0,-7 L5.500,0 L0,7 L-5.500,0Z', C.roseD, `transform="translate(${x === 0 ? 14 : 180},${y === 0 ? 14 : 46}) scale(.7)"`)).join('')}${[25, 169].map((x) => `<circle cx="${x}" cy="3" r="3.4" fill="${C.saf}" stroke="${C.navy}" stroke-width="1.4"/>`).join('')}</g>`)],
   vapur: [152, 96, vapur()], masa: [178, 136, M4(masaK())],
 };
-function simge() { let s = R(0, 0, 180, 180, C.bg); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, q = (t) => [90 + cos(t) * 160, 96 + sin(t) * 160]; s += F(`M90,96 L${q(a)} L${q(a + 0.196)}Z`, C.g1); } return s + K(T(92, 150, 0.78, bas({ yuz: 'kurnaz', k: [-36, -40], k2: [-14, -42] }, 0, 0))); }
+function simge() { let s = R(0, 0, 180, 180, C.bg); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, q = (t) => [90 + cos(t) * 160, 96 + sin(t) * 160]; s += F(`M90,96 L${q(a)} L${q(a + 0.196)}Z`, C.g1); } return s + K(T(92, 160, 0.52, bas({ yuz: 'kurnaz', k: [-22, -30], k2: [2, -30], bag: [-84, -20] }, 0, 0))); }
 const TANIM = defs2.replace('</defs>', EK_TANIM + `<pattern id="tehlikeK" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="4" height="8" fill="${C.rose}"/></pattern></defs>`);
-const BUYUK = { arkaplan: [EN_ARKA, 330, arkaplan(), 2], istanbul: [1200, 230, istanbul(), 2, 1], tepeler: [1050, 200, tepeler(), 2, 1], kapak: [300, 422, kapak(), 3], perde: [462, 330, perdeK(), 2], afis: [300, 420, afis(), 2.4], baslik: [420, 170, baslik(), 2.4] };
+const BUYUK = { arkaplan: [EN_ARKA, 330, arkaplan(), 2], istanbul: [1200, 230, istanbul(), 2, 1], tepeler: [1050, 200, tepeler(), 2, 1], kapak: [308, 446, kapak(), 3], perde: [462, 330, perdeK(), 2], afis: [300, 420, afis(), 2.4], baslik: [420, 170, baslik(), 2.4] };
