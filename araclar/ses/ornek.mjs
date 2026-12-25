@@ -18,6 +18,8 @@ function cal(calgi, midi, sure, v, { birak = 0.08, titre = 0, kay = 0, gir = 0 }
   }
   return y;
 }
+/** Gerçek seyirci alkışı. hangi: 1 canlı başlar, 2 kısa, 3 uzun. */
+export function alkis(sn, hangi = 1) { const x = oku(`alkis_${hangi}.flac`), n = Math.min(x.length, Math.round(sn * HZ)), y = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / HZ, k = t / sn; y[i] = x[i] * 0.85 * Math.min(1, t / 0.04) * (k > 0.45 ? Math.cos(((k - 0.45) / 0.55) * Math.PI / 2) ** 1.5 : 1); } return y; }
 export const klarnet = (m, sure, v = 1, kay = 0) => (sure < 0.22 ? cal('klarnetk', m, sure, v * 0.62, { birak: 0.07 }) : cal('klarnet', m, sure, v * 0.62, { birak: 0.09, titre: 0.13, kay, gir: 0.012 }));
 export const fagot = (m, sure, v = 1, kay = 0) => (sure < 0.4 ? cal('fagot', m, sure, v * 0.62, { birak: 0.07, kay }) : cal('fagotu', m, sure, v * 0.55, { birak: 0.12, kay }));
 export const keman = (m, sure, v = 1, kay = 0) => cal('keman', m, sure, v * 0.6, { birak: 0.13, gir: 0.03, kay });

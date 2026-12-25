@@ -2,7 +2,7 @@ import bilgi from './parcalar.json';
 
 type Dongu = { kaynak: AudioBufferSourceNode; ses: GainNode };
 const DONGULER = ['acilis', 'sakin', 'eldiven', 'kacis'];
-const DUZEY: Record<string, number> = { zipla: 0.35, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.6, yakalandi: 0.8, bitis: 0.9, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
+const DUZEY: Record<string, number> = { zipla: 0.35, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
 
 /** Ses çalar. Katmanlı müzikte üç parça aynı anda akar, yalnızca düzeyleri değişir. */
 class Calar {

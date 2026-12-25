@@ -53,6 +53,9 @@ export class Kumanda {
 
   private isikla() { for (const [a, d] of Object.entries(this.dugmeler)) d.classList.toggle('basili', this.parmak.has(a as Ad)); }
 
+  /** Şapka o an atılamıyorsa düğmesi soluklaşır. */
+  sapkaHazir(hazir: boolean) { this.dugmeler.sapka.classList.toggle('soluk', !hazir); }
+
   goster(ne: { hareket: boolean; sapka: boolean; vurgu?: boolean }) {
     for (const a of ['sol', 'sag', 'zipla'] as const) this.dugmeler[a].hidden = !ne.hareket;
     this.dugmeler.sapka.hidden = !ne.sapka;

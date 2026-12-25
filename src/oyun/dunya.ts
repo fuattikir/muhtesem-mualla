@@ -5,7 +5,7 @@ export interface Girdi { sol: boolean; sag: boolean; zipla: boolean; sapka: bool
 export const BOS: Girdi = { sol: false, sag: false, zipla: false, sapka: false };
 
 export type Olay =
-  | 'zipla' | 'indi' | 'at' | 'cik' | 'sapkaKondu' | 'sapkaSekti' | 'sapkaDondu' | 'harf' | 'bayrak'
+  | 'zipla' | 'indi' | 'at' | 'atamaz' | 'cik' | 'sapkaKondu' | 'sapkaSekti' | 'sapkaDondu' | 'harf' | 'bayrak'
   | 'golge' | 'elIndi' | 'elBuldu' | 'irkildi' | 'yakalandi' | 'dustu' | 'dogdu' | 'kovala' | 'oyalandi' | 'bitti';
 
 export type ElDurumu = 'yok' | 'golge' | 'iner' | 'yoklar' | 'cekilir' | 'kovala' | 'oyalanir';
@@ -31,6 +31,7 @@ export class Dunya {
   private tampon = 0;
   private kesilir = false;
   private havadaAtti = false;
+  private sapkaTampon = 0;
   private onceki: Girdi = BOS;
   private birikim = 0;
   private olaylar: Olay[] = [];
@@ -66,7 +67,11 @@ export class Dunya {
     }
     if (this.durum === 'bitti') g = BOS;
     this.m.atis += ADIM; this.m.cikis += ADIM;
-    if (this.durum === 'oyun' && sb) this.sapkaBas();
+    this.sapkaTampon -= ADIM;
+    if (this.durum === 'oyun') {
+      if (sb) this.sapkaBas();
+      else if (this.sapkaTampon > 0 && this.m.yerde && this.s.durum === 'basta') this.sapkaBas(); // inmeden az önce basılmıştı
+    }
     this.hareket(g, zb && this.durum === 'oyun');
     this.sapkaIlerle();
     this.elIlerle();
@@ -85,7 +90,7 @@ export class Dunya {
     Object.assign(this.m, { x: b.x, y: b.y, vx: 0, vy: 0, yon: 1, yerde: true, atis: 9, cikis: 9 });
     Object.assign(this.s, { durum: 'basta', vx: 0, vy: 0, sure: 0 });
     Object.assign(this.e, { durum: 'yok', t: 0, havuz: -1, bekle: 0.8, tuttu: false });
-    this.havadaAtti = false; this.hos = HOSGORU; this.tampon = 0; this.tasiyan = this.sapkaTasiyan = undefined;
+    this.havadaAtti = false; this.hos = HOSGORU; this.tampon = this.sapkaTampon = 0; this.tasiyan = this.sapkaTasiyan = undefined;
   }
 
   private dogur() { this.yerlestir(); this.durum = 'oyun'; this.durumSuresi = 0; this.olaylar.push('dogdu'); }
@@ -140,17 +145,22 @@ export class Dunya {
 
   // --- Şapka ---
 
+  /** Şapka düğmesi şu an bir işe yarar mı? Işınlandıktan sonra yeniden atmak için yere basmak gerekir. */
+  get sapkaHazir() { return this.s.durum !== 'basta' || this.m.yerde || !this.havadaAtti; }
+
   private sapkaBas() {
     const { m, s } = this;
+    if (!this.sapkaHazir) { this.sapkaTampon = TAMPON; this.olaylar.push('atamaz'); return; }
+    this.sapkaTampon = 0;
     if (s.durum === 'basta') {
-      if (!m.yerde) { if (this.havadaAtti) return; this.havadaAtti = true; }
+      if (!m.yerde) this.havadaAtti = true;
       Object.assign(s, { durum: 'ucuyor', x: m.x + m.yon * 8, y: m.y - SAPKA.elYuksekligi, vx: m.yon * SAPKA.vx, vy: -SAPKA.vy, sure: 0 });
       this.sapkaTasiyan = undefined; m.atis = 0; this.olaylar.push('at');
       return;
     }
     const elde = s.durum === 'elde', yer = this.bosYer(s.x, s.y);
     m.x = yer.x; m.y = yer.y; m.vy = -FIRLA_HIZI; m.vx = 0; m.yerde = false; m.cikis = 0;
-    this.kesilir = false; this.hos = 0; this.tampon = 0; this.tasiyan = undefined;
+    this.kesilir = false; this.hos = 0; this.tampon = 0; this.tasiyan = undefined; this.havadaAtti = true;
     s.durum = 'basta'; this.olaylar.push('cik');
     if (elde || this.e.durum === 'oyalanir') this.elIrkil();
   }

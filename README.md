@@ -25,4 +25,4 @@ npm run beste    # müziği ve sesleri yeniden üretir (ffmpeg gerekir)
 npm run yayinla  # derler ve GitHub Pages'a gönderir
 ```
 
-TypeScript, Phaser 4 ve Vite ile yapıldı. Çalgı sesleri CC0 lisanslı [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) kütüphanesinden. Yazı tipi Josefin Sans (SIL OFL).
+TypeScript, Phaser 4 ve Vite ile yapıldı. Çalgı sesleri CC0 lisanslı [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) kütüphanesinden, alkışlar CC0 lisanslı [BigSoundBank](https://bigsoundbank.com) kayıtlarından. Yazı tipi Josefin Sans (SIL OFL).

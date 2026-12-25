@@ -119,13 +119,14 @@ export class Oyun extends Phaser.Scene {
     if (this.giris > 0) { this.giris -= dt; g = BOS; if (this.giris <= 0) { this.donus = { x: d.m.x + 40, y: d.m.y, t: 0 }; calar.cal('sapkaDondu', 1, 0.7); } }
     if (this.bot && this.giris <= 0) { for (this.botPay += Math.min(dt, 0.1); this.botPay >= ADIM; this.botPay -= ADIM) { const a = this.bot.next(); d.adim(a.done ? BOS : a.value); } } else d.ilerle(dt, g);
     for (const o of d.al()) this.olay(o);
+    (this.registry.get('kumanda') as Kumanda).sapkaHazir(d.sapkaHazir);
     this.muzikle(); this.ciz(dt); this.p.ilerle(dt); this.kameraKoy(dt);
     if (d.durum === 'bitti') this.bitir(dt);
   }
 
   private olay(o: Olay) {
     const { m, s, e } = this.d, sayi = this.d.harfler.filter(Boolean).length;
-    if (o === 'harf') calar.cal('harf', 2 ** ([0, 2, 4, 5, 7, 12][sayi - 1] / 12)); else if (o === 'bitti') { calar.muzik(null); calar.cal('bitis'); } else calar.cal(o);
+    if (o === 'harf') calar.cal('harf', 2 ** ([0, 2, 4, 5, 7, 12][sayi - 1] / 12)); else if (o === 'bitti') { calar.muzik(null); calar.cal('bitis'); } else if (o === 'atamaz') calar.cal('sapkaSekti', 0.7, 0.5); else calar.cal(o);
     switch (o) {
       case 'zipla': this.ezil = { x: 0.84, y: 1.18 }; this.p.toz(m.x - 6, m.y, m.yon); this.p.toz(m.x + 6, m.y, -m.yon); break;
       case 'indi': this.ezil = { x: 1.2, y: 0.82 }; this.p.toz(m.x - 8, m.y, 1); this.p.toz(m.x + 8, m.y, -1); break;

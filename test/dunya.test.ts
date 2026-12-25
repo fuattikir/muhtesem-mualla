@@ -60,6 +60,15 @@ describe('şapka', () => {
     bas(d, { sapka: true }); expect(d.s.durum).toBe('basta');
     while (!d.m.yerde) d.adim(BOS); bas(d, { sapka: true }); expect(d.s.durum).toBe('ucuyor');
   });
+  it('ışınlandıktan sonra yere basmadan yeniden atılamaz: yerden atıp havada ikinci kez ışınlanılmaz', () => {
+    const d = hazir(); bas(d, { sapka: true }); yurut(d, 0.3, BOS); bas(d, { sapka: true }); expect(d.m.yerde).toBe(false); d.al();
+    yurut(d, 0.05, BOS); bas(d, { sapka: true }); expect(d.s.durum).toBe('basta'); expect(d.al()).toContain('atamaz');
+    while (!d.m.yerde) d.adim(BOS); yurut(d, 0.2, BOS); bas(d, { sapka: true }); expect(d.s.durum).toBe('ucuyor');
+  });
+  it('yere değmeden az önce basılan şapka hatırlanır, iner inmez atılır', () => {
+    const d = hazir(); bas(d, { sapka: true }); yurut(d, 0.3, BOS); bas(d, { sapka: true }); while (d.m.vy < 0 || d.m.y < 480) d.adim(BOS);
+    bas(d, { sapka: true }); expect(d.s.durum).toBe('basta'); yurut(d, 0.12, BOS); expect(d.s.durum).toBe('ucuyor');
+  });
   it('boşluğa düşünce ve 4 saniye beklenince kendiliğinden döner', () => {
     const b = duz({ yerler: [{ x: -200, y: 500, en: 260, boy: 400, tur: 'zemin' }] });
     const d = hazir(b); bas(d, { sapka: true }); yurut(d, 2, BOS); expect(d.s.durum).toBe('basta');

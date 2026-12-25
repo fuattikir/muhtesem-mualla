@@ -98,7 +98,7 @@ export class Acilis extends Phaser.Scene {
     m.setY(MASA_Y + 60).setVisible(true); this.asili = true;
     await this.bekle(0.12);
     await Promise.all([this.git(e, 0.6 * h, { y: MASA_Y - 24 - TUTUS }, 'Back.easeOut'), this.git(m, 0.6 * h, { y: MASA_Y - 24 }, 'Back.easeOut')]);
-    calar.cal('alkis', 1, h > 0.6 ? 1 : 0.7); await this.bekle(1.4 * h);
+    calar.cal('alkis', h > 0.6 ? 1 : 0.92, h > 0.6 ? 1 : 0.8); await this.bekle(1.4 * h);
     await Promise.all([this.git(e, 0.45 * h, { y: MASA_Y - 24 }, 'Sine.easeIn'), this.git(m, 0.45 * h, { y: MASA_Y + 60 }, 'Sine.easeIn')]);
     this.asili = false; m.setAngle(0).setVisible(false);
     calar.cal('elBuldu', 1, 0.8);
@@ -134,7 +134,7 @@ export class Acilis extends Phaser.Scene {
     await this.zipla(sp, m.x - bas.x, m.y + bas.y - 11, 26, 0.36); sp.setFrame('sapka').setOrigin(0.5, 0.82).setAngle(-9).setY(m.y + bas.y); calar.cal('sapkaKondu');
     await this.bekle(0.65); if (this.bitti) return;
     // 3. Eldiven atılır. Mualla şapkayı masaya atar ve içine dalar.
-    calar.cal('golge'); void this.git(e, 0.5, { y: MASA_Y - 122, angle: -4 }, 'Sine.easeInOut');
+    calar.cal('golge', 1, 0.45); void this.git(e, 0.5, { y: MASA_Y - 122, angle: -4 }, 'Sine.easeInOut');
     sp.setOrigin(0.5, 0.5).setY(sp.y - 10); void this.git(sp, 0.44, { scaleX: PX, scaleY: PX, angle: 180 }, 'Sine.easeInOut'); await this.zipla(sp, o, MASA_Y - 16, 36, 0.44); sp.setFrame('sapkaTers').setOrigin(0.5, 0.86).setAngle(0).setY(MASA_Y + 2); calar.cal('sapkaKondu');
     nefes.remove(); m.setFrame('kap1').setFlipX(true); calar.cal('zipla');
     void this.git(m, 0.2, { delay: 330, scaleX: PX * 0.15, scaleY: PX * 0.4 }, 'Sine.easeIn'); await this.zipla(m, o, MASA_Y - 26, 52, 0.52); m.setVisible(false);

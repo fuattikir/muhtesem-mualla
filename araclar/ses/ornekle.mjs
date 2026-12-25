@@ -25,5 +25,5 @@ for (const f of fs.readdirSync(ham).sort()) {
   liste.push({ calgi, ad, midi: +sec.mi.toFixed(2), guven: +sec.en.toFixed(2) });
 }
 fs.writeFileSync(path.join(hedef, 'liste.json'), JSON.stringify(liste, null, 1));
-fs.writeFileSync(path.join(hedef, 'KAYNAK.txt'), 'Bu klasördeki çalgı kayıtları VSCO 2 Community Edition kütüphanesindendir (Versilian Studios).\nLisans: CC0 1.0. https://github.com/sgossner/VSCO-2-CE\nKayıtlar kırpılmış ve düzeyleri eşitlenmiştir.\n');
+fs.writeFileSync(path.join(hedef, 'KAYNAK.txt'), 'Bu klasördeki çalgı kayıtları VSCO 2 Community Edition kütüphanesindendir (Versilian Studios).\nLisans: CC0 1.0. https://github.com/sgossner/VSCO-2-CE\nKayıtlar kırpılmış ve düzeyleri eşitlenmiştir.\n\nalkis_*.flac: BigSoundBank, "Applause from 40 People" (3522, 3518, 3521).\nLisans: CC0 1.0. https://bigsoundbank.com\n');
 for (const c of Object.keys(UZUN)) console.log(c.padEnd(9), liste.filter((l) => l.calgi === c).map((l) => `${l.ad.split('_')[1].replace('.flac', '')}=${l.midi}${l.guven < 0.7 ? '?' : ''}`).join(' '));

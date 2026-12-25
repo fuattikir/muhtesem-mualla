@@ -99,7 +99,7 @@ function bitis(k) {
   for (const [m, d] of [['D5', 0.5], ['F#5', 0.5], ['A5', 0.5], ['Bb5', 0.5], ['A5', 0.5], ['F#5', 0.5], ['G5', 0.5], ['A5', 0.5], ['D6', 3]]) { k.ekle(c.klarnet(n(m), d * v * 0.85, 1, d > 1 ? -2 : 0), t * v, 0.5, -0.1); k.ekle(c.kanun(n(m), d * v, 1), t * v, 0.45, 0.3); t += d; }
   for (const [b, a] of [[0, 'D'], [1, 'D'], [2, 'Eb'], [3, 'Cm'], [4, 'D']]) { const [kok, , us] = AKOR[a], uz = b === 4 ? 1.6 : 0.2; us.forEach((m, j) => { k.ekle(c.pirinc(n(m), uz, 1), b * v, 0.24, j * 0.35 - 0.35); k.ekle(c.piyano(n(m), uz, 1), b * v, 0.3, 0.2); }); k.ekle(c.bas(n(kok) + 12, uz, 1), b * v, 0.8); k.ekle(c.dum(1), b * v, 0.6); }
   for (let i = 0; i < 14; i++) k.ekle(c.tek(0.4 + i * 0.03), (4 + i / 8) * v, 0.4, 0.2);
-  k.ekle(c.alkis(4, 90), 1.4, 0.6);
+  k.ekle(c.alkis(4.7, 3), 1.4, 0.4);
 }
 
 const TEK = (sn, fn, y = 0.1) => ({ sn, fn, y });
@@ -119,11 +119,11 @@ const SESLER = {
   elBuldu: TEK(1.0, (k) => { k.ekle(c.supurme(120, 38, 0.3, 1.2, 0.6), 0); k.ekle(c.timpani(n('D2'), 0.9), 0, 0.8); k.ekle(c.dum(1.2), 0); k.ekle(c.hisirti(0.18, 1500, 800, 0.7), 0.12); k.ekle(c.hisirti(0.18, 900, 1700, 0.7), 0.32); k.ekle(c.fagot(n('A2'), 0.12, 1), 0.5); k.ekle(c.fagot(n('D3'), 0.2, 1, -2), 0.66); }, 0.15),
   irkildi: TEK(0.6, (k) => { k.ekle(c.fagot(n('D4'), 0.2, 1.1, -10), 0); k.ekle(c.hisirti(0.35, 600, 3200, 1), 0.08); }, 0.15),
   oyalandi: TEK(0.7, (k) => { k.ekle(c.dum(1), 0); k.ekle(c.fagot(n('F#3'), 0.12, 1), 0.2); k.ekle(c.fagot(n('Eb3'), 0.22, 1), 0.36); }, 0.15),
-  yakalandi: TEK(2.4, (k) => { k.ekle(c.supurme(300, 1500, 0.3, 0.6), 0); k.ekle(c.alkis(2, 70), 0.35, 0.95); [['A4', 0.3], ['F#4', 0.48], ['D4', 0.66]].forEach(([m, t]) => k.ekle(c.fagot(n(m), 0.14, 0.7), t)); }, 0.25),
+  yakalandi: TEK(2.4, (k) => { k.ekle(c.supurme(300, 1500, 0.3, 0.6), 0); k.ekle(c.alkis(2.3, 2), 0.3, 0.5); [['A4', 0.3], ['F#4', 0.48], ['D4', 0.66]].forEach(([m, t]) => k.ekle(c.fagot(n(m), 0.14, 0.7), t)); }, 0.25),
   dustu: TEK(0.9, (k) => { k.ekle(c.supurme(1250, 240, 0.62, 0.42, 1.3), 0); k.ekle(c.dum(0.8), 0.64); }, 0.2),
   dogdu: TEK(0.5, (k) => { k.ekle(c.kanun(n('D4'), 0.1, 0.8), 0); k.ekle(c.kanun(n('A4'), 0.2, 0.8), 0.09); }, 0.2),
   kovala: TEK(1.4, (k) => { ['D3', 'Eb3', 'F#3', 'A3'].forEach((m, i) => k.ekle(c.pirinc(n(m), 0.7, 1.2), i * 0.03, 0.4, i * 0.3 - 0.4)); for (let i = 0; i < 16; i++) k.ekle(c.timpani(n('D2'), 0.25 + i * 0.05), i * 0.045, 0.5); }, 0.25),
-  alkis: TEK(3, (k) => k.ekle(c.alkis(2.9, 80), 0, 0.9), 0.3),
+  alkis: TEK(3.7, (k) => k.ekle(c.alkis(3.6, 1), 0, 0.9), 0.12),
   sahne: TEK(0.5, (k) => { k.ekle(c.tek(0.8, 0.45), 0); k.ekle(c.supurme(90, 60, 0.2, 0.7), 0); }, 0.3),
 };
 
