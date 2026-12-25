@@ -48,6 +48,7 @@ const CATI = {
   tunek: [52, 46, `<g transform="translate(4,4)">${tunekK()}</g>`], tunekGovde: [12, 96, tunekGovde()], simitK: [70, 70, `<g transform="translate(4,3)">${simitYildizi()}</g>`], tuy: [32, 28, `<g transform="translate(3,3)">${tuy()}</g>`], nokta: [12, 12, `<circle cx="6" cy="6" r="4.200" fill="${C.saf}" stroke="${C.navy}" stroke-width="1.800"/>`],
   ...Object.fromEntries([150, 170, 180].map((e) => [`direk_${e}`, [e + 8, 36, `<g transform="translate(4,2)">${direkUst(e)}</g>`]])),
   ...Object.fromEntries([0, 1, 2, 3].flatMap((n) => [[`zemin3_${n}`, [128, 170, catiZemin(n)]], [`zemin3k_${n}`, [128, 170, catiKat(n)]]])), sacak3: [128, 8, oluk()],
+  dusunce: [84, 82, K(`<circle cx="15" cy="72" r="4" fill="${C.milk}" stroke="${C.navy}" stroke-width="1.8"/><circle cx="24" cy="61" r="6" fill="${C.milk}" stroke="${C.navy}" stroke-width="1.8"/>` + P('M26,48 C12,48 10,32 21,28 C20,14 38,8 46,16 C54,6 74,10 73,25 C84,30 80,48 68,48 C62,56 34,57 26,48Z', C.milk, 1.8) + `<g transform="translate(30,13) scale(.52)">${s1('M31,5 a26,26 0 1 1 -.1,0Z M31,16 a15,15 0 1 0 .1,0Z', '#E0A045', 3)}</g>`)],
   bulut3: [112, 64, kagitBulut().replaceAll(S.b, '#A97FAE').replaceAll(S.a, '#E6A79B').replaceAll(S.cizgi, '#4A3A66')],
   baca: [48, 68, bacaK()], kedi: [90, 44, `<g transform="translate(2,1)">${kedi()}</g>`], saksi: [46, 56, saksi()], guvercinlik: [100, 154, `<g transform="translate(0,12)">${guvercinlik()}</g>`], uyur: [92, 46, `<g transform="translate(6,1)">${telKus()}</g>`], gunes: [200, 200, gunes()],
 };

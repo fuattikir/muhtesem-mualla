@@ -45,7 +45,7 @@ export class Suslar {
     this.ay = im(tema.ayResim ?? 'ay', -29.4);
     this.dalgalar = [[tema.deniz.doku[0], -27.6], [tema.deniz.doku[1], -27.5]].map(([k, d]) => s.add.tileSprite(0, 0, 10, 120, k as string).setOrigin(0, 0).setScrollFactor(0).setDepth(d as number).setTileScale(0.5));
     tema.asili.forEach(([x, ad, boy, olcek, kat], i) => {
-      const ip = s.add.rectangle(0, 0, 1, 10, tema.ip, 0.5).setOrigin(0.5, 0).setDepth(kat ? -20 : -22), g = im(ad, kat ? -19.9 : -21.9).setOrigin(0.5, 0.04).setScale(PX * olcek);
+      const ip = s.add.rectangle(0, 0, 1, 10, tema.ip, 0.5).setOrigin(0.5, 0).setDepth(kat ? -20 : -22), g = im(ad, kat ? -19.9 : -21.9).setOrigin(0.5, ad === 'bulut3' ? 0.26 : 0.04).setScale(PX * olcek);
       if (!kat) g.setTint(tema.uzak); else if (tema.orta) g.setTint(tema.orta);
       this.asili.push({ g, ip, x, boy, k: kat ? 0.62 : 0.44, hiz: 0.7 + (i % 5) * 0.13, faz: i * 1.7 });
     });
@@ -79,7 +79,7 @@ export class Suslar {
     this.ay.setPosition(ax, ay).setScale(PX * 0.82 * oran).setAngle(Math.sin(t * 0.55) * 1.6).setVisible(!!ayX && d2 > 0.01);
     this.ayIp.forEach((r, n) => r.setPosition(ax + (n ? 1 : -1) * 34 * oran, ay - 44 * oran).setScale(oran).setVisible(!!ayX && !this.tema.ayResim && d2 > 0.01));
     this.dalgalar.forEach((g, n) => g.setVisible(d2 > 0.01).setScale(oran).setSize(sabitEn + 60, 120).setPosition(-30 * oran + Math.sin(t * (n ? 0.9 : 0.7) + n * 2) * 9 * oran, (n ? 208 : 186) * oran + (1 - d2) * 130 * oran + Math.sin(t * (n ? 1.5 : 1.2) + n) * 3 * oran - (ky - 180) * 0.12 * oran)
-      .setTilePosition(kx * (n ? 0.42 : 0.3) * 2 + t * (n ? 14 : -9), 0));
+      .setTilePosition(kx * (n ? 0.42 : 0.3) * 2 + t * (n ? 14 : -9), 1)); // 1: alt sıra üst kenara sızıp ince çizgi çekmesin
 
     const on = this.dalgalar[1]; this.denizDibi?.setPosition(0, on.y + 118 * oran).setDisplaySize(sabitEn * oran + 2, 330 * oran);
     for (const a of this.asili) {

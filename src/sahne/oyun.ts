@@ -393,13 +393,14 @@ export class Oyun extends Phaser.Scene {
   private vurgulu = false;
   /** Kuş bölümünde: önce "kuşa at", kuş iyi bir yerin üstündeyken "şimdi çık". */
   private kusIpucu() {
-    const { m, s, kus, durum } = this.d; let y = '';
-    if (durum === 'oyun' && this.kusCikis < 3) {
+    const { m, s, e, kus, durum } = this.d; let y = '', z = '';
+    if (durum === 'oyun' && kus.tasiyan && kus.tasiyan === kus.pasa && kus.simitler.some((q) => q.durum === 'asili' && Math.abs(q.x - m.x) < 460)) z = 'simide zıpla';
+    if (durum === 'oyun' && (this.kusCikis < 3 || e.durum === 'kovala' || kus.tasiyan === kus.pasa)) {
       if (s.durum === 'basta' && m.yerde) { if (kus.liste.some((k) => k.durum === 'bekler' && (k.x - m.x) * m.yon > 110 && (k.x - m.x) * m.yon < 330 && Math.abs(k.y - m.y) < 120)) y = 'kuşa at'; }
       else if (s.durum === 'kusta' && kus.tasiyan === kus.pasa) { const a = kus.simitler.some((q) => q.durum === 'asili' && Math.abs(q.x - m.x) < 600 && q.x < kus.pasa!.x); if (kus.pasa!.durum === 'tutar' && !a) y = 'oradan çık'; }
       else if (s.durum === 'kusta') { const alt = Math.min(...this.d.yerler.filter((q) => s.x > q.x + 6 && s.x < q.x + q.en - 6 && q.y > s.y - 6).map((q) => q.y)); if (Math.abs(s.x - m.x) > 230 && alt - s.y < 200 && alt < m.y + 140) y = 'şimdi çık'; }
     }
-    if (y !== this.kusVurgu) { this.kusVurgu = y; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: !!y, yazi: y || undefined }); }
+    if (y + z !== this.kusVurgu) { this.kusVurgu = y + z; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: !!y, yazi: y || undefined, ziplaYazi: z || undefined }); }
   }
   /** Gergin mendilde zıplaya basmadan üst üste kaç kez sekti? İkide ipucu çıkar. */
   private sekme = 0;
@@ -429,7 +430,7 @@ export class Oyun extends Phaser.Scene {
     else if (m.yerde) { this.yerY = m.y; this.kadraj = kadraj([...d.yerler, ...this.kadrajYer], m); } // havadayken son kadraj korunur, iniş yeri kaybolmaz
     else if (m.y > this.yerY) this.yerY = Math.min(m.y, 560); else if (m.y < this.yerY - 100) this.yerY = m.y + 100;
     // Şapka kuştayken kamera kuşu izler, ikisi de görünsün diye açılır.
-    const kusta = d.s.durum === 'kusta' && d.durum === 'oyun', odakX = kusta ? m.x + (d.s.x - m.x) * 0.62 : m.x; if (kusta) this.kadraj = { gorus: Math.min(500, 420 + Math.abs(d.s.x - m.x) * 0.16), ky: Math.min((m.yerde ? Math.min(m.y, d.s.y + 190) : d.s.y + 120) - 300, DIP - 440), genis: true };
+    const simit = d.kus.simitler.find((q) => q.durum === 'ucuyor' || (q.durum === 'kondu' && d.kus.pasa?.durum === 'tasir')), h = simit ?? d.s, kusta = (d.s.durum === 'kusta' || !!simit) && d.durum === 'oyun', odakX = kusta ? m.x + (h.x - m.x) * 0.62 : m.x; if (kusta) this.kadraj = { gorus: Math.min(500, 420 + Math.abs(h.x - m.x) * 0.16), ky: Math.min((m.yerde ? Math.min(m.y, h.y + 190) : h.y + 120) - 300, DIP - 440), genis: true };
     if (this.final) this.kadraj = { ...this.kadraj, gorus: 325, ky: m.y - 0.78 * 325, genis: true }; // bitişte yaklaşır
     const hg = this.kadraj.gorus; this.gorus = dt >= 1 ? hg : this.gorus + (hg - this.gorus) * (1 - Math.exp(-dt * (hg > this.gorus ? 3 : 1.5)));
     this.en = kur(this, this.gorus);

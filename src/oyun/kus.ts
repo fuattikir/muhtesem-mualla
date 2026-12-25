@@ -21,8 +21,8 @@ export class UcusYolu {
   }
 }
 
-/** bekler: tüneğinde; tasir: şapkayla uçar; konar: yolun sonunda şapkayla bekler; doner: boş döner. */
-export interface KusDurum { yol: UcusYolu; hiz: number; x: number; y: number; vx: number; vy: number; durum: 'bekler' | 'tasir' | 'konar' | 'doner'; u: number; v: number; t: number }
+/** bekler: tüneğinde; atilir: yakından geçen şapkaya uzanır; tasir: şapkayla uçar; konar: yolun sonunda şapkayla bekler; doner: boş döner. */
+export interface KusDurum { yol: UcusYolu; hiz: number; x: number; y: number; vx: number; vy: number; durum: 'bekler' | 'atilir' | 'tasir' | 'konar' | 'doner'; u: number; v: number; t: number; /** Yoldan sapma: şapkaya atılırken açılır, sonra kapanır. */ ox: number; oy: number }
 export interface SimitDurum extends Simit { ilk: Yer2; durum: 'asili' | 'ucuyor' | 'kondu'; t: number }
 export interface PasaDurum { x: number; y: number; vx: number; durum: 'bekler' | 'gelir' | 'tasir' | 'tutar' | 'doner'; sahne: number; t: number; soguma: number }
 
@@ -37,7 +37,7 @@ export class Kuslar {
   tasiyan?: KusDurum | PasaDurum;
 
   constructor(private d: Dunya, kuslar: Kus[] = [], sahneler: PasaSahnesi[] = [], simitler: Simit[] = []) {
-    this.liste = kuslar.map((k) => { const yol = new UcusYolu(k.yol), p = yol.at(0); return { yol, hiz: k.hiz ?? KUS.hiz, x: p.x, y: p.y, vx: 0, vy: 0, durum: 'bekler' as const, u: 0, v: 0, t: 0 }; });
+    this.liste = kuslar.map((k) => { const yol = new UcusYolu(k.yol), p = yol.at(0); return { yol, hiz: k.hiz ?? KUS.hiz, x: p.x, y: p.y, vx: 0, vy: 0, durum: 'bekler' as const, u: 0, v: 0, t: 0, ox: 0, oy: 0 }; });
     this.simitler = simitler.map((s) => ({ ...s, ilk: { x: s.x, y: s.y }, durum: 'asili' as const, t: 0 }));
     this.sahneler = sahneler; if (sahneler.length) this.pasa = { x: sahneler[0].ev.x, y: sahneler[0].ev.y, vx: 0, durum: 'bekler', sahne: 0, t: 0, soguma: 0 };
   }
@@ -45,7 +45,7 @@ export class Kuslar {
   /** Mualla lambada yeniden doğunca herkes yerine döner. */
   sifirla() {
     this.tasiyan = undefined; const mx = this.d.m.x;
-    for (const k of this.liste) { const p = k.yol.at(0); Object.assign(k, { x: p.x, y: p.y, vx: 0, vy: 0, durum: 'bekler', u: 0, v: 0, t: 0 }); }
+    for (const k of this.liste) { const p = k.yol.at(0); Object.assign(k, { x: p.x, y: p.y, vx: 0, vy: 0, durum: 'bekler', u: 0, v: 0, t: 0, ox: 0, oy: 0 }); }
     for (const s of this.simitler) if (mx < s.hedef.x - 60) Object.assign(s, { ...s.ilk, durum: 'asili', t: 0 });
     const p = this.pasa; if (p) { const i = this.sahneler.findIndex((q) => mx <= q.bolge[1] + 60); p.sahne = i < 0 ? this.sahneler.length - 1 : i; Object.assign(p, { ...this.sahneler[p.sahne].ev, durum: 'bekler', soguma: 0, vx: 0 }); }
   }
@@ -67,13 +67,19 @@ export class Kuslar {
   private birak() { this.tasiyan = undefined; this.d.sapkaDon(); }
 
   private kusIlerle(k: KusDurum) {
-    const once = { x: k.x, y: k.y };
+    const once = { x: k.x, y: k.y }, s = this.d.s, bosta = this.bosta(), kap = () => { this.kap(k); k.durum = 'tasir'; k.v = 60; k.t = 0; this.d.duyur('kusKapti'); };
     k.t += ADIM;
-    if (k.durum === 'bekler') { if (this.bosta() && this.yakin(k, KUS.kapma)) { this.kap(k); k.durum = 'tasir'; k.v = 60; k.t = 0; this.d.duyur('kusKapti'); } }
+    if (k.durum !== 'atilir') { const q = Math.exp(-ADIM * 7); k.ox *= q; k.oy *= q; }
+    if (k.durum === 'bekler') {
+      if (bosta && this.yakin(k, 34)) kap(); else if (bosta && (this.yakin(k, KUS.kapma) || (s.durum === 'ucuyor' && (k.x - s.x) * s.vx > 0 && s.vy > -120 && this.yakin(k, KUS.atilma)))) { k.durum = 'atilir'; k.t = 0; }
+    } else if (k.durum === 'atilir') {
+      const dx = s.x - k.x, dy = s.y - 14 - k.y, l = Math.hypot(dx, dy) || 1, a = Math.min(l, KUS.atilmaHizi * ADIM);
+      if (!bosta || k.t > 0.5) k.durum = 'bekler'; else if (l < 26) kap(); else { k.ox += (dx / l) * a; k.oy += (dy / l) * a; }
+    }
     else if (k.durum === 'tasir') { k.v = Math.min(k.hiz, k.v + 700 * ADIM); k.u += k.v * ADIM; if (k.u >= k.yol.boy) { k.u = k.yol.boy; k.durum = 'konar'; k.t = 0; } }
     else if (k.durum === 'konar') { if (k.t > KUS.bekle) { k.durum = 'doner'; this.birak(); } }
     else { k.u -= KUS.donus * ADIM; if (k.u <= 0) { k.u = 0; k.durum = 'bekler'; k.t = 0; } }
-    const p = k.yol.at(k.u); k.x = p.x; k.y = p.y; k.vx = (k.x - once.x) / ADIM; k.vy = (k.y - once.y) / ADIM;
+    const p = k.yol.at(k.u); k.x = p.x + k.ox; k.y = p.y + k.oy; k.vx = (k.x - once.x) / ADIM; k.vy = (k.y - once.y) / ADIM;
     if (this.tasiyan === k) { this.d.s.x = k.x; this.d.s.y = k.y + KUS.aski; }
   }
 

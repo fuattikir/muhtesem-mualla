@@ -26,8 +26,8 @@ export const KAY = { hiz: 390, yavas: 150, ivme: 640, havaSonum: 240, yerSonum: 
 /** Gergin mendil: kendiliğinden, zıpla basılıyken ve şapkayı ne kadar yükseğe fırlatır. */
 export const YAY = { kucuk: 160, buyuk: 236, sapka: 190, pay: 0.1 };
 
-/** Kuşlar: uçuş ve dönüş hızı, şapkayı kapma uzaklığı, yolun sonunda bekleme, şapkanın kuşun altındaki yeri; şapka kuştayken Mualla'nın süzülme hızı. */
-export const KUS = { hiz: 250, donus: 520, kapma: 72, bekle: 2.4, aski: 24, pasaHizi: 520, suzulme: 190 };
+/** Kuşlar: uçuş ve dönüş hızı, şapkayı kapma ve üstüne atılma uzaklığı, yolun sonunda bekleme, şapkanın kuşun altındaki yeri; şapka kuştayken Mualla'nın süzülme hızı. */
+export const KUS = { hiz: 250, donus: 520, kapma: 72, atilma: 145, atilmaHizi: 640, bekle: 4, aski: 24, pasaHizi: 520, suzulme: 190 };
 
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };

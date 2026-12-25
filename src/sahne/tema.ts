@@ -75,12 +75,12 @@ export const TEMA: Record<number, Tema> = {
     deniz: { doku: ['cati2', 'cati1'], dip: 0x5c4c7c }, ay: 6050, ayResim: 'gunes', vapur: false, muzik: 'bolum3', pasaFinali: true,
     asili: [
       [200, 'kafes', 50, 0.9, 1], [480, 'bulut3', 70, 1.1, 0], [760, 'yildizK', 40, 0.9, 0], [1120, 'kafes', 44, 0.8, 0], [1560, 'bulut3', 96, 1.2, 0], [1860, 'yildizB', 46, 0.8, 0], [2240, 'kafes', 56, 0.9, 1], [2560, 'bulut3', 60, 1, 0], [2960, 'yildizK', 38, 1, 0], [3180, 'kafes', 40, 0.85, 1], [3900, 'bulut3', 78, 1.1, 0], [4330, 'kafes', 48, 0.9, 0],
-      [5160, 'bulut3', 54, 1.2, 0], [5560, 'yildizB', 40, 0.8, 0], [6350, 'bulut3', 60, 1, 0], [6720, 'kafes', 44, 0.85, 0], [7120, 'bulut3', 86, 1.2, 0], [7480, 'yildizK', 44, 0.9, 0], [7900, 'bulut3', 58, 1, 0], [8560, 'kafes', 50, 0.9, 0], [9040, 'bulut3', 80, 1.3, 0], [9500, 'bulut3', 52, 1, 0], [9960, 'bulut3', 92, 1.2, 0], [10420, 'yildizB', 46, 0.9, 0], [10800, 'kafes', 48, 0.9, 1],
+      [5160, 'bulut3', 54, 1.2, 0], [5560, 'yildizB', 40, 0.8, 0], [6350, 'bulut3', 60, 1, 0], [6720, 'kafes', 44, 0.85, 0], [7120, 'bulut3', 86, 1.2, 0], [7480, 'yildizK', 44, 0.9, 0], [7900, 'bulut3', 58, 1, 0], [8860, 'kafes', 50, 0.9, 0], [9340, 'bulut3', 80, 1.3, 0], [9800, 'bulut3', 52, 1, 0], [10260, 'bulut3', 92, 1.2, 0], [10720, 'yildizB', 46, 0.9, 0], [11100, 'kafes', 48, 0.9, 1],
     ],
     yerde: [
       [210, 460, 'baca', 1.05, false], [330, 460, 'saksi', 0.95, false], [540, 460, 'kedi', 0.95, false], [780, 460, 'baca', 0.95, true], [1130, 240, 'guvercinlik', 0.95, false], [1300, 240, 'saksi', 1, true], [2180, 300, 'baca', 1.1, false], [2330, 300, 'uyur', 0.6, false], [2880, 330, 'saksi', 0.95, false], [3000, 330, 'guvercinlik', 0.9, true], [3300, 330, 'baca', 1.15, false],
       [3840, 430, 'kedi', 0.95, true], [4250, 430, 'baca', 1.55, false], [4400, 430, 'saksi', 1, false], [4840, 440, 'baca', 0.95, true], [5620, 440, 'saksi', 1, false], [5700, 440, 'uyur', 0.62, false], [5830, 440, 'guvercinlik', 1.05, false], [5900, 440, 'uyur', 0.6, true], [5960, 440, 'uyur', 0.66, false], [6030, 440, 'uyur', 0.56, true], [6160, 440, 'uyur', 0.64, false], [6230, 440, 'kedi', 1, false], [6330, 440, 'uyur', 0.6, true],
-      [7300, 300, 'baca', 1, false], [7400, 300, 'uyur', 0.6, true], [8540, 330, 'guvercinlik', 0.9, false], [8760, 330, 'baca', 1.05, true], [10450, 330, 'saksi', 1, false], [10820, 330, 'baca', 1.1, false], [10920, 330, 'guvercinlik', 1, true],
+      [7300, 300, 'baca', 1, false], [7400, 300, 'uyur', 0.6, true], [8840, 330, 'guvercinlik', 0.9, false], [9060, 330, 'baca', 1.05, true], [11060, 330, 'saksi', 1, false], [11420, 330, 'baca', 1.1, false], [11540, 330, 'guvercinlik', 1, true],
     ],
     on: [],
     duygu: [[0, 0]],

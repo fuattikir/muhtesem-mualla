@@ -25,7 +25,7 @@ export interface Bolum {
   harfler: { harf: string; x: number; y: number }[];
   kacis: number;
   /** Kaçışta Eldiven'in hızı ve en çok ne kadar geride kalabileceği. */
-  kovala?: { hiz: number; enUzak: number; yetis: number; ucar?: boolean };
+  kovala?: { hiz: number; enUzak: number; yetis: number; ucar?: boolean; geri?: number };
   bitis: number;
   gecisler: Gecis[];
 }

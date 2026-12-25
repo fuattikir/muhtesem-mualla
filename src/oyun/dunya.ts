@@ -300,7 +300,7 @@ export class Dunya {
     if (this.durum !== 'oyun') return;
     e.t += ADIM;
     if (e.durum === 'kovala' || e.durum === 'oyalanir') return this.kovala();
-    if (this.m.x >= this.b.kacis) { e.x = this.m.x - EL.kovalaGeri; e.y = this.zeminde(this.m.x) < 900 ? this.zeminde(this.m.x) : this.m.y; e.tuttu = false; if (s.durum === 'elde') s.durum = 'yerde'; return this.el('kovala', 'kovala'); }
+    if (this.m.x >= this.b.kacis) { e.x = this.m.x - (this.b.kovala?.geri ?? EL.kovalaGeri); e.y = this.zeminde(this.m.x) < 900 ? this.zeminde(this.m.x) : this.m.y; e.tuttu = false; if (s.durum === 'elde') s.durum = 'yerde'; return this.el('kovala', 'kovala'); }
     const h = this.b.havuzlar[e.havuz], hedef = this.hedef;
     switch (e.durum) {
       case 'yok': {

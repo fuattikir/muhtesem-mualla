@@ -97,8 +97,9 @@ function* oyna3(d: Dunya): Oyna {
   yield* kos(6235); while (d.s.durum !== 'basta') yield BOS;
   yield* kusla(7255); yield* in_(); // L, ikinci boşluk
   yield* kos(7505); yield* kusla(8140, BOS); yield* in_(BOS);
-  yield* kos(8225); yield* zipla(); yield* kos(8872);
-  yield* kusla(9345, BOS); yield* kusla(9795, BOS, false); yield* kusla(10245, SAG, false); // gökyüzü
+  yield* kos(8215); yield* kusla(8790, BOS); yield* in_(BOS); // sakin prova
+  yield* kos(9180); yield* kusla(9760, BOS); yield* in_(BOS); yield* dur(0.8); // gökyüzü: tünekten tüneğe
+  yield* kos(9815); yield* kusla(10380, BOS); yield* in_(BOS); yield* dur(0.8); yield* kos(10440); yield* kusla(11010); yield* in_();
   while (d.durum !== 'bitti') yield SAG;
 }
 
