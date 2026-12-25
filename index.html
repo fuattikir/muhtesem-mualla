@@ -12,6 +12,7 @@
 <meta name="theme-color" content="#0E5552">
 <link rel="icon" href="simge.png">
 <link rel="apple-touch-icon" href="simge.png">
+<link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
 <div id="oyun"></div>
@@ -25,9 +26,11 @@
 <button id="gec" type="button" hidden>Geç</button>
 <main id="giris">
   <img class="kapak" src="resim/kapak.webp" alt="" width="300" height="422">
-  <h1><img src="resim/baslik.webp" alt="Muhteşem Mualla" width="420" height="170"></h1>
-  <button id="basla" type="button" disabled>Yükleniyor</button>
-  <p id="ipucu"></p>
+  <div>
+    <h1><img src="resim/baslik.webp" alt="Muhteşem Mualla" width="420" height="170"></h1>
+    <p class="dugmeler"><button id="basla" type="button" disabled>Yükleniyor</button><button id="tamekran" type="button" hidden>Tam ekran</button></p>
+    <p id="ipucu"></p>
+  </div>
 </main>
 <section id="bitis" aria-labelledby="bitisBaslik" hidden>
   <img id="afis" src="resim/afis.webp" alt="Bölümün afişi: Mualla şapkadan çıkıyor" width="300" height="420">
@@ -38,6 +41,16 @@
     <button id="tekrar" type="button">Tekrar oyna</button>
   </div>
 </section>
+<dialog id="rehber" aria-labelledby="rehberBaslik">
+  <h2 id="rehberBaslik">iPhone'da tam ekran</h2>
+  <p>Safari sayfaları tam ekran yapmaya izin vermiyor. Oyunu ana ekrana eklersen çubuklar kaybolur.</p>
+  <ol>
+    <li>Safari'de Paylaş simgesine dokun <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 9H6v12h12V9h-2M12 15V2.500m-3.500 3L12 2l3.500 3.500"/></svg></li>
+    <li>Listede aşağı kaydır, "Ana Ekrana Ekle"yi seç</li>
+    <li>Ana ekrandaki Mualla simgesinden aç</li>
+  </ol>
+  <form method="dialog"><button type="submit">Tamam</button></form>
+</dialog>
 <div id="cevir" role="alert"><svg viewBox="0 0 96 96"><rect x="32" y="14" width="32" height="58" rx="6"/><path d="M74 40a30 30 0 0 1-14 34m0-12v12h12"/></svg><p>Telefonu yan çevir</p></div>
 <script type="module" src="/src/ana.ts"></script>
 </body>

@@ -12,7 +12,7 @@ Tarayıcıda oynanan 2D platform oyunu. Mualla şapkasını atar, sonra şapkan�
 | Zıpla | Sağdaki ok düğmesi | Boşluk |
 | Şapkayı at, içinden çık | Şapka düğmesi | X |
 
-iPhone'da tam ekran için Safari'de Paylaş menüsünden "Ana Ekrana Ekle"yi seç.
+iPhone'da Safari sayfalara tam ekran izni vermez. Bunun için Paylaş menüsünden "Ana Ekrana Ekle"yi seç.
 
 ## Geliştirme
 

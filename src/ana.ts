@@ -5,6 +5,7 @@ import { Acilis } from './sahne/acilis';
 import { Kumanda } from './sahne/girdi';
 import { el } from './sahne/ortak';
 import { Oyun } from './sahne/oyun';
+import { tamEkranKur } from './tamekran';
 
 const kutu = el('oyun');
 export const kumanda = new Kumanda(el('dokunma'));
@@ -54,6 +55,7 @@ const sesD = el('ses');
 sesD.addEventListener('click', () => { calar.sessiz = !calar.sessiz; sesD.classList.toggle('kapali', calar.sessiz); sesD.setAttribute('aria-label', calar.sessiz ? 'Sesi aç' : 'Sesi kapat'); sesD.blur(); });
 
 calar.indir();
+tamEkranKur();
 el('basla').addEventListener('click', () => {
   void calar.ac(); const g = el('giris'); g.classList.add('gidiyor'); setTimeout(() => (g.hidden = true), 400);
   sesD.hidden = false; el('basla').blur(); oyun.events.emit('basla');

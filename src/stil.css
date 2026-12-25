@@ -24,17 +24,24 @@ button:focus-visible { outline: 3px solid var(--sut); outline-offset: 3px; }
 #ses { width: 44px; padding: 8px; } #ses svg { width: 28px; height: 28px; stroke: var(--sut); stroke-width: 2.6; fill: none; stroke-linecap: round; stroke-linejoin: round; } #ses .dolu { fill: var(--sut); }
 #ses .carpi, #ses.kapali .dalga { display: none; } #ses.kapali .carpi { display: inline; }
 #gec { right: calc(max(var(--sag), 12px) + 56px); padding: 6px 16px 2px; border-radius: 22px; background: rgb(21 29 56 / .6); }
-#giris, #bitis { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
-#giris { flex-direction: column; align-items: center; justify-content: center; gap: 5vh; padding: 0 0 26px 27vw; transition: opacity .35s; } #giris.gidiyor { opacity: 0; pointer-events: none; }
-#giris h1 { margin: 0; line-height: 0; } #giris h1 img { width: min(54vw, 100vh); height: auto; }
-#giris .kapak { position: absolute; left: calc(var(--sol) + 5vw); bottom: -9vh; height: 104vh; width: auto; }
-#basla, #tekrar { min-height: 52px; padding: 12px 30px 8px; border: 3px solid var(--koyu); border-radius: 8px; background: var(--safran); color: var(--koyu); font-size: 21px; box-shadow: 0 0 0 3px var(--sut), 4px 8px 0 3px rgb(6 32 31 / .5); }
+#giris, #bitis { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; container-type: size; }
+/* Ölçüler ekrana değil görünen alana göre: Safari'nin çubukları ekranın bir kısmını kaplar. */
+#giris { transition: opacity .35s; }
+#giris > div { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5cqh; padding: 0 calc(var(--sag) + 2cqw) 0 0; }
+#giris h1 { margin: 0; line-height: 0; } #giris h1 img { width: min(50cqw, 122cqh); height: auto; }
+#giris .kapak { flex: none; align-self: flex-end; height: 101cqh; max-width: 36cqw; width: auto; object-fit: contain; object-position: bottom; margin: 0 0 -4cqh calc(var(--sol) + 3cqw); }
+.dugmeler { display: flex; gap: 22px; margin: 0; }
+#basla, #tekrar, #tamekran, #rehber button { min-height: 52px; padding: 12px 30px 8px; border: 3px solid var(--koyu); border-radius: 8px; background: var(--safran); color: var(--koyu); font-size: 21px; box-shadow: 0 0 0 3px var(--sut), 4px 8px 0 3px rgb(6 32 31 / .5); }
+#tamekran { padding: 12px 20px 8px; background: #2b3763; color: var(--sut); }
+#rehber { width: min(92vw, 540px); max-height: 94%; overflow: auto; padding: 18px 26px 22px; border: 3px solid var(--koyu); border-radius: 10px; background: var(--sut); color: var(--koyu); line-height: 1.35; } #rehber::backdrop { background: rgb(6 32 31 / .7); }
+#rehber h2 { margin: 0 0 4px; font-size: 24px; } #rehber p { margin: 0 0 8px; } #rehber ol { margin: 0 0 14px; padding-left: 24px; } #rehber li { padding: 3px 0; } #rehber svg { width: 24px; height: 24px; vertical-align: -6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #basla:disabled { background: #2b3763; color: var(--sut); }
-#ipucu { position: absolute; bottom: calc(max(var(--alt), 6px) + 2px); margin: 0; font-size: 15px; text-align: center; }
-#bitis { gap: min(6vw, 56px); padding: 12px max(var(--sag), 16px) 12px max(var(--sol), 16px); animation: gel .5s both; } @keyframes gel { from { opacity: 0; } }
-#bitis img { height: min(86vh, 520px); width: auto; box-shadow: 6px 10px 0 rgb(6 32 31 / .5); transform: rotate(-2deg); } #bitis img.soluk { filter: grayscale(1) contrast(.9); }
-#bitis div { max-width: 340px; } #bitis h1 { margin: 0 0 6px; font-size: clamp(26px, 5vw, 40px); line-height: 1.05; } #bitis p { margin: 0 0 14px; }
+#ipucu { margin: 0; font-size: 15px; text-align: center; } #ipucu:empty { display: none; }
+#bitis { gap: min(6cqw, 56px); padding: 12px max(var(--sag), 16px) 12px max(var(--sol), 16px); animation: gel .5s both; } @keyframes gel { from { opacity: 0; } }
+#bitis img { height: min(86cqh, 520px); width: auto; box-shadow: 6px 10px 0 rgb(6 32 31 / .5); transform: rotate(-2deg); } #bitis img.soluk { filter: grayscale(1) contrast(.9); }
+#bitis div { max-width: 340px; } #bitis h1 { margin: 0 0 6px; font-size: clamp(26px, 5cqw, 40px); line-height: 1.05; } #bitis p { margin: 0 0 14px; }
 .harfler { display: flex; gap: 10px; font-size: 32px; line-height: 1; } .harfler span { opacity: .35; } .harfler .var { color: var(--safran); opacity: 1; }
 #cevir { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: var(--zemin); font-size: 22px; z-index: 9; } #cevir svg { width: 120px; fill: none; stroke: var(--safran); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } #cevir p { margin: 0; }
 @media (orientation: portrait) and (pointer: coarse) { #cevir { display: flex; } }
 @media (prefers-reduced-motion: reduce) { .vurgu, #bitis { animation: none; } }
+@media (max-height: 340px) { #rehber { padding: 10px 22px 14px; font-size: 15px; line-height: 1.25; } #rehber h2 { font-size: 20px; margin: 0; } #rehber p { margin: 0 0 4px; } #rehber ol { margin: 0 0 8px; } #rehber li { padding: 1px 0; } #rehber button { min-height: 44px; padding: 7px 24px 4px; font-size: 18px; } }
