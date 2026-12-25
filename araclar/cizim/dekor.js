@@ -52,25 +52,8 @@ function mendil(en) {
 }
 const lamba = (acik) => (acik ? `<path d="M6,2 L-6,-34 H46 L34,2Z" fill="#F6D98A" opacity=".42" transform="translate(0,22)"/>` : '') + K(P('M8,40 C5,18 35,18 32,40Z', acik ? C.saf : C.g2, 1.8) + L('M20,22 V40 M13,24 L11,40 M27,24 L29,40', acik ? C.safD : C.g1, 1.6) + P('M4,40 H36 V46 H4Z', C.navyL, 1.8));
 
-// --- Eldiven ---
-// Boğumlu parmaklar, ayrı duran başparmak, yıpranmış işaret parmağı. a: 0 açık, 1 kapalı.
-function parmak(p, q, r, en, uc = 1) {
-  const c = egri(p, q, r), w = (t) => (en + 1.6 * Math.sin(t * Math.PI * 1.6) - 1.5 * t) * (t > 0.86 ? Math.sqrt(Math.max(0, 1 - ((t - 0.86) / 0.14) ** 2)) : 1);
-  const kat = (t) => { const [x, y] = c(t), [x2, y2] = c(t + 0.02), l = Math.hypot(x2 - x, y2 - y) || 1, nx = -(y2 - y) / l, ny = (x2 - x) / l, k = w(t); return L(`M${x + nx * k * 0.72},${y + ny * k * 0.72} Q${x + (x2 - x) * 3.4},${y + (y2 - y) * 3.4} ${x - nx * k * 0.2},${y - ny * k * 0.2}`, C.navy, 3); };
-  const golge = tup((t) => { const [x, y] = c(0.06 + 0.86 * t), [x2, y2] = c(0.08 + 0.86 * t), l = Math.hypot(x2 - x, y2 - y) || 1, k = w(0.06 + 0.86 * t) * 0.52; return [x + ((y2 - y) / l) * k, y - ((x2 - x) / l) * k]; }, (t) => w(0.06 + 0.86 * t) * 0.44);
-  return P(tup(c, w, 30), C.milk, 5) + F(golge, C.milkD, cr) + (uc ? kat(0.6) : '');
-}
-function elK(a) {
-  const kol = P('M508,-1200 H694 L680,78 H524Z', C.navyL) + F('M636,-1200 H692 L678,76 H626Z', C.navy, cr) + [548, 584].map((x) => L(`M${x},-1200 L${x + 3},66`, '#3A4778', 3)).join('');
-  const manset = P('M506,64 H698 L690,122 H514Z', C.milk) + F('M640,68 H694 L688,118 H634Z', C.milkD, cr) + L('M512,78 H693', C.navy, 3) + `<circle cx="546" cy="98" r="11" fill="${C.saf}" stroke="${C.navy}" stroke-width="4"/><circle cx="546" cy="98" r="4" fill="${C.safD}"/>`;
-  const avuc = P('M524,120 H680 C708,150 722,196 708,234 C704,254 672,262 650,248 C640,264 604,266 596,250 C584,264 550,262 544,246 C524,250 510,238 510,222 C498,190 504,150 524,120Z', C.milk) + F('M646,126 C676,168 674,214 650,250 C676,256 700,246 704,230 C714,196 704,152 678,124Z', C.milkD, cr);
-  const damar = [[556, 548], [600, 598], [644, 648]].map(([x, y]) => L(`M${x},146 Q${(x + y) / 2 - 5},172 ${y},202`, C.navy, 5)).join('');
-  const kapali = [[[690, 176], [764, 240], [690, 344], 27], [[538, 216], [454, 296], [540, 380], 25], [[576, 226], [522, 316], [584, 392], 26], [[620, 226], [606, 316], [634, 390], 26], [[664, 216], [690, 306], [680, 372], 23]];
-  const acik = [[[690, 172], [786, 206], [806, 306], 27], [[538, 212], [446, 262], [430, 362], 25], [[576, 226], [518, 314], [514, 404], 26], [[620, 228], [614, 326], [610, 414], 26], [[664, 216], [704, 306], [708, 390], 23]];
-  const p = acik.map((q, i) => q.map((v, j) => (Array.isArray(v) ? v.map((w, l) => w + (kapali[i][j][l] - w) * Math.max(0, Math.min(1, a + (a > 0 && a < 1 ? (i - 2) * 0.14 : 0)))) : v)));
-  const [ux, uy] = egri(p[1][0], p[1][1], p[1][2])(0.9), dikis = [-9, 0, 9].map((k) => L(`M${ux - 7 + k * 0.5},${uy + k - 5} l12,7 M${ux + 5 + k * 0.5},${uy + k - 5} l-11,8`, C.roseD, 2.6)).join('');
-  return kol + parmak(...p[0], 0) + manset + parmak(...p[4]) + parmak(...p[3]) + parmak(...p[2]) + parmak(...p[1]) + avuc + dikis + damar; // avuç parmak köklerini örter
-}
+// --- Eldivenin kolu (el oyunda canlı çizilir) ---
+const kolK = () => P('M508,-1200 H694 L682,90 H522Z', C.navyL) + F('M636,-1200 H692 L678,88 H626Z', C.navy, cr) + [548, 584].map((x) => L(`M${x},-1200 L${x + 3},86`, '#3A4778', 3)).join('');
 /** Paşa: tombul güvercin, küçük fesiyle. Sola bakar. kanat: 0 kapalı, 1 yukarı, 2 aşağı; egik: başını yana eğer. */
 const pasaCiz = (kanat, egik) => {
   const kafa = `<g transform="rotate(${egik} 24 24)">` + P('M12,24 C10,12 20,7 28,9 C37,11 40,22 35,32 L16,34 C13,31 12,28 12,24Z', C.milk, 1.8) + P('M13,22 L4,26 L13,29Z', C.saf, 1.5) + `<circle cx="19" cy="20" r="2.300" fill="${C.navy}"/><circle cx="18.300" cy="19.300" r=".8" fill="#fff"/>` + F('M22,27 a4,2.600 0 1 0 8,0 a4,2.600 0 1 0 -8,0Z', C.rose, cr) + P('M20,9 L22,-3 C27,-5.500 32,-4.500 35,-2 L35,11 C30,7 25,7 20,9Z', C.roseD, 1.7) + L('M29,-4.500 C36,-8 41,-3 40,4', C.navy, 1.4) + P('M38.500,3 h3 l1.200,6 h-5.400Z', C.saf, 1.1) + '</g>';
@@ -102,7 +85,7 @@ const perdeK = () => {
   for (let x = -6; x < 470; x += 26) s += F(`M${x},298 H${x + 26} V310 C${x + 24},324 ${x + 2},324 ${x},310Z`, C.saf) + F(`M${x + 14},299 H${x + 25} V310 C${x + 24},320 ${x + 18},321 ${x + 13},320Z`, C.safD, cr) + L(`M${x},310 C${x + 2},324 ${x + 24},324 ${x + 26},310`, C.navy, 1.7) + `<path d="M${x + 13},321 v8" stroke="${C.navy}" stroke-width="4.6" stroke-linecap="round"/><path d="M${x + 13},321 v8" stroke="${C.saf}" stroke-width="2.6" stroke-linecap="round"/>`;
   return s + R(0, 293, 462, 7, C.safD) + L('M0,293 H462 M0,300 H462', C.navy, 1.8) + L('M460.5,-4 V334', C.navy, 3);
 };
-const kapak = () => K(T(134, 308, 0.72, M2({ ...KARELER.dur[2], yuz: 'kurnaz', k: [-40, -42], k2: [-18, -42], aB: { e: [-60, 44], h: [-16, 88], r: 165 }, aF: { e: [88, 50], h: [126, -14], r: 4, open: 1 }, once: G(160, -152, 0.62, 8, hat(false)) })));
+const kapak = () => K(T(134, 308, 0.72, M2({ ...CANLI.DUR(0), k: [-40, -42], k2: [-18, -42], aF: { e: [88, 50], h: [126, -14], r: 4, o: 1 }, once: (f) => f.ham(G(160, -152, 0.62, 8, hat(false))) })));
 const masaK = () => K(P('M14,22 C10,70 2,100 0,128 H170 C168,100 160,70 156,22Z', C.navyL, 2) + F('M100,24 H155 C160,70 166,100 168,126 H120Z', C.navy, cr) + P('M4,8 H166 V20 L150,32 L134,20 L118,32 L102,20 L85,32 L68,20 L52,32 L36,20 L20,32 L4,20Z', C.saf, 2) + P('M2,4 H168 V13 H2Z', C.milk, 2) + F('M85,56 l9,26 l27,1 l-22,17 l8,26 l-22,-15 l-22,15 l8,-26 l-22,-17 l27,-1Z', C.saf));
 
 function afis() {
@@ -110,7 +93,7 @@ function afis() {
   for (let i = 0; i < 20; i++) { const a = (i / 20) * TAU, q = (t) => [150 + cos(t) * 420, 250 + sin(t) * 420]; s += F(`M150,250 L${q(a)} L${q(a + 0.157)}Z`, C.g1); }
   s += `<circle cx="150" cy="232" r="98" fill="${C.saf}" stroke="${C.navy}" stroke-width="3"/>`;
   s += T(72, 196, 0.4, card(0, 0, 118, 176, -24, 'k')) + T(232, 190, 0.4, card(0, 0, 118, 176, 22, 'h'));
-  s += K(T(146, 262, 0.44, M2({ ...KARELER.cik[1], yarim: 1 }))) + K(T(150, 296, 1.02, hat(true))) + K(T(76, 270, 0.42, dove(0, 0, 1, 1))) + K(T(226, 270, 0.42, dove(0, 0, 1, -1)));
+  s += K(T(146, 262, 0.44, M2({ ...CANLI.CIK(0.2), yarim: true }))) + K(T(150, 296, 1.02, hat(true))) + K(T(76, 270, 0.42, dove(0, 0, 1, 1))) + K(T(226, 270, 0.42, dove(0, 0, 1, -1)));
   s += R(0, 9, 300, 78, C.roseD) + R(0, 85, 300, 3, C.navy);
   return s + '</g>' + yaz('MUHTEŞEM', 150, 21, 22, C.milk) + yaz('MUALLA', 150, 50, 30, C.saf) + `<rect x="5" y="5" width="290" height="410" fill="none" stroke="${C.saf}" stroke-width="2"/>`;
 }
@@ -131,7 +114,7 @@ const DEKOR = {
   siginak: [182, 112, T(16, 4, 1, siginakK())], makara: [118, 226, `<g transform="translate(4,194)">${makaraK()}</g>`],
   mendil_80: [96, 36, `<g transform="translate(8,4)">${mendil(80)}</g>`], mendil_210: [226, 36, `<g transform="translate(8,4)">${mendil(210)}</g>`],
   lamba0: [44, 56, `<g transform="translate(2,4)">${lamba(false)}</g>`], lamba1: [64, 62, `<g transform="translate(12,10)">${lamba(true)}</g>`],
-  ...Object.fromEntries([0, 0.33, 0.67, 1].map((a, i) => [`el${i}`, [250, 440, `<g transform="translate(-181,210)">${K(T(0, 0, 0.51, elK(a)))}</g>`]])),
+  kol: [110, 300, `<g transform="translate(-251,254)">${K(T(0, 0, 0.51, kolK()))}</g>`],
   golge: [130, 16, `<ellipse cx="65" cy="8" rx="64" ry="7" fill="${C.navy}" opacity=".5"/><ellipse cx="65" cy="8" rx="64" ry="7" fill="url(#tehlikeK)"/>`],
   isik: [240, 330, F('M52,0 H188 L240,330 H0Z', 'url(#isikG)')], agiz: [220, 34, F('M0,0 C14,42 206,42 220,0Z', C.saf) + L('M2,0 C16,41 204,41 218,0', C.navy, 3)],
   sapka: [58, 46, K(T(29, 38, 0.27, hat(false)))], sapkaTers: [58, 46, K(T(29, 9, 0.27, hat(true)))],
@@ -143,6 +126,6 @@ const DEKOR = {
   tabela: [206, 74, K(`<g transform="translate(6,6)">${P('M0,0 H194 V60 H0Z', C.milk, 2.4)}<path d="M6,6 H188 V54 H6Z" fill="none" stroke="${C.saf}" stroke-width="2.6"/>${[[0, 0], [194, 0], [0, 60], [194, 60]].map(([x, y]) => F('M0,-7 L5.500,0 L0,7 L-5.500,0Z', C.roseD, `transform="translate(${x === 0 ? 14 : 180},${y === 0 ? 14 : 46}) scale(.7)"`)).join('')}${[25, 169].map((x) => `<circle cx="${x}" cy="3" r="3.4" fill="${C.saf}" stroke="${C.navy}" stroke-width="1.4"/>`).join('')}</g>`)],
   vapur: [152, 96, vapur()], masa: [178, 136, M4(masaK())],
 };
-function simge() { let s = R(0, 0, 180, 180, C.bg); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, q = (t) => [90 + cos(t) * 160, 96 + sin(t) * 160]; s += F(`M90,96 L${q(a)} L${q(a + 0.196)}Z`, C.g1); } return s + K(T(92, 160, 0.52, bas({ yuz: 'kurnaz', k: [-22, -30], k2: [2, -30], bag: [-84, -20] }, 0, 0))); }
+function simge() { let s = R(0, 0, 180, 180, C.bg); for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, q = (t) => [90 + cos(t) * 160, 96 + sin(t) * 160]; s += F(`M90,96 L${q(a)} L${q(a + 0.196)}Z`, C.g1); } return s + K(T(92, 160, 0.52, svgCiz((f) => CANLI.basCiz(f, { ...CANLI.DUR(0), k: [-22, -30], k2: [2, -30], bag: [-84, -20] }, 0, 0)))); }
 const TANIM = defs2.replace('</defs>', EK_TANIM + `<pattern id="tehlikeK" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="4" height="8" fill="${C.rose}"/></pattern></defs>`);
 const BUYUK = { arkaplan: [EN_ARKA, 330, arkaplan(), 2], istanbul: [1200, 230, istanbul(), 2, 1], tepeler: [1050, 200, tepeler(), 2, 1], kapak: [308, 446, kapak(), 3], perde: [462, 330, perdeK(), 2], afis: [300, 420, afis(), 2.4], baslik: [420, 170, baslik(), 2.4] };

@@ -1,0 +1,52 @@
+import { ara, type Nokta } from './firca';
+import type { Bacak, Kol, Poz, Yuz } from './mualla';
+
+const TAU = Math.PI * 2, { sin, cos, abs, max, min } = Math;
+const yuz = (o: Partial<Yuz>): Yuz => ({ ac: 1, sol: 1, kapak: 0.75, sasi: 0, mutlu: 0, b1: [-97, -96], b2: [-107, -101], yay: 8, ag: 0, dar: 0, ...o });
+export const YUZ = {
+  kurnaz: yuz({}), sevinc: yuz({ kapak: 0, mutlu: 1, b1: [-99, -100], b2: [-105, -102], yay: 9, ag: 1 }), korku: yuz({ kapak: 0, sasi: 1, b1: [-98, -109], b2: [-111, -98], yay: 5, ag: 1, dar: 1 }),
+  gayret: yuz({ kapak: 0.55, b1: [-97, -85], b2: [-87, -98], yay: 0 }), kirp: yuz({ ac: 0 }), goz: yuz({ sol: 0, kapak: 0.6, b1: [-92, -92], b2: [-109, -104], yay: 10, ag: 0.75 }),
+};
+/** İki pozu karıştırır. Eller en kısa yönden döner. */
+export function karistir<T>(a: T, b: T, t: number, ad = ''): T {
+  if (typeof a === 'number' && typeof b === 'number') { if (ad === 'r') { let f = (b - a) % 360; if (f > 180) f -= 360; if (f < -180) f += 360; return (a + f * t) as T; } return (a + (b - a) * t) as T; }
+  if (Array.isArray(a) && Array.isArray(b)) return a.map((v, i) => v + (b[i] - v) * t) as T;
+  if (a && b && typeof a === 'object') { const o: Record<string, unknown> = {}; for (const k in b) o[k] = k in a ? karistir((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k], t, k) : (b as Record<string, unknown>)[k]; return o as T; }
+  return t < 0.5 ? a : b;
+}
+const kol = (ex: number, ey: number, hx: number, hy: number, r: number, o = 1): Kol => ({ e: [ex, ey], h: [hx, hy], r, o });
+const bck = (kx: number, ky: number, ax: number, ay: number, r = 0): Bacak => ({ k: [kx, ky], a: [ax, ay], r });
+const T: Poz = { govde: 0, zip: 0, cok: 0, bas: 0, k: [-46, -38], k2: [-26, -40], bag: [-84, -34], kuyruk: 0, kb: 0, pon: 0, bak: [0, 0], aB: kol(-58, 44, -20, 86, 165, 0), aF: kol(52, 44, 26, 86, -160, 0), lB: bck(-20, 66, -22, 138), lF: bck(22, 66, 26, 138), yuz: YUZ.kurnaz, mendil: true };
+
+export const DUR = (t: number): Poz => { const s = sin(t * 2.6), y = sin(t * 0.9); return { ...T, zip: -3 * s, bas: 2.2 * s + 1.5 * y, k: [-46 + 4 * s, -38 + 9 * sin(t * 2.6 - 0.8)], k2: [-26 + 4 * s, -40 + 9 * sin(t * 2.6 - 1.1)], kuyruk: 3 * s, aB: kol(-58 - 2 * s, 44, -20, 86 + 2 * s, 165, 0), aF: kol(52 + 2 * s, 44, 26, 86 + 2 * s, -160, 0) }; };
+const YUKARI: Poz = { ...T, yuz: YUZ.sevinc, bas: -10, k: [-104, -34], k2: [-118, -34], bag: [-132, -30], kuyruk: -30, aB: kol(-54, 18, -80, 52, -150), aF: kol(62, -30, 72, -96, 14), lB: bck(-30, 74, -58, 126, 46), lF: bck(64, 20, 34, 84, 14) };
+const TEPE: Poz = { ...T, yuz: YUZ.sevinc, bas: -2, k: [-70, 24], k2: [-56, 30], bag: [-86, 10], kuyruk: 10, aB: kol(-62, 6, -98, -14, -70), aF: kol(72, -2, 102, -34, 52), lB: bck(-48, 46, -40, 108, 40), lF: bck(56, 34, 22, 92, 12) };
+const ASAGI: Poz = { ...T, yuz: YUZ.kurnaz, bas: 8, k: [-30, 34], k2: [-14, 40], bag: [-24, 26], kuyruk: 62, aB: kol(-62, -20, -104, -70, -30), aF: kol(70, -22, 104, -72, 34), lB: bck(-36, 60, -34, 124, 22), lF: bck(44, 54, 30, 118, 4) };
+const TUTAR: Poz = { ...ASAGI, yuz: YUZ.korku, bas: 4, aF: kol(104, -58, 62, -146, -30, 0), aB: kol(-62, -14, -108, -52, -44), lB: bck(-46, 52, -52, 112, 34), lF: bck(54, 40, 44, 106, -10) };
+const GERIL: Poz = { ...T, yuz: YUZ.gayret, bas: -8, govde: -7, k: [-40, -30], k2: [-22, -30], aF: kol(-20, -40, -66, -62, -60, 0), aB: kol(-20, 40, 46, 30, 70), lB: bck(-40, 70, -56, 134), lF: bck(40, 56, 46, 132, -8), kuyruk: -12 };
+const SAVUR: Poz = { ...T, yuz: YUZ.gayret, bas: 10, govde: 10, k: [-88, -18], k2: [-70, -26], aF: kol(74, -48, 138, -40, 74), aB: kol(-58, 10, -96, 36, -120), lB: bck(-34, 84, -86, 116, 30), lF: bck(70, 44, 66, 130), kuyruk: 34 };
+const havada = (p: Poz): Poz => ({ ...p, lB: bck(-34, 60, -72, 104, 52), lF: bck(62, 14, 38, 78, 16) });
+const FIRLA: Poz = { ...YUKARI, k: [-160, 0], k2: [-170, 0], bag: [-168, 0], aB: kol(-30, -60, -34, -124, -6), aF: kol(40, -60, 44, -124, 6), lB: bck(-12, 80, -16, 152, 60), lF: bck(14, 80, 12, 152, 60) };
+const ACILIS: Poz = { ...YUKARI, aB: kol(-64, -26, -110, -80, -34), aF: kol(76, -26, 116, -82, 34) };
+
+const yumusa = (t: number) => { t = max(0, min(1, t)); return t * t * (3 - 2 * t); }, geri = (t: number) => { t = max(0, min(1, t)) - 1; return 1 + 2.7 * t ** 3 + 1.7 * t ** 2; };
+/** Dikey hıza göre havadaki poz: yükselirken yumruk, tepede açılma, düşerken savrulma. */
+export function HAVA(vy: number, t: number, sapkali: boolean): Poz { const a = sapkali ? TUTAR : ASAGI, s = sin(t * 17); const p = vy < 0 ? karistir(YUKARI, TEPE, yumusa((vy + 330) / 330)) : karistir(TEPE, a, yumusa(vy / 260)); const d = yumusa(vy / 300); return { ...p, lB: { ...p.lB, a: [p.lB.a[0] + 9 * s * d, p.lB.a[1]] }, lF: { ...p.lF, a: [p.lF.a[0] + 9 * s * d, p.lF.a[1]] }, aB: { ...p.aB, h: [p.aB.h[0], p.aB.h[1] + 10 * sin(t * 21) * d] } }; }
+export function AT(t: number, yerde: boolean): Poz { const p = t < 0.045 ? GERIL : karistir(GERIL, SAVUR, geri((t - 0.045) / 0.1)); return yerde ? p : havada({ ...p, govde: p.govde * 0.9 }); }
+export const CIK = (t: number): Poz => (t < 0.07 ? FIRLA : t < 0.2 ? karistir(FIRLA, ACILIS, geri((t - 0.07) / 0.13)) : karistir(ACILIS, TEPE, yumusa((t - 0.2) / 0.16)));
+export const KORKU = (t: number): Poz => ({ ...T, yuz: YUZ.korku, bas: 6 + 2 * sin(t * 34), govde: -4, cok: 9, k: [-22 + 4 * sin(t * 38), 6], k2: [-6 - 4 * sin(t * 38), 12], bag: [-60, -40], aB: kol(-48, 34, 18, 22, 40), aF: kol(58, 34, 48, -16, -10), lB: bck(-36, 60, -26, 138), lF: bck(40, 58, 30, 138) });
+const ayak = (f: number, b: number): Bacak => { const i = cos(f), k = max(0, -sin(f)); const a: Nokta = [104 * i * b, 134 - 12 * i * i * b - k * 52 * b]; return { k: [a[0] * 0.45 + (34 + k * 14) * b, a[1] * 0.48 - k * 22 * b], a, r: (k > 0 ? 31 * (1 - i) - 7 * (1 + i) : -16 * max(0, i) + 34 * max(0, -i - 0.6)) * b }; };
+const kosKol = (f: number, b: number): Kol => { const s = cos(f) * b, o = (s + 1) / 2; return kol(ara(-64, 56, o), ara(20, 48, o), ara(-92, 96, o), ara(-6, -18, o) - 12 * abs(s), ara(-70, 44, o), 0); };
+/** Koşu döngüsü. f: adım evresi, b: 0 yavaş, 1 tam hız. */
+export const KOS = (f: number, b: number): Poz => { const y = abs(sin(f)); return { ...T, govde: 11 * b, zip: (6 - 20 * y) * b, bas: (-4 + 4 * sin(2 * f)) * b, pon: 5 * sin(2 * f) * b, k: [ara(-46, -84, b) + 9 * sin(2 * f + 0.6), -14 + 24 * sin(2 * f)], k2: [ara(-26, -68, b) + 9 * sin(2 * f + 0.2), -20 + 24 * sin(2 * f - 0.4)], bag: [ara(-84, -98, b) + 12 * sin(2 * f - 0.6), 20 * sin(2 * f - 1.4)], kuyruk: 46 * b + 13 * sin(2 * f - 0.4), aB: kosKol(f, b), aF: kosKol(f + Math.PI, b), lF: ayak(f, b), lB: ayak(f + Math.PI, b) }; };
+export const FREN = (t: number): Poz => { const s = sin(t * 44); return { ...T, yuz: YUZ.korku, govde: -15, zip: 10, bas: 12, k: [34 + 5 * s, 34], k2: [48 + 5 * s, 30], bag: [60, 20], kuyruk: -70, aB: kol(-58, -30, -86, -74 + 7 * s, -30), aF: kol(70, -10, 104, -44 - 7 * s, 50), lB: bck(30, 70, 54, 116, -8), lF: bck(62, 50, 98, 100, -10) }; };
+export const SABIRSIZ = (t: number): Poz => { const v = max(0, sin(t * TAU * 1.9)) ** 0.6, d = DUR(t); return { ...d, bas: t % 3.2 > 1.7 ? 8 : -4, k: [d.k[0] - 5 * v, d.k[1]], bak: t % 3.2 > 1.7 ? [3, -1] : [-3, 0], yuz: { ...YUZ.kurnaz, kapak: 1.05 }, aB: kol(-34, 46, 46, 40, 96, 0), aF: kol(54, 48, -34, 34, -98, 0), lF: bck(30, 62, 40, 136, -24 * v) }; };
+export const SELAM = (t: number): Poz => { const a = yumusa(t / 0.35) * (1 - yumusa((t - 1.25) / 0.35)), d = DUR(t); return { ...karistir(d, { ...d, govde: 7, bas: 10, k: [-70, -4], k2: [-52, -6], yuz: YUZ.goz, aF: kol(106, -60, 74, -152, -22, 0) }, a), yuz: a > 0.55 ? YUZ.goz : YUZ.kurnaz }; };
+export const SELAM_SAPKA = (t: number) => yumusa(t / 0.35) * (1 - yumusa((t - 1.25) / 0.35));
+export const SEVIN = (t: number): Poz => { const s = sin(t * 9); return { ...T, yuz: YUZ.sevinc, zip: -16 * abs(s), bas: 5 * sin(t * 4.5), k: [-58, 20 + 20 * s], k2: [-42, 26 + 20 * s], kuyruk: 8 * s, pon: 6 * s, aB: kol(-60, -10, -92, -72 + 12 * s, -30), aF: kol(70, -10, 98, -76 - 12 * s, 26), lB: bck(-24, 66, -26, 138 + 16 * abs(s) * 0.4), lF: bck(26, 66, 30, 138 + 16 * abs(s) * 0.4) }; };
+export const ASILI = (t: number, mendil: boolean, cirpin = 0): Poz => { const h = 6 + 9 * cirpin, s = sin(t * h), c = 14 + 18 * cirpin; return { ...T, mendil, yuz: YUZ.korku, k: [-5, 3], k2: [7, 2], bag: [-120, -30], bas: 3 * s, aB: kol(-36, 50, -42 + c * s, 90, 185), aF: kol(40, 50, 46 + c * s, 90, 172), lB: bck(-18, 70, -22 + c * 1.3 * s, 140, 34 - 16 * s), lF: bck(20, 70, 20 - c * 1.3 * s, 142, 30 + 16 * s) }; };
+/** Bölüm başı: şeridi kulaklarına bağlar. t: 0-1 */
+export const BAGLA = (t: number): Poz => { const s = sin(t * 34), d = DUR(t); return { ...d, mendil: t > 0.72, bas: 4 * s, k: [-30 + 26 * -yumusa(t / 0.6), -20], k2: [-10 - 24 * yumusa(t / 0.6), -20], aB: kol(-70, -40, -6 + 5 * s, -108, 20, 0), aF: kol(66, -50, -30 - 5 * s, -114, -30, 0) }; };
+export const DUS_ACIK = (t: number): Poz => ({ ...HAVA(400, t, false), mendil: false, yuz: YUZ.korku });
+export const DUR_ACIK = (t: number): Poz => ({ ...DUR(t), mendil: false, k: [-14 + 4 * sin(t * 5), -10], k2: [4 + 4 * sin(t * 5), -8] });
+export const KAP = (vy: number, t: number): Poz => ({ ...HAVA(vy, t, false), mendil: false, yuz: YUZ.sevinc });

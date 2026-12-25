@@ -16,7 +16,7 @@ const olcu = () => ({ width: Math.max(1, Math.round(kutu.clientWidth * yogunluk(
 class Yukle extends Phaser.Scene {
   constructor() { super('Yukle'); }
   preload() {
-    for (const a of ['mualla', 'dekor']) this.load.atlas(a, `resim/${a}.webp`, `resim/${a}.json`);
+    this.load.atlas('dekor', 'resim/dekor.webp', 'resim/dekor.json');
     for (const r of ['arkaplan', 'istanbul', 'tepeler', 'perde', 'gokGece', 'gokKacis', 'dalga1', 'dalga2', 'kararti', 'doku']) this.load.image(r, `resim/${r}.webp`);
     const d = el<HTMLButtonElement>('basla');
     this.load.on('progress', (p: number) => { d.textContent = `Yükleniyor %${Math.round(p * 100)}`; });

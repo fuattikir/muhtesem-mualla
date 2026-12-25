@@ -27,6 +27,8 @@ export class Dunya {
   m = { x: 0, y: 0, vx: 0, vy: 0, yon: 1, yerde: true, atis: 9, cikis: 9 };
   s = { durum: 'basta' as 'basta' | 'ucuyor' | 'yerde' | 'elde', x: 0, y: 0, vx: 0, vy: 0, sure: 0 };
   e = { durum: 'yok' as ElDurumu, x: 0, y: 440, t: 0, havuz: -1, bekle: 0, tuttu: false };
+  /** Son inişteki düşme hızı; ne kadar çömeleceğini belirler. */
+  inisHizi = 0;
   private hos = 0;
   private tampon = 0;
   private kesilir = false;
@@ -131,14 +133,14 @@ export class Dunya {
     }
     if (m.x < YARI - 200) m.x = YARI - 200;
 
-    const once = m.y, havada = !m.yerde;
+    const once = m.y, havada = !m.yerde, hiz = m.vy;
     m.y += m.vy * ADIM; m.yerde = false;
     if (m.vy >= 0) {
       let ust: Yer | undefined;
       for (const y of this.yerler) if (m.x + YARI > y.x + 0.01 && m.x - YARI < y.x + y.en - 0.01 && once <= y.y + 0.01 && m.y >= y.y && (!ust || y.y < ust.y)) ust = y;
       if (ust) {
         m.y = ust.y; m.vy = 0; m.yerde = true; this.tasiyan = ust; this.havadaAtti = false; this.kesilir = false;
-        if (havada) this.olaylar.push('indi');
+        if (havada) { this.inisHizi = hiz; this.olaylar.push('indi'); }
       } else this.tasiyan = undefined;
     } else for (const y of this.yerler) if (kati(y) && this.kesisir(m.x, m.y, y)) { m.y = y.y + y.boy + BOY; m.vy = 0; }
   }

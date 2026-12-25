@@ -22,17 +22,19 @@ await s.addInitScript((k) => {
 }, kip);
 await s.goto(`${sunucu.resolvedUrls.local[0]}#bot`);
 await s.waitForFunction("!document.getElementById('basla').disabled"); await s.tap('#basla'); await s.waitForFunction('window.__sesAkisi');
+let kes = 0;
 if (kip === 'acilis') {
   await s.evaluate('window.__kaydet()');
   await s.waitForFunction("document.querySelector('[data-dugme=sapka]').classList.contains('vurgu')", null, { timeout: 30000 }); await s.waitForTimeout(900);
   await s.tap('[data-dugme=sapka]', { force: true }); await s.waitForFunction("window.__oyun.scene.isActive('Oyun')"); await s.waitForTimeout(3200);
 } else {
-  await s.waitForTimeout(600); await s.tap('#gec'); await s.waitForFunction("window.__oyun.scene.isActive('Oyun')"); await s.evaluate('window.__kaydet()');
+  // Kayıt başlarken tarayıcı bir saniye kadar takılır; o kısım kesilip atılır.
+  await s.waitForTimeout(600); const bas = Date.now(); await s.evaluate('window.__kaydet()'); await s.waitForTimeout(1900); await s.tap('#gec'); await s.waitForFunction("window.__oyun.scene.isActive('Oyun')"); kes = (Date.now() - bas) / 1000;
   await s.waitForFunction("window.__oyun.scene.getScene('Oyun').d.durum === 'bitti'", null, { timeout: 80000, polling: 100 }); await s.waitForTimeout(4200);
 }
 const kare = await s.evaluate('window.__oyun.loop.actualFps.toFixed(0)'), veri = await s.evaluate('window.__durdur()');
 await tarayici.close(); await new Promise((r) => sunucu.httpServer.close(r));
 fs.writeFileSync(`${cikti}.webm`, Buffer.from(veri, 'base64'));
-const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-i', `${cikti}.webm`, '-vf', 'fps=60,scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', cikti], { encoding: 'utf8' });
+const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-ss', kes.toFixed(2), '-i', `${cikti}.webm`, '-vf', 'fps=60,scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '21', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', cikti], { encoding: 'utf8' });
 fs.rmSync(`${cikti}.webm`); if (r.status) { console.error(r.stderr); process.exit(1); }
 console.log(kip, `${(fs.statSync(cikti).size / 1048576).toFixed(1)} MB, kayıt sırasında ${kare} kare/sn`); process.exit(0);

@@ -1,12 +1,10 @@
 import * as Phaser from 'phaser';
-import bilgi from './kareler.json';
 import { GORUS } from '../oyun/kamera';
 import { calar } from '../ses/calar';
 
 export const PX = 1 / 3; // atlas resimleri üç kat büyük üretilir
 export const RENK = { koyu: 0x151d38, sut: 0xfbf7ec, safran: 0xf4b52f, ip: 0xc47d1a };
 export const sinirla = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-export const SAPKA_YERI = bilgi.sapka as Record<string, { x: number; y: number; r: number }>;
 
 /** Kamerayı verilen yüksekliğe ayarlar, görünen genişliği verir. */
 export function kur(s: Phaser.Scene, gorus = GORUS) {
