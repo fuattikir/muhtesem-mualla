@@ -42,7 +42,8 @@ function kartKat(en, cift) {
   return `<rect x="${en * 0.5 - n * 46}" y="87" width="${n * 92}" height="5" fill="#0A3837"/><g filter="url(#uzak)">${s}</g>`;
 }
 const siginakK = () => K([22, 128].map((x, i) => G(x, 50, 0.42, i ? -7 : 7, P('M-52,-92 h104 v184 h-104Z', C.navyL) + P('M-41,-81 h82 v162 h-82Z', C.navy, 3) + [-52, 0, 52].map((k) => F(`M0,${k - 22} L18,${k} L0,${k + 22} L-18,${k}Z`, C.saf)).join(''))).join('') + tahta(150));
-const makaraK = () => L('M12,4 V-400 M98,4 V-400', C.safD, 2.4) + K(tahta(110) + [12, 98].map((x) => `<circle cx="${x}" cy="6" r="4" fill="${C.saf}" stroke="${C.navy}" stroke-width="1.6"/>`).join(''));
+/** Sahne salıncağı: burgulu ipler, düğümler, kumaş etek. */
+const makaraK = () => [12, 98].map((x) => L(`M${x},4 V-400`, C.navy, 4.4) + L(`M${x},4 V-400`, C.saf, 2.8) + `<path d="M${x},4 V-400" stroke="${C.safD}" stroke-width="2.8" stroke-dasharray="3 5"/>`).join('') + K(Array.from({ length: 5 }, (_, i) => P(`M${5 + i * 20},9 h20 c-1,11 -7,13 -10,13 c-3,0 -9,-2 -10,-13Z`, i % 2 ? C.rose : C.roseD, 1.6)).join('') + tahta(110) + [12, 98].map((x) => `<circle cx="${x}" cy="6" r="4" fill="${C.saf}" stroke="${C.navy}" stroke-width="1.6"/>`).join(''));
 function mendil(en) {
   const n = Math.round(en / 42), a = en / n; let s = '';
   for (let i = 0; i < n; i++) s += P(`M${i * a},5 Q${(i + 0.5) * a},-3 ${(i + 1) * a},5 L${(i + 1) * a - 3},16 Q${(i + 0.5) * a},26 ${i * a + 3},16Z`, [C.saf, C.rose, C.milk][i % 3], 1.8);
@@ -70,6 +71,12 @@ function elK(a) {
   const [ux, uy] = egri(p[1][0], p[1][1], p[1][2])(0.9), dikis = [-9, 0, 9].map((k) => L(`M${ux - 7 + k * 0.5},${uy + k - 5} l12,7 M${ux + 5 + k * 0.5},${uy + k - 5} l-11,8`, C.roseD, 2.6)).join('');
   return kol + parmak(...p[0], 0) + manset + parmak(...p[4]) + parmak(...p[3]) + parmak(...p[2]) + parmak(...p[1]) + avuc + dikis + damar; // avuç parmak köklerini örter
 }
+/** Paşa: tombul güvercin, küçük fesiyle. Sola bakar. kanat: 0 kapalı, 1 yukarı, 2 aşağı; egik: başını yana eğer. */
+const pasaCiz = (kanat, egik) => {
+  const kafa = `<g transform="rotate(${egik} 24 24)">` + P('M12,24 C10,12 20,7 28,9 C37,11 40,22 35,32 L16,34 C13,31 12,28 12,24Z', C.milk, 1.8) + P('M13,22 L4,26 L13,29Z', C.saf, 1.5) + `<circle cx="19" cy="20" r="2.300" fill="${C.navy}"/><circle cx="18.300" cy="19.300" r=".8" fill="#fff"/>` + F('M22,27 a4,2.600 0 1 0 8,0 a4,2.600 0 1 0 -8,0Z', C.rose, cr) + P('M20,9 L22,-3 C27,-5.500 32,-4.500 35,-2 L35,11 C30,7 25,7 20,9Z', C.roseD, 1.7) + L('M29,-4.500 C36,-8 41,-3 40,4', C.navy, 1.4) + P('M38.500,3 h3 l1.200,6 h-5.400Z', C.saf, 1.1) + '</g>';
+  const kanatlar = [P('M40,30 C54,24 68,32 70,44 C58,52 44,50 38,42Z', C.milkD, 1.8) + L('M50,40 L62,42 M48,45 L58,47', C.navy, 1.3), P('M42,34 C40,18 50,2 68,-4 C70,8 66,14 70,18 C66,22 68,26 64,30 C58,36 50,38 42,34Z', C.milkD, 1.8) + L('M52,26 L62,10 M57,29 L66,20', C.navy, 1.3), P('M40,36 C52,36 66,44 70,60 C60,62 56,58 50,60 C44,56 38,46 40,36Z', C.milkD, 1.8) + L('M50,46 L62,56 M46,50 L54,58', C.navy, 1.3)][kanat];
+  return K(`<g transform="translate(4,11)">` + P('M56,36 L80,26 L77,35 L83,40 L76,44 L58,46Z', C.milkD, 1.8) + (kanat ? '' : L('M36,56 v7 M46,56 v7 M32,63 h7 M42,63 h7', C.saf, 2.2)) + P('M16,32 C10,46 20,60 40,60 C60,60 70,48 64,36 C58,26 44,22 34,24Z', C.milk, 1.8) + F('M16,40 C24,54 50,58 64,44 C62,56 50,60 40,60 C24,60 14,52 16,40Z', C.milkD, cr) + kanatlar + kafa + '</g>');
+};
 const bulut = (r) => { const d = [[-30, 6, 18], [30, 8, 19], [-13, -10, 21], [15, -11, 22], [0, 9, 24]]; return d.map((p) => `<circle cx="${40 + p[0] * r}" cy="${34 + p[1] * r}" r="${p[2] * r}" fill="${C.milk}" stroke="${C.navy}" stroke-width="3"/>`).join('') + d.map((p) => `<circle cx="${40 + p[0] * r}" cy="${34 + p[1] * r}" r="${p[2] * r - 1}" fill="${C.milk}"/>`).join('') + F(`M${40 - 30 * r},${40 + 4 * r} q${30 * r},${20 * r} ${62 * r},0 q${-10 * r},${22 * r} ${-30 * r},${18 * r} q${-24 * r},0 ${-32 * r},${-18 * r}Z`, C.milkD, cr); };
 const kap = (d, r) => K(`<g transform="translate(12,12)">${P(d, r, 1.6)}</g>`);
 
@@ -121,7 +128,7 @@ const DEKOR = {
   sandik_120: [128, 56, M4(K(sandikK(120, 48, 1)))], sandik_130: [138, 104, M4(K(yigin(130, [44, 52])))], sandik_60: [68, 56, M4(K(sandikK(60, 48)))],
   sandik_300: [308, 268, M4(K(yigin(300, [62, 78, 60, 60])))], sandik_170: [178, 218, M4(K(yigin(170, [64, 72, 74])))],
   ...Object.fromEntries([150, 370, 110, 180].flatMap((e) => [[`kart_${e}`, [e + 8, 24, M4(K(tahta(e)))]], [`kat_${e}_0`, [e, 92, kartKat(e, 0)]], [`kat_${e}_1`, [e, 92, kartKat(e, 1)]]])),
-  siginak: [182, 112, T(16, 4, 1, siginakK())], makara: [118, 214, `<g transform="translate(4,194)">${makaraK()}</g>`],
+  siginak: [182, 112, T(16, 4, 1, siginakK())], makara: [118, 226, `<g transform="translate(4,194)">${makaraK()}</g>`],
   mendil_80: [96, 36, `<g transform="translate(8,4)">${mendil(80)}</g>`], mendil_210: [226, 36, `<g transform="translate(8,4)">${mendil(210)}</g>`],
   lamba0: [44, 56, `<g transform="translate(2,4)">${lamba(false)}</g>`], lamba1: [64, 62, `<g transform="translate(12,10)">${lamba(true)}</g>`],
   ...Object.fromEntries([0, 0.33, 0.67, 1].map((a, i) => [`el${i}`, [250, 440, `<g transform="translate(-181,210)">${K(T(0, 0, 0.51, elK(a)))}</g>`]])),
@@ -130,7 +137,7 @@ const DEKOR = {
   sapka: [58, 46, K(T(29, 38, 0.27, hat(false)))], sapkaTers: [58, 46, K(T(29, 9, 0.27, hat(true)))],
   ...Object.fromEntries(['M', 'U', 'A', 'L'].map((h) => [`harf_${h}`, [40, 44, K(yaz(h, 20, 7, 28, C.saf, 3))]])),
   ...Object.fromEntries(['M', 'U', 'A', 'L'].map((h) => [`bos_${h}`, [40, 44, `<g opacity=".55">${yaz(h, 20, 7, 28, C.navy, 3, C.milk)}</g>`]])),
-  pasa0: [76, 44, K(T(38, 20, 0.36, dove(0, 0, 1, -1)))], pasa1: [76, 44, K(T(38, 21, 0.36, `<g transform="rotate(-9)">${dove(0, 0, 1, -1)}</g>`))],
+  pasa0: [94, 80, pasaCiz(0, 0)], pasa1: [94, 80, pasaCiz(0, -13)], pasa2: [94, 80, pasaCiz(1, 4)], pasa3: [94, 80, pasaCiz(2, 4)],
   duman1: [110, 96, T(15, 14, 1, bulut(0.7))], duman2: [110, 96, T(15, 14, 1, bulut(1))],
   karo: [24, 24, kap('M0,-9 L7,0 L0,9 L-7,0Z', C.rose)], kupa: [24, 24, kap('M0,8 C-14,-2 -7,-11 0,-4 C7,-11 14,-2 0,8Z', C.roseD)], yildiz: [24, 24, kap('M0,-9 L2.6,-3 L9,-2.6 L4,1.6 L5.8,8 L0,4.4 L-5.8,8 L-4,1.6 L-9,-2.6 L-2.6,-3Z', C.saf)],
   tabela: [206, 74, K(`<g transform="translate(6,6)">${P('M0,0 H194 V60 H0Z', C.milk, 2.4)}<path d="M6,6 H188 V54 H6Z" fill="none" stroke="${C.saf}" stroke-width="2.6"/>${[[0, 0], [194, 0], [0, 60], [194, 60]].map(([x, y]) => F('M0,-7 L5.500,0 L0,7 L-5.500,0Z', C.roseD, `transform="translate(${x === 0 ? 14 : 180},${y === 0 ? 14 : 46}) scale(.7)"`)).join('')}${[25, 169].map((x) => `<circle cx="${x}" cy="3" r="3.4" fill="${C.saf}" stroke="${C.navy}" stroke-width="1.4"/>`).join('')}</g>`)],

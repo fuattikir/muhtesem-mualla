@@ -150,7 +150,7 @@ export class Acilis extends Phaser.Scene {
     // 2. Şapkayı masadan kapıp başına takar.
     calar.cal('at'); const bas = SAPKA_YERI.durAcik0;
     sp.setDepth(9); void this.git(sp, 0.36, { angle: 180, scaleX: PX * 0.6, scaleY: PX * 0.6 }, 'Sine.easeInOut');
-    await this.zipla(sp, m.x - bas.x, m.y + bas.y - 11, 26, 0.36); sp.setFrame('sapka').setOrigin(0.5, 0.82).setAngle(-9).setY(m.y + bas.y); calar.cal('sapkaKondu');
+    await this.zipla(sp, m.x - bas.x, m.y + bas.y - 11, 26, 0.36); sp.setFrame('sapka').setOrigin(0.5, 0.82).setAngle(4).setY(m.y + bas.y); calar.cal('sapkaKondu');
     await this.bekle(0.65); if (this.bitti) return;
     // 3. Eldiven atılır. Mualla şapkayı masaya atar ve içine dalar.
     calar.cal('golge', 1, 0.45); void this.git(e, 0.5, { y: MASA_Y - 122, angle: -4 }, 'Sine.easeInOut');
