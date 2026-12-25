@@ -56,6 +56,8 @@ export class Dunya {
   yol?: YolDurum;
   private sapkaYol?: YolDurum;
   private yayPay = 0;
+  /** Bölüm bittikten sonraki kısa sahnede Mualla'nın hareketi. */
+  gosteri: Girdi = BOS;
 
   constructor(readonly b: Bolum, baslangic: { bayrak: number; harfler: boolean[] } = { bayrak: 0, harfler: [] }) {
     this.yerler = b.yerler.map((y) => ({ ...y }));
@@ -85,7 +87,7 @@ export class Dunya {
       if (this.durumSuresi >= SURE[this.durum]) this.dogur();
       return;
     }
-    if (this.durum === 'bitti') g = BOS;
+    if (this.durum === 'bitti') g = this.gosteri; // bölüm sonunda Mualla'yı sahne yürütür
     this.m.atis += ADIM; this.m.cikis += ADIM;
     this.sapkaTampon -= ADIM;
     if (this.durum === 'oyun') {

@@ -49,3 +49,20 @@ export class Mendiller {
     }
   }
 }
+
+/** Yukarıdan sarkan düğümlü mendil. Çekildikçe gelir, fazlası yere yığılır. */
+export class SarkanMendil {
+  private parca: Phaser.GameObjects.Image[];
+  private dugum: Phaser.GameObjects.Image[];
+  private yigin: Phaser.GameObjects.Image[];
+  constructor(s: Phaser.Scene, private x: number, private y: number) {
+    const im = (ad: string, d: number) => s.add.image(0, 0, 'dekor', ad).setScale(PX).setDepth(d).setVisible(false);
+    this.parca = Array.from({ length: 14 }, (_, i) => im(`mdl_${i % 6}`, 8.4).setAngle(90)); this.dugum = this.parca.map((_, i) => im(`dugum_${(i + 2) % 6}`, 8.5));
+    this.yigin = [[-24, 1, 0], [22, 2, 3], [-4, -7, 1], [12, -12, 4]].map(([a, b, n]) => im(`mdl_${n}`, 8.3).setPosition(x + a, y - 7 + b).setAngle(a * 0.4));
+  }
+  /** inis: 0 yukarıda, 1 yere değer. cekilen: kaç birim çekildi. */
+  ciz(t: number, inis: number, cekilen: number, salla: number) {
+    const boy = 56, alt = this.y - 10 - (1 - inis) * 560; this.yigin.forEach((g, i) => g.setVisible(cekilen > 26 * (i + 1)));
+    this.parca.forEach((g, i) => { const u = i * boy - (cekilen % (boy * 6)), y = alt - u - boy / 2, x = this.x + Math.sin(t * 2.2 - y * 0.012) * salla * Math.min(1, (alt - y) / 120), v = inis > 0 && y < alt - 4; g.setVisible(v).setPosition(x, y); this.dugum[i].setVisible(v).setPosition(x, y - boy / 2 + 2); });
+  }
+}

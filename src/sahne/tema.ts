@@ -18,6 +18,8 @@ export interface Tema {
   /** [başlangıç x, gece payı] */
   duygu: [number, number][];
   muzik: string;
+  /** Bölüm sonunda yukarıdan düşen mendil: Mualla ona tırmanıp sıradaki bölüme çıkar. */
+  mendil?: { x: number; y: number };
   /** Bölüm sonundaki ilan direği. */
   ilan?: { x: number; y: number };
 }
@@ -25,7 +27,7 @@ export interface Tema {
 export const TEMA: Record<number, Tema> = {
   1: {
     zemin: ['zemin'], sacak: ['sacak', 22], zeminDibi: 0x4a1b34, kenarli: true, sehir: 0xffffff, sehirAlfa: 1, uzak: 0x9fc4bd, yakin: 0xc4d6d0, ip: 0x0a3635,
-    deniz: { doku: ['dalga2', 'dalga1'], merkez: 5990 }, ay: 5990, vapur: true, pasa: { x: 6060, y: 440, sol: 5800, sag: 6250 }, muzik: 'bolum1',
+    deniz: { doku: ['dalga2', 'dalga1'], merkez: 5990 }, ay: 5990, vapur: true, pasa: { x: 6060, y: 440, sol: 5800, sag: 6250 }, muzik: 'bolum1', mendil: { x: 9660, y: 440 },
     asili: [
   // İpek astar: ilk kaybolan küçük şeyler
   [150, 'yildizK', 60, 1, 0], [330, 'saat', 92, 0.9, 1], [520, 'yildizB', 40, 0.8, 0], [760, 'kagitKart', 70, 0.9, 1], [940, 'simit', 112, 0.95, 0], [1130, 'semsiye', 58, 0.95, 1], [1330, 'yildizK', 96, 1.1, 0], [1480, 'anahtar', 66, 0.9, 1],
