@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { BOLUM1 } from '../oyun/bolum1';
 import { oyna } from '../oyun/bot';
 import { BOS, Dunya, type Girdi, type Olay } from '../oyun/dunya';
-import { asagiBak, ZEMIN_CIZGISI } from '../oyun/kamera';
+import { DIP, kadraj, TABAN, ZEMIN_ORANI, type Kadraj } from '../oyun/kamera';
 import { ADIM, EL, SURE } from '../oyun/olcu';
 import type { Kumanda } from './girdi';
 import { Arka, calar, el, GORUS, kur, Parcaciklar, PX, RENK, SAPKA_YERI, sinirla } from './ortak';
@@ -16,7 +16,11 @@ export class Oyun extends Phaser.Scene {
   private kx = 0;
   private ky = 0;
   private yerY = 500;
-  private asagi?: number;
+  private kadraj: Kadraj = { gorus: TABAN, ky: 0, genis: false };
+  private gorus = TABAN;
+  /** Arka plan ve göstergeler için: kamera uzaklaşsa da ekranda aynı büyüklükte dururlar. */
+  private sabitEn = 700;
+  private get oran() { return this.gorus / GORUS; }
   private t = 0;
   private yol = 0;
   private arka!: Arka;
@@ -56,7 +60,7 @@ export class Oyun extends Phaser.Scene {
   constructor() { super('Oyun'); }
 
   create() {
-    this.d = new Dunya(BOLUM1); this.t = 0; this.yol = 0; this.kapanis = 0; this.sarsinti = 0; this.giris = BAGLAMA; this.bitisGosterildi = false; this.yerY = 500; this.asagi = undefined;
+    this.d = new Dunya(BOLUM1); this.t = 0; this.yol = 0; this.kapanis = 0; this.sarsinti = 0; this.giris = BAGLAMA; this.bitisGosterildi = false; this.yerY = 500; this.gorus = TABAN; this.kadraj = { gorus: TABAN, ky: 0, genis: false };
     this.harfler = []; this.gosterge = []; this.lambalar = []; this.isiklar = []; this.pasaVy = 0; this.donus = undefined; this.kovalaGiris = this.pasaUctu = false; this.cikisSayisi = 0;
     this.arka = new Arka(this); this.p = new Parcaciklar(this);
     const im = (x: number, y: number, k: string, ox = 0, oy = 0) => this.add.image(x, y, 'dekor', k).setOrigin(ox, oy).setScale(PX);
@@ -70,11 +74,14 @@ export class Oyun extends Phaser.Scene {
         const n = Math.max(1, Math.round(y.en / 128)), w = y.en / n;
         for (let i = 0; i < n; i++) im(y.x + i * w, y.y, 'zemin').setDisplaySize(i < n - 1 ? w + 0.6 : w - 0.4, 170).setDepth(2);
         im(y.x, y.y, 'zeminSol').setDepth(2); im(y.x + y.en, y.y, 'zeminSag', 1).setDepth(2);
+        this.add.rectangle(y.x, y.y + 168, y.en, 60, 0x4a1b34).setOrigin(0, 0).setDepth(1.9);
         continue;
       }
       const [ox, oy] = KENAR[y.tur], ad = { sandik: 'sandik_', kart: 'kart_', yumusak: 'mendil_', siginak: 'siginak', hareketli: 'makara' }[y.tur];
       const g = im(y.x - ox, y.y - oy, ad.endsWith('_') ? ad + y.en : ad).setDepth(y.tur === 'siginak' ? 0 : 3);
       if (y.tur === 'hareketli') this.makara = g;
+      // İskambil kulesi görünen dibe kadar iner, indikçe kararır.
+      if (y.tur === 'kart') for (let k = 0, ky = y.y + 11; ky < DIP + 20; k++, ky += 91) { const v = Math.round(255 * Math.max(0.34, 1 - k * 0.15)); im(y.x, ky, `kat_${y.en}_${k % 2}`).setTint((Math.round(v * (k ? 0.62 : 1)) << 16) | (v << 8) | Math.round(v * 0.97)).setDepth(1); }
     }
     this.ipler = [12, 98].map((x) => this.add.rectangle(x, 0, 1.2, 400, RENK.ip).setOrigin(0.5, 1).setDepth(2));
     BOLUM1.bayraklar.forEach((b, i) => { if (i) this.lambalar.push(im(b.x, b.y + 2, 'lamba0', 0.5, 50 / 56).setDepth(4)); });
@@ -99,9 +106,9 @@ export class Oyun extends Phaser.Scene {
   }
 
   private yerles() {
-    this.en = kur(this); this.arka.yerlestir(this.en); this.karanlik.setSize(this.en + 4, GORUS + 4);
+    this.en = kur(this, this.gorus); this.sabitEn = this.en / this.oran; this.arka.yerlestir(this.sabitEn); this.karanlik.setSize(this.sabitEn + 4, GORUS + 4);
     const sol = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sol')) || this.cikinti();
-    this.gosterge.forEach((g, i) => g.setPosition(sol * (GORUS / Math.max(1, innerHeight)) + 26 + i * 28, 24));
+    this.gosterge.forEach((g, i) => g.setData({ x: sol * (GORUS / Math.max(1, innerHeight)) + 26 + i * 28, y: 24 }));
   }
   private cikinti() { const s = document.createElement('div'); s.style.cssText = 'position:fixed;width:env(safe-area-inset-left,0px)'; document.body.append(s); const w = s.offsetWidth; s.remove(); return w; }
 
@@ -128,7 +135,7 @@ export class Oyun extends Phaser.Scene {
       case 'kovala': this.kovalaGiris = true; this.sarsinti = 0.35; break;
       case 'dogdu': this.donus = undefined; this.kovalaGiris = false; break;
       case 'sapkaKondu': this.p.toz(s.x - 10, s.y, 1); this.p.toz(s.x + 10, s.y, -1); break;
-      case 'harf': { const i = this.harfler.findIndex((h, j) => this.d.harfler[j] && h.visible); if (i >= 0) { const h = this.harfler[i]; h.setVisible(false); this.p.konfeti(h.x, h.y, 7, 0.8); this.gosterge[i].setFrame(`harf_${BOLUM1.harfler[i].harf}`).setScale(PX * 1.8); } break; }
+      case 'harf': { const i = this.harfler.findIndex((h, j) => this.d.harfler[j] && h.visible); if (i >= 0) { const h = this.harfler[i]; h.setVisible(false); this.p.konfeti(h.x, h.y, 7, 0.8); this.gosterge[i].setFrame(`harf_${BOLUM1.harfler[i].harf}`).setData('buyu', 1.8); } break; }
       case 'bayrak': { const l = this.lambalar[this.d.bayrak - 1]; l.setFrame('lamba1').setOrigin(0.5, 56 / 62); this.p.at('yildiz', l.x, l.y - 34, { vy: -40, omur: 0.6, don: 200 }); break; }
       case 'elIndi': case 'elBuldu': this.sarsinti = 0.2; for (const x of [-34, 0, 34]) this.p.toz(e.x + x, e.y, -Math.sign(x)); break;
       case 'irkildi': this.p.konfeti(e.x, e.y - 40, 6); break;
@@ -216,7 +223,8 @@ export class Oyun extends Phaser.Scene {
     // Dekor
     const mk = d.yerler.find((q) => q.tur === 'hareketli')!; this.makara.x = mk.x - 4; this.ipler.forEach((r, i) => r.setPosition(mk.x + (i ? 98 : 12), mk.y - 180));
     this.harfler.forEach((h, i) => { h.y = BOLUM1.harfler[i].y + Math.sin(t * 2.4 + i) * 3.5; h.angle = Math.sin(t * 1.7 + i) * 4; });
-    this.gosterge.forEach((g) => { const o = g.scaleX + (PX * 0.8 - g.scaleX) * (1 - Math.exp(-dt * 7)); g.setScale(o); });
+    this.gosterge.forEach((g) => { const o = this.oran, b = (g.getData('buyu') ?? 0.8) as number; g.setData('buyu', b + (0.8 - b) * (1 - Math.exp(-dt * 7))).setScale(PX * b * o).setPosition(g.getData('x') * o, g.getData('y') * o); });
+    this.karanlik.setScale(this.oran);
     if (s.durum !== 'basta') this.sonSapka = { x: s.x, y: s.y };
     this.pasaOyna(dt);
     const kf = d.durum === 'yakalandi' ? sinirla((d.durumSuresi - (SURE.yakalandi - 0.3)) / 0.25, 0, 1) : d.durum === 'dustu' ? sinirla((d.durumSuresi - 0.45) / 0.35, 0, 1) : 0;
@@ -245,26 +253,28 @@ export class Oyun extends Phaser.Scene {
 
   private kameraKoy(dt: number) {
     const { d } = this, m = d.m, b = BOLUM1; if (d.durum !== 'oyun' && dt < 1) { /* yakalanınca kamera yerinde kalır */ if (d.durum !== 'bitti') { this.uygula(dt); return; } }
-    if (m.yerde) { this.yerY = m.y; this.asagi = asagiBak(d.yerler, m); } // havadayken son bakış korunur, iniş yeri kaybolmaz
+    if (m.yerde) { this.yerY = m.y; this.kadraj = kadraj(d.yerler, m); } // havadayken son kadraj korunur, iniş yeri kaybolmaz
     else if (m.y > this.yerY) this.yerY = Math.min(m.y, 560); else if (m.y < this.yerY - 100) this.yerY = m.y + 100;
-    const hx = sinirla(m.x + (d.e.durum === 'kovala' ? 34 : m.yon * 62) + m.vx * 0.18 - this.en * 0.44, -160, b.en - this.en + 160), hy = sinirla(Math.max(this.yerY - ZEMIN_CIZGISI, this.asagi ?? -999), -120, 500 - ZEMIN_CIZGISI + 22);
+    const hg = this.kadraj.gorus; this.gorus = dt >= 1 ? hg : this.gorus + (hg - this.gorus) * (1 - Math.exp(-dt * (hg > this.gorus ? 3 : 1.5)));
+    this.en = kur(this, this.gorus);
+    const hx = sinirla(m.x + (d.e.durum === 'kovala' ? 34 : m.yon * 62) + m.vx * 0.18 - this.en * 0.44, -160, b.en - this.en + 160), hy = sinirla(Math.max(this.yerY - ZEMIN_ORANI * this.gorus, this.kadraj.genis ? this.kadraj.ky : -999), -180, DIP - this.gorus);
     const uzak = Math.abs(hx - this.kx) > 900;
     if (dt >= 1 || uzak) { this.kx = hx; this.ky = hy; } else { this.kx += (hx - this.kx) * (1 - Math.exp(-dt * 4.2)); this.ky += (hy - this.ky) * (1 - Math.exp(-dt * ((m.y > this.yerY - 1 && !m.yerde) || m.y - this.ky < 122 ? 15 : 4.6))); }
     this.uygula(dt);
   }
   private uygula(dt: number) {
     this.sarsinti = Math.max(0, this.sarsinti - dt); const g = this.sarsinti * 14;
-    this.cameras.main.setScroll(this.kx + (Math.random() - 0.5) * g, this.ky + (Math.random() - 0.5) * g); this.arka.kaydir(this.kx, this.ky);
+    this.cameras.main.setScroll(this.kx + (Math.random() - 0.5) * g, this.ky + (Math.random() - 0.5) * g); this.arka.kaydir(this.kx, this.ky, this.oran);
     // Işık her zaman ekranın tepesinden iner.
     for (const [i, a, w] of this.isiklar) { i.setDisplaySize(w, Math.max(40, 442 - this.ky)); a.y = this.ky - 2; }
-    this.vapur.setPosition(this.en * 0.62 + (5350 - this.kx) * 0.15 + Math.sin(this.t * 0.5) * 8, 214 - this.ky * 0.08 + Math.sin(this.t * 1.6) * 1.5);
+    const o = this.oran; this.vapur.setScale(PX * o).setPosition((this.sabitEn * 0.62 + (5350 - this.kx) * 0.15 + Math.sin(this.t * 0.5) * 8) * o, (214 - this.ky * 0.08 + Math.sin(this.t * 1.6) * 1.5) * o);
   }
 
   private bitir(dt: number) {
     const once = this.kapanis; this.kapanis += dt;
     if (once < 0.3 && this.kapanis >= 0.3) this.p.konfeti(this.d.m.x, this.d.m.y - 60, 22, 1.4);
-    const k = sinirla((this.kapanis - 1.5) / 0.9, 0, 1), o = k * k * (3 - 2 * k), w = this.en / 2 + 16;
-    this.perde.forEach((p, i) => p.setVisible(k > 0).setDisplaySize(w, GORUS + 2).setX(i ? this.en - o * w + 2 : o * w - 2));
+    const k = sinirla((this.kapanis - 1.5) / 0.9, 0, 1), o = k * k * (3 - 2 * k), w = this.sabitEn / 2 + 16, b = this.oran;
+    this.perde.forEach((p, i) => p.setVisible(k > 0).setDisplaySize(w * b, (GORUS + 2) * b).setX((i ? this.sabitEn - o * w + 2 : o * w - 2) * b));
     if (this.kapanis > 2.6 && !this.bitisGosterildi) { this.bitisGosterildi = true; this.sonuc(); }
   }
 

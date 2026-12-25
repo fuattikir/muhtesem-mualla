@@ -8,14 +8,14 @@ export const RENK = { koyu: 0x151d38, sut: 0xfbf7ec, safran: 0xf4b52f, ip: 0xc47
 export const sinirla = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 export const SAPKA_YERI = bilgi.sapka as Record<string, { x: number; y: number; r: number }>;
 
-/** Kamerayı 330 birim yüksekliğe ayarlar, görünen genişliği verir. */
-export function kur(s: Phaser.Scene) {
-  const c = s.cameras.main, k = s.scale.height / GORUS;
+/** Kamerayı verilen yüksekliğe ayarlar, görünen genişliği verir. */
+export function kur(s: Phaser.Scene, gorus = GORUS) {
+  const c = s.cameras.main, k = s.scale.height / gorus;
   c.setOrigin(0, 0).setZoom(k);
   return s.scale.width / k;
 }
 
-/** Arka plan katmanları: sabit ışınlar, İstanbul panosu, ipek tepeler. */
+/** Arka plan katmanları: sabit ışınlar, İstanbul panosu, ipek tepeler. Kamera uzaklaşınca bunlar büyüklüğünü korur (oran). */
 export class Arka {
   private isin: Phaser.GameObjects.Image;
   private sehir: Phaser.GameObjects.TileSprite;
@@ -25,13 +25,15 @@ export class Arka {
     const kat = (ad: string, d: number) => s.add.tileSprite(0, 0, 10, 10, ad).setOrigin(0, 0).setScrollFactor(0).setDepth(d).setTileScale(0.5);
     this.sehir = kat('istanbul', -29); this.tepe = kat('tepeler', -27);
   }
+  private en = 900;
   yerlestir(en: number) {
-    this.isin.setPosition(en / 2, 0).setDisplaySize(Math.max(en, 900), GORUS);
+    this.en = en;
     this.sehir.setSize(en + 2, 230); this.tepe.setSize(en + 2, 200);
   }
-  kaydir(x: number, y: number) {
-    this.sehir.setPosition(-1, 52 - y * 0.08); this.sehir.tilePositionX = x * 0.12 * 2;
-    this.tepe.setPosition(-1, 176 - y * 0.22); this.tepe.tilePositionX = x * 0.3 * 2;
+  kaydir(x: number, y: number, oran = 1) {
+    this.isin.setPosition((this.en / 2) * oran, 0).setDisplaySize(Math.max(this.en, 900) * oran, GORUS * oran);
+    this.sehir.setScale(oran).setPosition(-oran, (52 - y * 0.08) * oran); this.sehir.tilePositionX = x * 0.12 * 2;
+    this.tepe.setScale(oran).setPosition(-oran, (176 - y * 0.22) * oran); this.tepe.tilePositionX = x * 0.3 * 2;
   }
 }
 

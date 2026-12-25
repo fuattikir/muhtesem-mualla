@@ -1,27 +1,35 @@
 import type { Yer } from './bolum1';
 
-/** Ekranda görünen yükseklik, oyun birimiyle. Genişlik ekranın oranına göre değişir. */
+/** Arka plan, göstergeler ve açılış sahnesi bu yüksekliğe göre çizilir. */
 export const GORUS = 330;
-/** Basılan yerin ekranda normalde durduğu yükseklik. */
-export const ZEMIN_CIZGISI = 226;
-const HEDEF_CIZGISI = 236; // aşağıdaki iniş yeri, düğmelerin üstünde kalsın
-const BAS_PAYI = 118; // Mualla ve şapkası ekranın üstünden taşmasın
+/** Oyun sırasında görünen yükseklik: olağan ve en geniş hali. */
+export const TABAN = 380;
+export const EN_GENIS = 500;
+/** Basılan yerin ekrandaki yüksekliği, yukarıdan aşağıya oran olarak. */
+export const ZEMIN_ORANI = 0.685;
+const BAS = 112; // Mualla, kulakları ve şapkası
 const KENAR = 270; // kenara bu kadar yaklaşınca aşağı bakılır
+const UFUK = 640; // ileride bu kadar uzağa kadar olan zeminler de kadraja alınır
+export const DIP = 664; // çizilmiş zeminlerin altı; kamera bunun altını göstermez
+
+export interface Kadraj { gorus: number; ky: number; genis: boolean }
 
 /**
- * Mualla'nın önündeki iniş yeri aşağıdaysa kameranın ineceği yüksekliği verir, değilse undefined.
- * Kamera yalnızca basılan yere göre dursaydı alçaktaki platform ekranın altında kalırdı.
+ * Mualla dururken kameranın ne göstereceğini seçer. İleride iniş varsa kamera hem alçalır hem uzaklaşır:
+ * ilk basılacak yer düğmelerin üstünde, en alttaki zemin de ekranın içinde kalır.
  */
-export function asagiBak(yerler: Yer[], m: { x: number; y: number; yon: number }): number | undefined {
+export function kadraj(yerler: Yer[], m: { x: number; y: number; yon: number }): Kadraj {
+  const duz = { gorus: TABAN, ky: Math.min(m.y - ZEMIN_ORANI * TABAN, DIP - TABAN), genis: false };
   const basilan = yerler.find((y) => Math.abs(y.y - m.y) < 2 && m.x > y.x - 14 && m.x < y.x + y.en + 14);
-  if (!basilan) return undefined;
+  if (!basilan) return duz;
   const kenar = m.yon > 0 ? basilan.x + basilan.en : basilan.x;
-  if ((kenar - m.x) * m.yon > KENAR) return undefined;
-  let hedef: Yer | undefined, enYakin = 320;
-  for (const y of yerler) {
-    const uzak = m.yon > 0 ? y.x - kenar : kenar - (y.x + y.en);
-    if (y !== basilan && uzak > -1 && uzak < enYakin) { enYakin = uzak; hedef = y; }
-  }
-  if (!hedef || hedef.y < m.y + 40) return undefined;
-  return Math.min(hedef.y - HEDEF_CIZGISI, m.y - BAS_PAYI);
+  if ((kenar - m.x) * m.yon > KENAR) return duz;
+  const uzaklik = (y: Yer, x: number) => (m.yon > 0 ? y.x - x : x - (y.x + y.en));
+  const onde = yerler.filter((y) => y !== basilan && uzaklik(y, kenar) > -1).sort((a, b) => uzaklik(a, kenar) - uzaklik(b, kenar));
+  const ilk = onde[0];
+  if (!ilk || uzaklik(ilk, kenar) > 320 || ilk.y < m.y + 40) return duz;
+  const dip = Math.max(ilk.y, ...onde.filter((y) => uzaklik(y, m.x) < UFUK && y.tur !== 'yumusak').map((y) => y.y)), ust = m.y - BAS;
+  const gorus = Math.max(TABAN, Math.min(EN_GENIS, Math.max((ilk.y - ust) / 0.66, (dip - ust) / 0.8)));
+  const ky = Math.max(m.y - ZEMIN_ORANI * gorus, Math.min(ust - 0.04 * gorus, dip - 0.7 * gorus));
+  return { gorus, ky: Math.min(ky, DIP - gorus), genis: true };
 }

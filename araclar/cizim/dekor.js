@@ -35,13 +35,11 @@ function astar(en, boy, sol, sag) {
 const sandikK = (en, boy, r = 0) => { const [a, b] = r ? [C.navyL, C.navy] : [C.roseD, KOYU]; return T(0, 4, 0.5, trunk(3, 5, en * 2 - 6, boy * 2 - 14, a, b)); };
 const yigin = (en, boylar) => { let y = 0; return boylar.map((b, i) => { const s = `<g transform="translate(0,${y})">${sandikK(en, b, i % 2)}</g>`; y += b; return s; }).reverse().join(''); };
 const tahta = (en) => P(`M1,1 h${en - 2} v11 h${-en + 2}Z`, C.milk, 1.8) + F(`M2.5,7.5 h${en - 5} v3.4 h${-en + 5}Z`, C.milkD, cr) + Array.from({ length: Math.floor(en / 26) }, (_, i) => F('M0,-3 L2.6,0 L0,3 L-2.6,0Z', i % 2 ? C.navyL : C.rose, `transform="translate(${13 + (i * (en - 26)) / Math.max(1, Math.floor(en / 26) - 1)},4.6)"`)).join('');
-function kartKule(en) {
-  let s = ''; const n = Math.max(1, Math.round(en / 120));
-  for (let kat = 1; kat >= 0; kat--) for (let i = 0; i < n; i++) {
-    const cx = (en * (i + 0.5)) / n, y = 14 + kat * 92;
-    s += `<g filter="url(#${kat ? 'uzak2' : 'uzak'})">` + [-1, 1].map((d) => T(cx + d * 21, y + 44, 0.36, card(0, 0, 118, 236, d * -9, (i + kat + (d > 0 ? 1 : 0)) % 2 ? 'k' : 'h'))).join('') + '</g>';
-  }
-  return `<rect x="${en * 0.5 - (n * 88) / 2}" y="100" width="${n * 88}" height="5" fill="#0A3837"/>${s}` + K(tahta(en));
+/** İskambil kulesinin bir katı. Oyun katları alt alta dizer. */
+function kartKat(en, cift) {
+  const n = Math.max(1, Math.round(en / 120)); let s = '';
+  for (let i = 0; i < n; i++) { const cx = (en * (i + 0.5)) / n; s += [-1, 1].map((d) => T(cx + d * 21, 45, 0.36, card(0, 0, 118, 236, d * -9, (i + cift + (d > 0 ? 1 : 0)) % 2 ? 'k' : 'h'))).join(''); }
+  return `<rect x="${en * 0.5 - n * 46}" y="87" width="${n * 92}" height="5" fill="#0A3837"/><g filter="url(#uzak)">${s}</g>`;
 }
 const siginakK = () => K([22, 128].map((x, i) => G(x, 50, 0.42, i ? -7 : 7, P('M-52,-92 h104 v184 h-104Z', C.navyL) + P('M-41,-81 h82 v162 h-82Z', C.navy, 3) + [-52, 0, 52].map((k) => F(`M0,${k - 22} L18,${k} L0,${k + 22} L-18,${k}Z`, C.saf)).join(''))).join('') + tahta(150));
 const makaraK = () => L('M12,4 V-400 M98,4 V-400', C.safD, 2.4) + K(tahta(110) + [12, 98].map((x) => `<circle cx="${x}" cy="6" r="4" fill="${C.saf}" stroke="${C.navy}" stroke-width="1.6"/>`).join(''));
@@ -95,7 +93,6 @@ const baslik = () => yaz('MUHTEŞEM', 210, 10, 40, C.milk, 7) + yaz('MUALLA', 21
 
 const EK_TANIM = `<filter id="kagitK" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="g"/><feFlood flood-color="${C.milk}"/><feComposite in2="g" operator="in" result="k"/><feOffset in="g" dx="1.6" dy="2.6" result="o"/><feFlood flood-color="#06201F" flood-opacity=".45"/><feComposite in2="o" operator="in" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <filter id="uzak"><feColorMatrix values=".42 0 0 0 .02  0 .5 0 0 .15  0 0 .5 0 .15  0 0 0 1 0"/></filter>
-<filter id="uzak2"><feColorMatrix values=".2 0 0 0 .02  0 .26 0 0 .17  0 0 .26 0 .17  0 0 0 1 0"/></filter>
 <linearGradient id="asagi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${KOYU}" stop-opacity="0"/><stop offset="1" stop-color="#3B1530" stop-opacity=".85"/></linearGradient>
 <linearGradient id="karart" x1="0" y1="0" x2="0" y2="1"><stop offset=".45" stop-color="#062C2C" stop-opacity="0"/><stop offset="1" stop-color="#062C2C" stop-opacity=".65"/></linearGradient>
 <linearGradient id="isikG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6D98A" stop-opacity=".62"/><stop offset="1" stop-color="#F6D98A" stop-opacity=".2"/></linearGradient>`;
@@ -105,7 +102,7 @@ const DEKOR = {
   zemin: [128, 170, astar(128, 170)], zeminSol: [6, 170, astar(6, 170, 1, 0)], zeminSag: [6, 170, astar(6, 170, 0, 1)],
   sandik_120: [128, 56, M4(K(sandikK(120, 48, 1)))], sandik_130: [138, 104, M4(K(yigin(130, [44, 52])))], sandik_60: [68, 56, M4(K(sandikK(60, 48)))],
   sandik_300: [308, 268, M4(K(yigin(300, [62, 78, 60, 60])))], sandik_170: [178, 218, M4(K(yigin(170, [64, 72, 74])))],
-  ...Object.fromEntries([150, 370, 110, 180].map((e) => [`kart_${e}`, [e + 8, 210, M4(kartKule(e))]])),
+  ...Object.fromEntries([150, 370, 110, 180].flatMap((e) => [[`kart_${e}`, [e + 8, 24, M4(K(tahta(e)))]], [`kat_${e}_0`, [e, 92, kartKat(e, 0)]], [`kat_${e}_1`, [e, 92, kartKat(e, 1)]]])),
   siginak: [182, 112, T(16, 4, 1, siginakK())], makara: [118, 214, `<g transform="translate(4,194)">${makaraK()}</g>`],
   mendil_80: [96, 36, `<g transform="translate(8,4)">${mendil(80)}</g>`], mendil_210: [226, 36, `<g transform="translate(8,4)">${mendil(210)}</g>`],
   lamba0: [44, 56, `<g transform="translate(2,4)">${lamba(false)}</g>`], lamba1: [64, 62, `<g transform="translate(12,10)">${lamba(true)}</g>`],
