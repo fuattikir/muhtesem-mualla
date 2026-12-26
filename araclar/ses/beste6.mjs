@@ -11,7 +11,7 @@ export function bolum6({ c, n, ezgi, el, guc }) {
   const E2 = ezgi('Bb4:2 D5:2 F5:2  Bb5:4 A5:1 Bb5:1  C6:3 Bb5:1 A5:1 G5:1  F5:6  G5:2 F5:2 Eb5:2  D5:4 Eb5:1 D5:1  C5:2 A4:2 F#4:2  G4:5 r:1', 48);
   const E3 = ezgi('D5:6  F5:4 Eb5:2  D5:4 C5:2  Bb4:6  C5:6  Eb5:4 D5:2  C5:4 Bb4:2  A4:5 r:1', 96);
   const E4 = ezgi('D4:2 Eb4:2 F#4:2  G4:2 A4:2 Bb4:2  A4:3 G4:1 F#4:1 Eb4:1  D4:5 r:1  F#4:2 G4:2 A4:2  Bb4:2 C5:2 D5:2  Eb5:3 D5:1 C5:1 Bb4:1  A4:4 r:2', 144);
-  const E6 = ezgi('D5:4 C5:1 D5:1  Bb4:4 A4:1 Bb4:1  C5:4 Bb4:1 C5:1  A4:6  Bb4:2 C5:2 D5:2  G5:4 Eb5:2  D5:3 C5:1 Bb4:1 A4:1  G4:5 r:1', 240), KARSI6 = ezgi('Bb3:6  D4:6  Eb4:6  D4:4 C4:2  D4:6  C4:4 Bb3:2  A3:4 C4:2  Bb3:5 r:1', 240);
+  const E6 = ezgi('D5:4 C5:1 D5:1  Bb4:4 A4:1 Bb4:1  C5:4 Bb4:1 C5:1  A4:6  Bb4:2 C5:2 D5:2  G5:4 Eb5:2  D5:3 C5:1 Bb4:1 A4:1  G4:2 r:1 D4:1 F#4:1 A4:1', 240), KARSI6 = ezgi('Bb3:6  D4:6  Eb4:6  D4:4 C4:2  D4:6  C4:4 Bb3:2  A3:4 C4:2  Bb3:5 r:1', 240);
   const KARSI = ezgi('D4:6  Bb3:4 D4:2  C4:4 Eb4:2  D4:6  Eb4:6  C4:4 D4:2  D4:4 C4:2  Bb3:5 r:1', 192), KARSI2 = ezgi('D4:6  F4:6  Eb4:4 C4:2  D4:6  Bb3:6  Bb3:4 G3:2  A3:6  G3:5 r:1', 48);
   const alt = (m) => n(m) + (n(m) < 40 ? 12 : 0);
   /** Cümle ortasında kabarır, sonunda çekilir. */
@@ -29,12 +29,12 @@ export function bolum6({ c, n, ezgi, el, guc }) {
     kem(k, E6, 0.82, 0.16); klar(k, KARSI6, 0.5, -0.22, 0); for (const [t, m] of E6.filter(([, , d]) => d >= 4)) k.ekle(c.kutu(m, 0.7, 1.6), el(t * V, 0.01), 0.3, 0.3);
     SIRA.forEach((a, i) => {
       const [kok, bes, us] = AKOR[a], b = i * 6, ay = (i >= 16 && i < 24) || i >= 40, hic = i >= 24 && i < 32, hep = i >= 32 && i < 40;
-      k.ekle(c.bas(alt(i % 2 ? bes : kok), V * 2.6, guc(ay ? 0.7 : 1)), el(b * V, 0.008), 0.76); if (i % 4 === 3) k.ekle(c.bas(alt(AKOR[SIRA[(i + 1) % OLCU]][0]) - 1, V * 1.1, 0.55), el((b + 5) * V, 0.008), 0.5);
+      k.ekle(c.bas(alt(i % 2 ? bes : kok), V * 2.6, guc(ay ? 0.92 : 1)), el(b * V, 0.008), 0.76); if (i % 4 === 3) k.ekle(c.bas(alt(AKOR[SIRA[(i + 1) % OLCU]][0]) - 1, V * 1.1, 0.55), el((b + 5) * V, 0.008), 0.5);
       // Bom, pa, pa: ikinci vuruş hafifçe öne kaçar, İstanbul valsi gibi.
       if (!ay) for (const [v, s] of [[1.92, 0.7], [4, 0.52]]) { const y = guc(s, 0.18); us.forEach((m, j) => k.ekle(c.piyano(n(m), V * (hic ? 0.8 : 1.3), y), el((b + v) * V, 0.008) + j * 0.007, 0.32, 0.22)); }
       else { [...us, ...us].forEach((m, j) => k.ekle(c.kanun(n(m) + (j > 2 ? 12 : 0), V * 1.8, guc(j % 3 ? 0.42 : 0.56)), el((b + j) * V, 0.006), 0.38, -0.3 + j * 0.1)); us.forEach((m) => k.ekle(c.akordeon(n(m), V * 5.8, 0.4), b * V, 0.1, -0.4)); }
       if (hep || (i >= 8 && i < 16)) us.forEach((m, j) => k.ekle(c.yayli(n(m), V * 6, hep ? 0.5 : 0.34), b * V, 0.17, j * 0.4 - 0.4));
-      for (const [v, s] of [[2, 0.62], [4, 0.44]]) k.ekle(c.firca(0.16, guc(ay ? s * 0.75 : s, 0.25)), el((b + v) * V, 0.008), 0.36, -0.3); if (ay) for (const [v, s] of [[2, 0.42], [4, 0.34]]) us.slice(1).forEach((m, j) => k.ekle(c.piyano(n(m), V * 1.2, guc(s, 0.18)), el((b + v) * V, 0.008) + j * 0.007, 0.26, 0.22)); k.ekle(c.dum(guc(ay ? 0.18 : 0.38)), el(b * V), 0.46); if (hic) for (const v of [2, 3, 5]) k.ekle(c.tek(guc(0.24, 0.3), 0.85), el((b + v) * V), 0.42, 0.15);
+      for (const [v, s] of [[2, 0.62], [4, 0.44]]) k.ekle(c.firca(0.16, guc(ay ? s * 0.95 : s, 0.25)), el((b + v) * V, 0.008), 0.36, -0.3); if (ay) for (const [v, s] of [[1.92, 0.6], [4, 0.46]]) us.slice(1).forEach((m, j) => k.ekle(c.piyano(n(m), V * 1.2, guc(s, 0.18)), el((b + v) * V, 0.008) + j * 0.007, 0.26, 0.22)); k.ekle(c.dum(guc(ay ? 0.32 : 0.38)), el(b * V), 0.46); if (hic || ay) for (const v of ay ? [2, 5] : [2, 3, 5]) k.ekle(c.tek(guc(0.24, 0.3), 0.85), el((b + v) * V), 0.42, 0.15);
       if (i % 4 === 0) k.ekle(cin(1318, 0.5), el(b * V), 0.17, i % 8 ? 0.5 : -0.5); if (ay && i % 2) k.ekle(cin(1568, 0.35), (b + 3) * V, 0.15, 0.6);
     });
     for (const [i, us] of [[7, 'G3 Bb3 D4 G4 Bb4 D5'], [15, 'D3 F3 Bb3 D4 F4 Bb4'], [23, 'D3 F#3 A3 C4 D4 F#4'], [31, 'D3 F#3 A3 D4 F#4 A4'], [47, 'G3 Bb3 D4 G4 Bb4 D5']]) us.split(' ').forEach((m, j) => k.ekle(c.kanun(n(m), 0.6, 0.42 + j * 0.05), (i * 6 + 3 + j * 0.5) * V, 0.46, 0.28));

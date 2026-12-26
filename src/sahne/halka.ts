@@ -43,8 +43,8 @@ export class HalkaCizim {
       const n = Math.max(1, Math.round(y.en / 64)), w = y.en / n;
       if (y.boy > 60) { const k = Math.max(1, Math.round(y.en / 128)), g = y.en / k; for (let i = 0; i < k; i++) sabit(im('govde6', 1.9).setOrigin(0, 0).setPosition(y.x + i * g, y.y + 40).setDisplaySize(g + 0.4, y.boy - 40), y.x + i * g, g); }
       for (let i = 0; i < n; i++) sabit(im('kursu', 2).setOrigin(0, 4 / 62).setPosition(y.x + i * w, y.y).setDisplaySize(w + 0.4, 62), y.x + i * w, w);
-      // Çukurun içi duvara yaslanır; öteki kürsüler iplerle yıldızlara asılıdır.
-      if (y.y !== 540) for (const [x, f] of [[y.x + 6, false], [y.x + y.en - 6, true]] as [number, boolean][]) { sabit(im('kursuUc', 2.3).setOrigin(0.5, 6 / 72).setPosition(x, y.y).setFlipX(f), x, 24); sabit(s.add.rectangle(x, y.y - 1, 1.3, 1100, 0xd9d2f4, 0.32).setOrigin(0.5, 1).setDepth(-1), x, 2); }
+      // Çukurun içi duvara yaslanır; öteki kürsüler boşlukta yüzer.
+      if (y.y !== 540) for (const [x, f] of [[y.x + 6, false], [y.x + y.en - 6, true]] as [number, boolean][]) { sabit(im('kursuUc', 2.3).setOrigin(0.5, 6 / 72).setPosition(x, y.y).setFlipX(f), x, 24); }
       if (y.boy < 60 && y.y !== 540) for (let i = 0, m = Math.max(1, Math.round(y.en / 300)); i < m; i++) this.sarkan.push({ g: im('sarkit6', 1.4).setOrigin(0.5, 0), x: y.x + (y.en * (i + 0.5)) / m, y: y.y + 48, faz: y.x + i * 2 });
     }
     // Telde kayan halkaların flamalı ipi
@@ -54,7 +54,7 @@ export class HalkaCizim {
     }
     this.tokmaklar = d.halka.halkalar.map((q, i) => ({ q, g: new Tokmak(s, q.h.yuz ?? i % 4), es: q.h.kilit ? new Tokmak(s, (i + 1) % 4, 3.6) : undefined, mutlu: 0, sok: 0 }));
     this.aylar = d.halka.dolunaylar.map((q) => ({ q, disk: im('ayDisk', 3.4), yuz: im('ay_uyku', 3.5).setOrigin(70 / 132, 64 / 124), bebek: [0, 1].map(() => im('aybebek', 3.6)), kasnak: im('kasnak', 4), uf: 0 }));
-    this.aglar = d.yollar.filter((k) => k.tur === 'yay').map((k) => { const n = Math.round((k.x2 - k.x) / 62); for (const x of [k.x, k.x2]) sabit(s.add.rectangle(x, k.y - 10, 1.3, 1200, 0xf4d58a, 0.4).setOrigin(0.5, 1).setDepth(-1), x, 2); return { k, g: Array.from({ length: n }, () => im('ag6', 3).setOrigin(0.5, 10 / 40)), uc: [im('agUc', 3.2), im('agUc', 3.2)] }; });
+    this.aglar = d.yollar.filter((k) => k.tur === 'yay').map((k) => { const n = Math.round((k.x2 - k.x) / 62); return { k, g: Array.from({ length: n }, () => im('ag6', 3).setOrigin(0.5, 10 / 40)), uc: [im('agUc', 3.2), im('agUc', 3.2)] }; });
     this.zincirler = d.perdeler.map(({ x, y }) => ({ x, y, ac: 0, g: [0, 1, 2, 3, 4].map((i) => im('buyukCember', i % 2 ? 8.6 : 8.4)) }));
     for (const [x, y, ad, k, ters] of [[420, 440, 'labut', 1, false], [600, 440, 'gulle', 0.8, false], [1330, 360, 'megafon', 0.9, true], [2330, 360, 'tekteker', 1, false], [3580, 400, 'labut', 0.9, true], [4900, 400, 'gulle', 0.8, true], [6170, 380, 'tekteker', 1, true], [6250, 380, 'labut', 1, false], [9330, 400, 'megafon', 1, false], [9480, 400, 'gulle', 0.8, false], [11080, 400, 'tekteker', 1, false], [13360, 400, 'labut', 0.9, false], [16440, 400, 'megafon', 1, true], [16515, 400, 'labut', 0.9, false]] as [number, number, string, number, boolean][])
       sabit(im(ad, 0.6).setOrigin(0.5, 1).setPosition(x, y + 2).setScale(PX * k).setFlipX(ters).setTint(0xc9c4e6), x, 60);
