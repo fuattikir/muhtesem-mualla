@@ -108,5 +108,52 @@ function* oyna3(d: Dunya): Oyna {
   while (d.durum !== 'bitti') yield SAG;
 }
 
-const BOTLAR = [oyna1, oyna1, oyna2, oyna3];
+/** Kuleye tırmanan oyuncunun becerisi. tepki: karar verme gecikmesi (sn), sapma: zıplama yerindeki hata, erken: zıplamayı erken bırakma olasılığı. */
+export interface Beceri { tepki: [number, number]; sapma: number; erken: number; harfler: boolean }
+const USTA: Beceri = { tepki: [0.03, 0.03], sapma: 0, erken: 0, harfler: true };
+
+/** Kuleyi kendi kararlarıyla tırmanır: basamağa göre yaklaşır, zıplar, kapalı karta şapka atar; düşerse yeniden dener. */
+export function* tirman(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5): Oyna {
+  const K = d.kule!, m = d.m, dur = function* (sn: number): Oyna { for (let t = 0; t < sn && d.durum === 'oyun'; t += 1 / 120) yield BOS; }, tepki = () => b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]);
+  const orta = (q: { x: number; en: number }) => q.x + q.en / 2, basamaklar = [...d.b.kule!.kartlar.map((k) => ({ x: orta(k), y: k.y, k })), ...d.b.yerler.filter((y) => y.tur === 'kat').map((y) => ({ x: y.en > 400 ? -1 : orta(y), y: y.y, k: undefined }))].sort((p, q) => q.y - p.y || (d.b.kule!.kartlar.indexOf(p.k!) - d.b.kule!.kartlar.indexOf(q.k!)));
+  let atildi = -1;
+  while (d.durum !== 'bitti') {
+    if (d.durum !== 'oyun') { yield BOS; continue; }
+    if (K.dusuyor) { yield* dus(d, b, r); continue; }
+    if (!m.yerde || K.kilitli) { yield BOS; continue; }
+    // Bulunduğu basamağın sırası; aynı yükseklikte yan yana kartlar varsa bastığı.
+    const su = basamaklar.findIndex((q) => Math.abs(q.y - m.y) < 3 && (q.x < 0 || Math.abs(q.x - m.x) < 82)), h = basamaklar[su + 1]; if (!h) { yield BOS; continue; }
+    if (b.harfler) { const g = harfAt(su); if (g) { yield { ...BOS, sag: g > 0, sol: g < 0 }; yield { ...BOS, sapka: true }; continue; } }
+    const hx = h.x < 0 ? m.x : h.x, q = K.kartlar.find((w) => w.k === h.k), yon = Math.sign(hx - m.x) || 1;
+    if (q && (q.hal === 'duser' || q.hal === 'gelir' || q.hal === 'sakli' || q.hal === 'doner')) { yield BOS; continue; }
+    if (q?.hal === 'kapali') {
+      if (d.s.durum !== 'basta') { yield BOS; continue; }
+      const u = Math.abs(hx - m.x); if (u > 215 || u < 62) { const git = u > 215 ? yon : -yon; yield { ...BOS, sag: git > 0, sol: git < 0 }; continue; }
+      yield* dur(tepki()); if (!m.yerde && d.s.durum !== 'basta') continue;
+      yield { ...BOS, sag: hx > m.x, sol: hx < m.x }; yield { ...BOS, sapka: true }; for (let t = 0; t < 1.4 && (d.s.durum as string) === 'ucuyor'; t += 1 / 120) yield BOS;
+      if ((d.s.durum as string) === 'yerde' && Math.abs(d.s.y - h.y) < 4) { yield* dur(tepki()); yield { ...BOS, sapka: true }; yield BOS; while (!m.yerde && d.durum === 'oyun') yield BOS; }
+      continue;
+    }
+    // Zıpla: hedefe yeterince yaklaşınca, havada ortasına doğru.
+    const esik = 138 + (r() - 0.5) * 2 * b.sapma; if (atildi !== su) { atildi = su; yield* dur(tepki()); }
+    let bekle = 0; while (Math.abs(hx - m.x) > esik && m.yerde && d.durum === 'oyun' && bekle < 3) { bekle += 1 / 120; yield { ...BOS, sag: hx > m.x, sol: hx < m.x }; }
+    if (!m.yerde) continue;
+    const birak = r() < b.erken ? 0.14 + r() * 0.1 : 9; let t = 0;
+    do { t += 1 / 120; yield { zipla: t < birak && m.vy <= 0, sapka: false, sag: hx - m.x > 9, sol: hx - m.x < -9 }; } while (!m.yerde && d.durum === 'oyun' && !K.dusuyor);
+  }
+  /** Yol üstünde şapkayla alınan harfler: hangi basamakta, ne yöne atılacağı. */
+  function harfAt(i: number) {
+    const q = basamaklar[i]; if (!q?.k || d.s.durum !== 'basta') return 0;
+    for (const [n, h] of d.b.harfler.entries()) if (!d.harfler[n] && n > 0 && n < 4 && h.y < q.y - 30 && h.y > q.y - 110 && Math.abs(h.x - m.x) > 60 && Math.abs(h.x - m.x) < 285 && Math.abs(h.x - 430) > 330) return Math.sign(h.x - m.x);
+    return 0;
+  }
+}
+/** Düşüşte işaretlerin yolunu izler. */
+function* dus(d: Dunya, b: Beceri, r: () => number): Oyna {
+  let hedef = d.m.x, bekle = 0;
+  while (d.kule!.dusuyor) { if ((bekle -= 1 / 120) <= 0) { bekle = b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]); const y = d.m.y + d.m.vy * 0.22, n = [...d.b.kule!.pullar, ...d.b.harfler.slice(5).map((h) => [h.x, h.y] as [number, number])].filter((p) => p[1] > y).sort((p, q) => p[1] - q[1])[0]; hedef = n ? n[0] : 430; } yield { ...BOS, sag: hedef - d.m.x > 14, sol: hedef - d.m.x < -14 }; }
+}
+const oyna4 = (d: Dunya) => tirman(d);
+
+const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4];
 export const oyna = (d: Dunya, bolum = 1) => (BOTLAR[bolum] ?? oyna1)(d);

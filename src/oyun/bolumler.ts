@@ -2,16 +2,18 @@ import type { Bolum } from './bolum';
 import { BOLUM1 } from './bolum1';
 import { BOLUM2 } from './bolum2';
 import { BOLUM3 } from './bolum3';
+import { BOLUM4 } from './bolum4';
 
 /** Gösterinin tamamı 13 numaradır; burada yalnızca oynanabilenler durur. */
 export const NUMARA_SAYISI = 13;
 export interface Numara { bolum: Bolum; ad: string; /** Bölüm başındaki ara yazı. */ giris: string; /** Bölüm bitince, amacın neresinde olduğumuz. */ son: string }
 /** Kumpanyaya katılanlar: bölüm numarası ve ad. */
-export const KUMPANYA: [number, string][] = [[3, 'Paşa']];
+export const KUMPANYA: [number, string][] = [[3, 'Paşa'], [4, 'Karo Kızı']];
 export const NUMARALAR: Record<number, Numara> = {
   1: { bolum: BOLUM1, ad: 'Şapkadan Tavşan', giris: 'İki bin gece kulağından çekip çıkardılar. Bu gece şapkadan kendi çıkacak.', son: 'İlk kez şapkadan kendi çıktı.' },
   2: { bolum: BOLUM2, ad: 'Bitmeyen Mendil', giris: 'Yok oldu sanılan her şey buraya düşmüş. Bunlarla bir gösteri kurulur.', son: 'Artık kendi gösterisi var. Şimdi numaraları toplama zamanı.' },
   3: { bolum: BOLUM3, ad: 'Güvercinler', giris: 'Her gösteride bir güvercin kayboldu, yerine benzeri çıktı. Seyirci anlamadı. Güvercinler anladı.', son: 'Paşa artık gösteride. Şapkadan vazgeçmedi, yalnızca bekliyor.' },
+  4: { bolum: BOLUM4, ad: 'İskambil Kulesi', giris: 'Siyah kart bekler, kırmızı kart beklemez. Sırtını dönen ise şapkaya yüzünü döner.', son: 'Kule yıkıldı, hanımı kaldı. Son kartını cebine koydu, kumpanyaya katıldı.' },
 };
 export const oynanir = (no: number) => no in NUMARALAR;
 export const numara = (no: number) => NUMARALAR[no] ?? NUMARALAR[1];

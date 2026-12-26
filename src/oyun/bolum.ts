@@ -1,4 +1,4 @@
-export type Tur = 'zemin' | 'sandik' | 'yumusak' | 'kart' | 'siginak' | 'hareketli' | 'direk';
+export type Tur = 'zemin' | 'sandik' | 'yumusak' | 'kart' | 'siginak' | 'hareketli' | 'direk' | 'kat' | 'iskambil';
 
 export interface Yer { x: number; y: number; en: number; boy: number; tur: Tur }
 /** Mendilden yol: kayak aşağı kaydırır, köprü ağırlıkla esner, yay zıplatır. Soldan sağa (x, y) → (x2, y2). */
@@ -12,6 +12,10 @@ export interface Engel { x: number; y: number; en: number; tur: 'baca' | 'kafes'
 export interface UcusSahnesi { x1: number; tavan: number; taban: number; kovala?: boolean; engeller: Engel[]; susam: [number, number][] }
 /** Dokununca hedefteki çengele uçan simit. */
 export interface Simit { x: number; y: number; hedef: { x: number; y: number } }
+/** siyah: sağlam. kirmizi: basınca titrer, düşer, sonra yenisi gelir. kapali: şapka değince döner; aynı takımdakiler sırayla açılır. dagit: kaçışta öne atılan kart. */
+export interface Kart { x: number; y: number; en: number; tur: 'siyah' | 'kirmizi' | 'kapali' | 'dagit'; takim?: string; /** Yarış takımı: kart açıldıktan bu kadar saniye sonra, üstünde kim olursa olsun kapanır. */ yaris?: number }
+/** Dikey bölüm. sol/sag: iç sınırlar; kacisY'ye basınca Eldiven alttan gelir; tepe'den astar'ı delip dip'e düşülür. */
+export interface KuleSahnesi { sol: number; sag: number; kartlar: Kart[]; kacisY: number; tepe: number; astar: number; dip: number; pullar: [number, number][]; engeller: [number, number][]; /** Karo Kızı'nın durduğu yerler. */ karo: [number, number][] }
 export interface Havuz { x: number; en: number; golge: number }
 export interface Gecis { ad: string; kenar: number; hedef: number; y: number; hedefY: number; arac: 'zipla' | 'sapka' }
 
@@ -23,11 +27,14 @@ export interface Bolum {
   pasa?: PasaSahnesi[];
   simitler?: Simit[];
   ucuslar?: UcusSahnesi[];
+  kule?: KuleSahnesi;
+  /** Bunun altına düşen lambaya döner; verilmezse olağan sınır. */
+  dusme?: number;
   havuzlar: Havuz[];
   makara?: { x0: number; x1: number; hiz: number; bekle: number };
   bayraklar: { x: number; y: number }[];
   /** `postaci`: uçarken toplanan harf. Bir güvercin gagasında taşır; biraz daha uzaktan alınır. */
-  harfler: { harf: string; x: number; y: number; postaci?: boolean }[];
+  harfler: { harf: string; x: number; y: number; postaci?: boolean; /** Yalnızca kuleden düşerken görünür. */ dususte?: boolean }[];
   kacis: number;
   /** Kaçışta Eldiven'in hızı ve en çok ne kadar geride kalabileceği. */
   kovala?: { hiz: number; enUzak: number; yetis: number; ucar?: boolean; geri?: number };

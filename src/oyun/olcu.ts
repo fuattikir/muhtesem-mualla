@@ -32,5 +32,8 @@ export const KUS = { hiz: 345, donus: 520, kapma: 72, atilma: 145, atilmaHizi: 6
 /** Paşa'nın sırtında uçuş. ara: Eldiven'in uzaklığı; her çarpma onu yaklaştırır, temiz uçuş uzaklaştırır. */
 export const UCUS = { hiz: 262, hizli: 312, yavas: 205, dikey: 285, kaldir: 1150, dusur: 860, sersem: 1.15, araIlk: 330, araOlagan: 275, araKayip: 66, araKazanc: 34, hamleArasi: 3.3, hamleBoyu: 165, kavrama: 50 };
 
+/** İskambil kulesi. titrer: basılan kırmızı kartın düşmesine kalan süre; yenisi, gelir: yeni kartın gelişi; acik: çevrilen takımın açık kaldığı süre; domino: takımın sırayla açılması. el*: alttan gelen Eldiven. dusus, suzul: düşüş hızları. */
+export const KULE = { titrer: 0.8, titrerKacis: 1.1, yenisi: 1.1, gelir: 0.3, acik: 5.5, domino: 0.11, kapaliYari: 44, onden: 200, elIlk: 400, elHiz: 44, elYan: 150, enUzak: 215, yetis: 250, tepeBekle: 1.15, hamleArasi: 2.4, hamleBoyu: 88, dususYan: 260, dusus: 470, suzul: 235 };
+
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };

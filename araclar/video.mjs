@@ -30,7 +30,7 @@ if (kip === 'acilis') {
 } else {
   // Kayıt başlarken tarayıcı bir saniye kadar takılır; o kısım kesilip atılır.
   await s.waitForFunction("window.__oyun.scene.isActive('Oyun')"); await s.waitForTimeout(900); const bas = Date.now(); await s.evaluate('window.__kaydet()'); await s.waitForTimeout(1900); await s.evaluate("window.__oyun.events.emit('bolumbastan')"); await s.waitForTimeout(150); kes = (Date.now() - bas) / 1000;
-  await s.waitForFunction("window.__oyun.scene.getScene('Oyun').d.durum === 'bitti'", null, { timeout: 80000, polling: 100 }); await s.waitForTimeout(4200);
+  await s.waitForFunction("window.__oyun.scene.getScene('Oyun').d.durum === 'bitti'", null, { timeout: 80000, polling: 100 }); await s.waitForTimeout(+(process.env.SON ?? 4200)); // SON: bitiş sahnesinin ne kadarı kaydedilsin (ms)
 }
 const kare = await s.evaluate('window.__oyun.loop.actualFps.toFixed(0)'), veri = await s.evaluate('window.__durdur()');
 await tarayici.close(); await new Promise((r) => sunucu.httpServer.close(r));

@@ -24,6 +24,8 @@ export interface Tema {
   mendil?: { x: number; y: number };
   /** Bölüm sonunda Eldiven şapkayı kapar, Paşa geri getirir. */
   pasaFinali?: boolean;
+  /** İskambil kulesi: dikey bölüm. Ufuk katmanları gizlenir, gece yükseldikçe koyulaşır. */
+  kule?: boolean;
   /** Bölüm sonundaki ilan direği. */
   ilan?: { x: number; y: number };
 }
@@ -84,5 +86,9 @@ export const TEMA: Record<number, Tema> = {
     ],
     on: [],
     duygu: [[0, 0]],
+  },
+  4: {
+    gok: 'gokKule', zemin: ['zemin'], sacak: ['sacak', 22], zeminDibi: 0x4a1b34, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0xffffff, yakin: 0xffffff, ip: 0xf0d9b8,
+    deniz: { doku: ['dalga2', 'dalga1'], merkez: 1e7 }, vapur: false, muzik: 'bolum4', kule: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
   },
 };

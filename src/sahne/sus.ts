@@ -63,9 +63,9 @@ export class Suslar {
   get golge() { return this.geceP * 0.9 + this.kacisP * 0.35; }
 
   /** sabitEn: 330 birimlik görüşteki genişlik; oran: kameranın o anki uzaklığı. */
-  ciz(o: { dt: number; t: number; kx: number; ky: number; en: number; gorus: number; sabitEn: number; oran: number; mx: number; kaciyor: boolean; sehir: Phaser.GameObjects.TileSprite; tepe: Phaser.GameObjects.TileSprite }) {
+  ciz(o: { dt: number; t: number; kx: number; ky: number; en: number; gorus: number; sabitEn: number; oran: number; mx: number; kaciyor: boolean; /** Kulede: yüksekliğe göre gece payı. */ gece?: number; sehir: Phaser.GameObjects.TileSprite; tepe: Phaser.GameObjects.TileSprite }) {
     const { dt, t, kx, ky, en, gorus, sabitEn, oran, mx } = o, orta = kx + en / 2;
-    const { duygu, deniz: { merkez } } = this.tema, i = Math.max(0, duygu.findIndex((q, n) => mx < (duygu[n + 1]?.[0] ?? 1e9))), hedefGece = o.kaciyor ? 0 : duygu[i][1];
+    const { duygu, deniz: { merkez } } = this.tema, i = Math.max(0, duygu.findIndex((q, n) => mx < (duygu[n + 1]?.[0] ?? 1e9))), hedefGece = o.kaciyor ? 0 : o.gece ?? duygu[i][1];
     this.geceP += (hedefGece - this.geceP) * (1 - Math.exp(-dt * 0.9)); this.kacisP += ((o.kaciyor ? 1 : 0) - this.kacisP) * (1 - Math.exp(-dt * (o.kaciyor ? 2.6 : 1.2)));
     this.gok?.setPosition((sabitEn / 2) * oran, 0).setDisplaySize(Math.max(sabitEn, 900) * oran, 330 * oran);
     for (const [g, a] of [[this.gece, this.geceP], [this.kacis, this.kacisP]] as const) g.setPosition((sabitEn / 2) * oran, 0).setDisplaySize(Math.max(sabitEn, 900) * oran, 330 * oran).setAlpha(a).setVisible(a > 0.01);
@@ -76,6 +76,7 @@ export class Suslar {
     const ayX = this.tema.ay ?? 0, ayGor = !this.tema.ay ? 0 : merkez === undefined ? sinirla(1.6 - Math.abs(orta - ayX) / 900, 0, 1) : 1, deniz = merkez === undefined ? 1 : sinirla(1 - Math.abs(orta - merkez) / 1250, 0, 1), d2 = deniz * deniz * (3 - 2 * deniz);
     const ax = (sabitEn / 2 + (ayX - orta) * 0.1) * oran + kx, ay = ky + (104 + (this.tema.ayResim ? (1 - ayGor * ayGor * (3 - 2 * ayGor)) * (orta < ayX ? 190 : -230) : // güneş doğar ve yükselir, batmaz
       (1 - d2) * -210) + Math.sin(t * 0.55) * 2.5) * oran;
+    if (this.tema.kule) { o.tepe.setVisible(false); o.sehir.setVisible(false); }
     o.tepe.setAlpha(1 - d2); // molada ipek tepeler yerini denize bırakır
     this.ay.setPosition(ax, ay).setScale(PX * 0.82 * oran).setAngle(Math.sin(t * 0.55) * 1.6).setVisible(!!ayX && d2 > 0.01);
     this.ayIp.forEach((r, n) => r.setPosition(ax + (n ? 1 : -1) * 34 * oran, ay - 44 * oran).setScale(oran).setVisible(!!ayX && !this.tema.ayResim && d2 > 0.01));

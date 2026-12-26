@@ -76,8 +76,8 @@ class Calar {
   }
 
   /** Eldiven yaklaşınca ve kaçışta müziğin katmanlarını değiştirir. */
-  katman(eldiven: number, kacis: number) {
-    this.duzey('sakin', 0.55 * (1 - 0.62 * eldiven) * (1 - kacis)); this.duzey('eldiven', 0.55 * eldiven); this.duzey('kacis', 0.6 * kacis);
+  katman(eldiven: number, kacis: number, tek = false) {
+    this.duzey('sakin', 0.55 * (1 - (tek ? 1 : 0.62) * eldiven) * (1 - kacis)); this.duzey('eldiven', 0.55 * eldiven); this.duzey('kacis', 0.6 * kacis);
     for (const d of this.donguler.values()) this.kaydir(d.kaynak.playbackRate, kacis > 0.5 ? 1.08 : 1, 0.4);
   }
 
