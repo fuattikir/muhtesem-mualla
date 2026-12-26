@@ -46,5 +46,8 @@ export const DOLUNAY = { pay: 34, savur: 470, zip: 150, hafif: 1.15, cekim: 0.5 
 /** Aynalı dolap. yari, boy: ortadaki dolabın gövdesi; cam: camın kalınlığı; pay: kapıya dayanma payı; kavusma: ikisinin birlikte beklemesi gereken süre; dolap: içeride geçen süre. */
 export const AYNA = { yari: 44, boy: 136, cam: 16, pay: 5, kavusma: 0.06, dolap: 0.85 };
 
+/** Gökyüzü. cekim, dusCekim, kes: yükselirken, düşerken ve zıpla erken bırakılınca yerçekimi katı; suzul, dusus: zıpla basılıyken ve değilken en hızlı düşüş; kosu: havada yatay hız. atis*: şapkanın durduğu uzaklık; yari: üstünde durulan yarım en; dayan, batar: taşıdığı ve sonra battığı süre. yukari: lodosun kaldırma hızı; poyraz*: havada ve yerde geri itişi; nefes: üflemeden önceki haber. isik: provadaki ışığın yarıçapı; dur: son ışıkta havada durma süresi. */
+export const GOK = { cekim: 0.5, dusCekim: 0.75, kes: 1.5, suzul: 132, dusus: 390, kosu: 285, atisX: 262, atisY: 92, atisHizi: 7, yari: 30, dayan: 2.2, batar: 1.2, omur: 7, yukari: 270, poyraz: 340, poyrazYer: 95, nefes: 0.6, isik: 44, dur: 1.6, kartX: 360, kartY: 135, umutsuz: 1100 };
+
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };

@@ -6,6 +6,7 @@ import { BOLUM4 } from './bolum4';
 import { BOLUM5 } from './bolum5';
 import { BOLUM6 } from './bolum6';
 import { BOLUM7 } from './bolum7';
+import { BOLUM8 } from './bolum8';
 
 /** Gösterinin tamamı 13 numaradır; burada yalnızca oynanabilenler durur. */
 export const NUMARA_SAYISI = 13;
@@ -20,6 +21,7 @@ export const NUMARALAR: Record<number, Numara> = {
   5: { bolum: BOLUM5, ad: 'Üç Bardak', giris: 'Birine giren öbüründen çıkar. Hızlı giren, hızlı çıkar. Yıldızı gözünden ayırma.', son: 'Son bardağın altından bir eldiven çıktı. İçi boştu. Mualla onu orada bırakamadı.' },
   6: { bolum: BOLUM6, ad: 'Halkalar', giris: 'Altında yer yok, üstünde yıldız var. Tutun, sallan, tam savrulurken bırak.', son: 'Eldiven tek bir halkayı bile kırmadı. Düşeni tuttu, yerine astı. Kızgın biri böyle yapmaz.' },
   7: { bolum: BOLUM7, ad: 'Aynalı Dolap', giris: 'Sen sağa, o sola. İkiniz birden varmazsanız dolap ağzını açmaz.', son: 'Aynada sahne vardı, masa vardı, Eldiven vardı. Kolun ucunda kimse yoktu.' },
+  8: { bolum: BOLUM8, ad: 'Havada Duran Tavşan', giris: 'Burada hiçbir şey düşmez. Tramvay da, piyano da, tavşan da. Kimse kovalamıyor: ilk prova bugün.', son: 'İlk provayı yaptılar. Koltukta bir çocuk resmi vardı: masa, şapka, kocaman gülen bir oğlan.' },
 };
 export const oynanir = (no: number) => no in NUMARALAR;
 export const numara = (no: number) => NUMARALAR[no] ?? NUMARALAR[1];

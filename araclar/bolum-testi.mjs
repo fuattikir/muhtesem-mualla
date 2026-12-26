@@ -7,7 +7,7 @@ s.on('pageerror', (e) => { hata++; console.log(motor, 'HATA', e.message); }); s.
 await s.addInitScript((no) => localStorage.setItem('mualla-kayit', JSON.stringify({ surum: 1, ilerleme: { bolum: no, bayrak: 0, harfler: [true] }, biten: { 1: [true, true, true, true, true, true] }, acilis: true, muzik: 80, efekt: 80 })), Number(no));
 await s.goto(v.resolvedUrls.local[0] + '#bot'); await perdeyiAc(s); await s.tap('#basla'); await s.waitForFunction("window.__oyun.scene.isActive('Oyun')"); const b = Date.now();
 await s.evaluate(() => { const o = window.__oyun.scene.getScene('Oyun'); window.__say = {}; const e = o.olay.bind(o); o.olay = (x) => { window.__say[x] = (window.__say[x] ?? 0) + 1; e(x); }; });
-let i = 0; while (Date.now() - b < 105000 && !(await s.evaluate("!document.getElementById('bitis').hidden"))) { await s.waitForTimeout(3000); if (k) await s.screenshot({ path: `${k}/${motor}${String(i++).padStart(2, '0')}.png` }); }
+let i = 0; while (Date.now() - b < 125000 && !(await s.evaluate("!document.getElementById('bitis').hidden"))) { await s.waitForTimeout(3000); if (k) await s.screenshot({ path: `${k}/${motor}${String(i++).padStart(2, '0')}.png` }); }
 await s.waitForTimeout(700); if (k) await s.screenshot({ path: `${k}/${motor}-son.png` });
 const r = await s.evaluate(() => { const o = window.__oyun.scene.getScene('Oyun'); return { bitti: !document.getElementById('bitis').hidden, yakalanma: o.d.yakalanma, harf: o.d.harfler.filter(Boolean).length, sn: Math.round(o.d.t), olay: window.__say, no: o.no }; });
 const iyi = r.bitti && !hata && !r.yakalanma && r.harf === 6 && r.no === Number(no); console.log(iyi ? 'GEÇTİ' : 'KALDI', motor, JSON.stringify(r)); await t.close(); process.exit(iyi ? 0 : 1);

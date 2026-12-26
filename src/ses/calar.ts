@@ -1,7 +1,7 @@
 import bilgi from './parcalar.json';
 
 type Dongu = { kaynak: AudioBufferSourceNode; ses: GainNode };
-const DUZEY: Record<string, number> = { zipla: 0.35, halka: 0.46, tuttu: 0.34, birakti: 0.34, savruldu: 0.4, telBitti: 0.5, perdeAcildi: 0.5, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sekti: 0.5, yaySekti: 0.7, kayma: 0.34, firca: 0.5, sok: 0.7, kanat: 0.6, kusKapti: 0.6, kusUrktu: 0.6, pasaKapti: 0.85, pasaUrktu: 0.85, simit: 0.6, kart: 0.55, kartlar: 0.6, susam: 0.32, bindi: 0.8, atladi: 0.6, carpti: 0.85, hamle: 0.75, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
+const DUZEY: Record<string, number> = { zipla: 0.35, halka: 0.46, tuttu: 0.34, birakti: 0.34, savruldu: 0.4, telBitti: 0.5, perdeAcildi: 0.5, sapkaDurdu: 0.4, sapkayaBasti: 0.44, poyrazNefes: 0.3, poyrazUfle: 0.2, isik: 0.6, provaBasladi: 0.5, numaraBitti: 0.5, piyanoTus: 0.6, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sekti: 0.5, yaySekti: 0.7, kayma: 0.34, firca: 0.5, sok: 0.7, kanat: 0.6, kusKapti: 0.6, kusUrktu: 0.6, pasaKapti: 0.85, pasaUrktu: 0.85, simit: 0.6, kart: 0.55, kartlar: 0.6, susam: 0.32, bindi: 0.8, atladi: 0.6, carpti: 0.85, hamle: 0.75, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
 
 /** Ses çalar. Katmanlı müzikte üç parça aynı anda akar, yalnızca düzeyleri değişir. */
 class Calar {
@@ -85,9 +85,9 @@ class Calar {
   }
 
   /** Eldiven yaklaşınca ve kaçışta müziğin katmanlarını değiştirir. */
-  katman(eldiven: number, kacis: number, tek = false, birlikte = false) {
+  katman(eldiven: number, kacis: number, tek = false, birlikte = false, hizlan = true) {
     this.duzey('sakin', 0.55 * (1 - (birlikte ? 0.12 : tek ? 1 : 0.62) * eldiven) * (1 - kacis)); this.duzey('eldiven', 0.55 * eldiven); this.duzey('kacis', 0.6 * kacis);
-    for (const d of this.donguler.values()) this.kaydir(d.kaynak.playbackRate, kacis > 0.5 ? 1.08 : 1, 0.4);
+    for (const d of this.donguler.values()) this.kaydir(d.kaynak.playbackRate, kacis > 0.5 && hizlan ? 1.08 : 1, 0.4);
   }
 
   private duzey(ne: string, v: number) { const ad = this.istenen.find((a) => a.startsWith(ne)) ?? ne, d = this.donguler.get(ad); if (d && Math.abs((this.katmanlar.get(ad) ?? -1) - v) > 0.001) { this.katmanlar.set(ad, v); this.kaydir(d.ses.gain, v, 0.9); } }

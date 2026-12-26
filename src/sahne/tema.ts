@@ -111,4 +111,8 @@ export const TEMA: Record<number, Tema> = {
     gok: 'gokKahve', zemin: ['zemin'], sacak: ['', 0], zeminDibi: 0x1b0d18, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0xffffff, yakin: 0xffffff, ip: 0xe2ae4a,
     deniz: { doku: ['bulut6b', 'bulut6a'], merkez: 1e7 }, vapur: false, muzik: 'bolum7', ufuksuz: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
   },
+  8: {
+    gok: 'gokGun8', zemin: ['zemin'], sacak: ['', 0], zeminDibi: 0xe3bda6, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0xffffff, yakin: 0xffffff, ip: 0xe2ae4a,
+    deniz: { doku: ['bulut6b', 'bulut6a'], merkez: 1e7 }, vapur: false, muzik: 'bolum8', ufuksuz: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
+  },
 };

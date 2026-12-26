@@ -1,6 +1,6 @@
 export type Tur = 'zemin' | 'sandik' | 'yumusak' | 'kart' | 'siginak' | 'hareketli' | 'direk' | 'kat' | 'iskambil' | 'bardak' | 'dolap' | 'cam' | 'duvar';
 
-export interface Yer { x: number; y: number; en: number; boy: number; tur: Tur; /** Yalnızca aynada görünür. */ gizli?: boolean }
+export interface Yer { x: number; y: number; en: number; boy: number; tur: Tur; /** Gökte yüzen eşyanın resmi. */ esya?: string; /** Yalnızca aynada görünür. */ gizli?: boolean }
 /** Mendilden yol: kayak aşağı kaydırır, köprü ağırlıkla esner, yay zıplatır. Soldan sağa (x, y) → (x2, y2). */
 export interface Yol { x: number; y: number; x2: number; y2: number; tur: 'kayak' | 'kopru' | 'yay'; sark?: number }
 /** Tüneğinde bekler; yakınına atılan şapkayı kapıp yol boyunca uçar. */
@@ -26,6 +26,8 @@ export interface Halka { x: number; y: number; ip: number; kilit?: { x: number; 
 export interface Dolunay { x: number; y: number; r: number; hiz: number }
 /** Aynalı dolap odası. Mualla'nın yansıması eksenin öbür yanında aynı tuşlarla oynar; kapilar: biri birine, öteki öbürüne dayanınca `cikis`'a geçilir. */
 export interface Oda { x0: number; x1: number; eksen: number; kapilar: [{ x: number; y: number }, { x: number; y: number }]; cikis: { x: number; y: number }; /** Dolap ortada değil, iki uçta. */ uclarda: boolean; /** Mualla'nın yanı örtülüdür; yalnızca yansımasına bakarak oynanır. */ perde: boolean }
+/** Gökyüzü bölümü. lodoslar: yukarı esen sütunlar (y1 altı, y0 üstü). poyrazlar: x1'den sola üfler; ufle, dinlen: süreleri. zerreler: toplanan ışıklar. prova: numara numara ışıkların yerleri. vagon: içi görünen tramvay. */
+export interface GokSahnesi { /** Bundan yukarı çıkılmaz. */ tavan: number; lodoslar: { x: number; en: number; y0: number; y1: number }[]; poyrazlar: { x0: number; x1: number; y0: number; y1: number; ufle: number; dinlen: number }[]; zerreler: [number, number][]; prova?: { basla: number; /** Son numarada şapka bundan yukarıda olmalı. */ yuksek: number; turlar: [number, number][][] }; vagon?: { x0: number; x1: number; tavan: number; taban: number; resim: number } }
 /** Basılınca dağılan, aynada karşılığı olmayan basamak. */
 export interface Yalanci { x: number; y: number; en: number }
 export interface Havuz { x: number; en: number; golge: number; /** Bu halkanın üstüne düşer; Eldiven onu ayırınca ışık söner. */ halka?: number }
@@ -44,6 +46,7 @@ export interface Bolum {
   bulKarayi?: BulKarayi[];
   halkalar?: Halka[];
   odalar?: Oda[];
+  gok?: GokSahnesi;
   yalancilar?: Yalanci[];
   /** Bu x'ten sonrası aynanın içidir: ekran ters döner. */
   tersten?: [number, number];
