@@ -26,8 +26,8 @@ export interface Bolum {
   havuzlar: Havuz[];
   makara?: { x0: number; x1: number; hiz: number; bekle: number };
   bayraklar: { x: number; y: number }[];
-  /** `madalya`: uçarken toplanan harf. Işıklı bir madalyonda durur, daha uzaktan alınır. */
-  harfler: { harf: string; x: number; y: number; madalya?: boolean }[];
+  /** `postaci`: uçarken toplanan harf. Bir güvercin gagasında taşır; biraz daha uzaktan alınır. */
+  harfler: { harf: string; x: number; y: number; postaci?: boolean }[];
   kacis: number;
   /** Kaçışta Eldiven'in hızı ve en çok ne kadar geride kalabileceği. */
   kovala?: { hiz: number; enUzak: number; yetis: number; ucar?: boolean; geri?: number };

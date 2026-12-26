@@ -363,7 +363,7 @@ export class Dunya {
     const { m, s } = this;
     this.b.harfler.forEach((h, i) => {
       if (this.harfler[i]) return;
-      const pay = h.madalya ? 18 : 0, degdi = Math.abs(h.x - m.x) < 32 + pay && h.y > m.y - BOY - 16 - pay && h.y < m.y + 16 + pay;
+      const pay = h.postaci ? 18 : 0, degdi = Math.abs(h.x - m.x) < 32 + pay && h.y > m.y - BOY - 16 - pay && h.y < m.y + 16 + pay;
       const sapka = (s.durum === 'ucuyor' || s.durum === 'kusta') && Math.abs(h.x - s.x) < 30 && Math.abs(h.y - s.y + 9) < 30;
       if (degdi || sapka) { this.harfler[i] = true; this.olaylar.push('harf'); }
     });

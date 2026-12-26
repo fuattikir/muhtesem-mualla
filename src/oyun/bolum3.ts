@@ -55,7 +55,7 @@ export const BOLUM3: Bolum = {
   bayraklar: [{ x: 80, y: 460 }, { x: 960, y: 240 }, { x: 2040, y: 300 }, { x: 2820, y: 330 }, { x: 3760, y: 430 }, { x: 4760, y: 440 }, { x: 5760, y: 440 }, { x: 8730, y: 330 }],
   harfler: [
     { harf: 'M', x: 420, y: 362 }, { harf: 'U', x: 1700, y: 189 }, { harf: 'A', x: 2700, y: 22 },
-    { harf: 'L', x: 5400, y: 352 }, { harf: 'L', x: HARF1, y: YOL1(HARF1), madalya: true }, { harf: 'A', x: HARF2, y: YOL2(HARF2), madalya: true },
+    { harf: 'L', x: 5400, y: 352 }, { harf: 'L', x: HARF1, y: YOL1(HARF1), postaci: true }, { harf: 'A', x: HARF2, y: YOL2(HARF2), postaci: true },
   ],
   kacis: 1e6, // Eldiven ikinci uçuşta gelir
   kovala: { hiz: 87, enUzak: 330, yetis: 470, ucar: true, geri: 340 }, // tünekte nişan alacak kadar vakit bırakır
