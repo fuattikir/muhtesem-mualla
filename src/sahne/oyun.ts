@@ -281,6 +281,7 @@ export class Oyun extends Phaser.Scene {
     if (this.giris > BAGLAMA - 0.4) return ['dusAcik', DUS_ACIK, 0.05];
     if (this.giris > 0) return ['bagla', () => BAGLA(1 - this.giris / (BAGLAMA - 0.4)), 0.12];
     if (m.cikis < 0.34) return ['cik', () => CIK(m.cikis), 0.03];
+    if (d.kule?.evre === 'tepe' && d.kule.t > 0.25) return ['korku', KORKU, 0.1];
     if (m.atis < 0.24) return [m.yerde ? 'at' : 'atHava', () => AT(m.atis, m.yerde), 0.045];
     if (d.ucus.aktif) { const v = sinirla(-m.vy / 260, -1, 1); return ['bin', (t) => BIN(t, v), 0.1]; }
     if (d.kule?.dusuyor && m.vy > 60 && m.vy < 330) return ['suzul', SUZUL, 0.16];
@@ -444,7 +445,7 @@ export class Oyun extends Phaser.Scene {
   }
   /** Kulede: ilk kapalı kartlarda "karta at", kart açılınca "oradan çık"; düşerken "basılı tut, süzül". */
   private kuleIpucu() {
-    const { m, s, kule: K, durum } = this.d; let y = '', z = '';
+    const { m, s, kule: K, durum } = this.d; let y = '', z = ''; if (durum === 'bitti') return; // bitiş sahnesinde düğmeler gizli kalır
     if (durum === 'oyun' && this.cikisSayisi < 3 && K!.evre === 'cikis') { if (s.durum === 'yerde' && s.y < m.y - 40) y = 'oradan çık'; else if (s.durum === 'basta' && m.yerde && K!.kartlar.some((q) => q.hal === 'kapali' && m.y - q.k.y > 40 && m.y - q.k.y < 130 && Math.abs(q.k.x + 64 - m.x) < 330)) y = 'karta at'; }
     if (K!.dusuyor && K!.t > 0.5 && K!.t < 3.6) z = 'basılı tut, süzül';
     if (y + z !== this.kusVurgu) { this.kusVurgu = y + z; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: !!y, yazi: y || undefined, ziplaYazi: z || undefined }); }

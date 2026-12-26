@@ -38,6 +38,9 @@ export class KuleCizim {
   private pasaYer = { x: 0, y: 0, durdu: 0 };
   /** Bitiş sahnesinde Mualla'nın baktığı yön. */
   bak: [number, number] = [0.7, -0.2];
+  /** Bitiş sahnesi başladı mı; Paşa'nın o andaki yeri. */
+  private bitiyor = false;
+  private pasaBas = { x: 0, y: 0 };
   /** Bitişte düşen son kart. */
   private sonKart?: Resim;
   /** Düşüş başlayınca katlarla birlikte dökülen eşyalar. */
@@ -195,11 +198,11 @@ export class KuleCizim {
 
   /** Bitiş: Karo Kızı kart gibi döne döne iner, üstünü silkeler, son kartı cebine koyar. Karanlıkta üç dev bardak yer değiştirir. Perdenin kapanacağı anı döndürür. */
   bitis(q: number, once: number, t: number): { kam: { x: number; gorus: number; ky: number }; perde: number; an: number } {
-    const { d, h, p } = this, m = d.m, y0 = d.kule!.s.dip, gecti = (a: number) => once < a && q >= a, yon = m.x > 520 ? -1 : 1, hx = m.x + yon * 98, C0 = 4.5, PERDE = 8.7, T0 = C0 + 1.25, TS = 0.42, TAKAS: [number, number][] = [[0, 1], [1, 2], [0, 2], [0, 1], [1, 2], [0, 2]], orta = (m.x + hx) / 2, yer = (i: number) => orta + (i - 1) * 318;
-    if (gecti(0)) { h.x0 = h.x; h.y0 = h.y; m.yon = yon; } if (gecti(0.05)) calar.cal('kartAtildi', 0.7);
+    const { d, h, p } = this, m = d.m, y0 = d.kule!.s.dip, gecti = (a: number) => once < a && q >= a, yon = m.x > 520 ? -1 : 1, hx = m.x + yon * 98, C0 = 4.5, PERDE = 9.1, T0 = C0 + 1.25, TS = 0.42, TAKAS: [number, number][] = [[0, 1], [1, 2], [0, 2], [0, 1], [1, 2], [0, 2]], orta = (m.x + hx) / 2, yer = (i: number) => orta + (i - 1) * 318;
+    if (!this.bitiyor) { this.bitiyor = true; Object.assign(h, { x0: h.x, y0: Math.min(h.y + 40, y0) }); this.pasaBas = { ...this.pasaYer }; p.toz(m.x, y0, 0); m.yon = yon; } if (gecti(0.05)) calar.cal('kartAtildi', 0.7);
     // Karo Kızı
     const g = this.hanim; g.setAngle(0); this.hanimSirt.setVisible(false); let ad = 'dur0', sx = -yon, y = y0, zip = 0;
-    if (q < 0.95) { const u = q / 0.95, c = Math.cos(u * Math.PI * 7); h.x = ara(h.x0, hx, yum(u)); y = ara(Math.max(h.y0 + 40, y0 - 420), y0, u * u); g.setVisible(c >= 0); this.hanimSirt.setVisible(c < 0).setPosition(h.x, y - 50).setScale(PX * 0.95 * c, PX * 0.95).setAngle(u * 200); sx = c; }
+    if (q < 0.95) { const u = q / 0.95, c = Math.cos(u * Math.PI * 7); h.x = ara(h.x0, hx, yum(u)); y = ara(h.y0, y0, u * u) - 84 * Math.sin(Math.PI * u); g.setVisible(c >= 0); this.hanimSirt.setVisible(c < 0).setPosition(h.x, y - 50).setScale(PX * 0.95 * c, PX * 0.95).setAngle(u * 200); sx = c; }
     else { h.x = hx; g.setVisible(true); if (gecti(0.95)) { calar.cal('kartGeldi', 0.8); calar.cal('indi', 0.8); p.duman(hx, y0 - 6, 8, 0.6); } if (q < 1.15) ad = 'dus'; else if (q < 2.3) { ad = Math.sin(q * 24) > 0 ? 'dur1' : 'dur0'; if (Math.floor(q * 7) !== Math.floor(once * 7)) { p.toz(hx - 14, y0 - 40, 1); p.toz(hx + 14, y0 - 30, -1); calar.cal('firca', 1.5, 0.4); } } else if (q < 3.4) ad = q < 2.55 ? 'at0' : 'cep'; else if (q < C0 + 0.15) { ad = 'gul'; zip = Math.abs(Math.sin((q - 3.4) * 8)) * 6 * Math.exp(-(q - 3.4) * 1.6); } else { ad = q < C0 + 1.1 ? 'panik' : Math.sin(q * 7.5) > 0 ? 'at0' : 'dur0'; zip = q < C0 + 1.1 ? 26 * Math.abs(Math.sin((q - C0 - 0.15) * 12)) * Math.exp(-(q - C0) * 2.4) : 0; sx = q > T0 ? Math.sign(Math.sin((q - T0) * 6)) || 1 : sx; } if (gecti(3.4)) { calar.cal('hanimGul'); calar.muzik(null); calar.cal('bitis'); p.konfeti((m.x + hx) / 2, y0 - 70, 20, 1.3); } }
     g.setFrame(`hanim_${ad}`).setPosition(h.x, y - zip).setScale(PX * HANIM * sx, PX * HANIM).setDepth(8.6);
     // Yıldız düşer, seker; bardaklar üstüne kapanır
@@ -207,7 +210,7 @@ export class KuleCizim {
     // Son kart: havada süzülür, eline konar
     this.sonKart ??= this.s.add.image(0, 0, 'dekor', 'dusenKart').setDepth(9.6); const u = sinirla((q - 1.2) / 1.3, 0, 1); this.sonKart.setVisible(q > 1.2 && q < 2.5).setPosition(hx - yon * 20 + Math.sin(u * 8) * 36 * (1 - u), y0 - 270 + 205 * u).setAngle(Math.sin(u * 8) * 26 * (1 - u)).setScale(PX * 0.42 * Math.max(0.15, Math.abs(Math.cos(u * 7))), PX * 0.42);
     // Paşa omzuna konar
-    const P = this.pasaYer, om = { x: m.x - m.yon * 29, y: m.y - 45 }, v = yum((q - 0.7) / 0.7); if (gecti(0)) p.toz(m.x, y0, 0); const px = ara(P.x, om.x, v), py = ara(P.y, om.y, v), ucar = v < 1, c = Math.sin(t * 28); this.pasa.setVisible(true).setFrame(ucar ? (c > 0 ? 'pasa2' : 'pasa3') : Math.sin(t * 2.1) > 0.4 ? 'pasa1' : 'pasa0').setFlipX(m.yon > 0).setPosition(px, py - (ucar ? c * 2 : 0)).setAngle(0).setScale(PX * ara(0.6, 0.42, v)).setDepth(9.6);
+    const P = this.pasaBas, om = { x: m.x - m.yon * 29, y: m.y - 45 }, v = yum((q - 0.7) / 0.7); const px = ara(P.x, om.x, v), py = ara(P.y, om.y, v), ucar = v < 1, c = Math.sin(t * 28); this.pasa.setVisible(true).setFrame(ucar ? (c > 0 ? 'pasa2' : 'pasa3') : Math.sin(t * 2.1) > 0.4 ? 'pasa1' : 'pasa0').setFlipX(m.yon > 0).setPosition(px, py - (ucar ? c * 2 : 0)).setAngle(0).setScale(PX * ara(0.6, 0.42, v)).setDepth(9.6);
     // Bardaklar: gümbürtüyle iner, sonra durmadan yer değiştirir
     if (gecti(Y0)) { this.bardaklar = [0, 1, 2].map(() => this.s.add.image(0, 0, 'kule', 'bardak4').setOrigin(0.5, 256 / 262)); this.top = this.s.add.image(0, 0, 'dekor', 'yildiz').setScale(PX * 2.1).setDepth(8.4); }
     const sira = [0, 1, 2]; let n = Math.floor((q - T0) / TS); const f = yum((q - T0) / TS - n); if (q < T0) n = -1;
@@ -219,6 +222,7 @@ export class KuleCizim {
     });
     this.top?.setPosition(yer(1), y0 - 13 - ysek).setVisible(q > Y0 && q < C0 + 0.4).setAngle(q < C0 - 0.2 ? q * 260 : 0).setScale(PX * (2.1 + 0.25 * Math.sin(q * 16))).setDepth(q > C0 + 0.24 ? 0.9 : 8.4); if (q > Y0 + 0.8 && q < C0 && Math.random() < 0.25) p.at('yildiz', yer(1) + (Math.random() - 0.5) * 40, y0 - 20 - Math.random() * 30, { vy: -30, omur: 0.4, olcek: 0.35, derinlik: 8.3 });
     this.bak = q < 0.95 ? [0.4 * yon * m.yon, -0.9] : q < Y0 ? [0.95, 0] : q < C0 ? [0.4 * yon * m.yon, 0.5] : q < T0 ? [0.5, -0.8] : [Math.sin((q - T0) * 6) * 0.9, -0.5];
+    if (q > T0 && q < T0 + TAKAS.length * TS) m.yon = Math.sin((q - T0) * 6) > 0 ? 1 : -1; else if (q > T0) m.yon = yon; // bardakları gözüyle izler
     const gen = yum((q - (C0 - 0.5)) / 0.8); return { an: q > 3.4 && q < Y0 + 0.1 ? 4 : q > C0 && q < C0 + 1 ? 1 : 5, kam: { x: orta, gorus: ara(300, 470, gen), ky: y0 - ara(0.76 * 300, 0.79 * 470, gen) }, perde: PERDE };
   }
 }
