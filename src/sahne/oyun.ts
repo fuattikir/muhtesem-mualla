@@ -49,7 +49,7 @@ export class Oyun extends Phaser.Scene {
   private kusCikis = 0;
   private kusVurgu = '';
   /** 3. bölümün sonunda Eldiven'in ve şapkanın sahnedeki yeri. */
-  private final?: { ex: number; ey: number; kapa: number; z?: number; aci?: number; olcek?: number; sapka?: { x: number; y: number; a: number }; an: number; /** Kartlardan çıkarken Mualla'nın ve kameranın yeri. */ m?: { x: number; y: number; vy: number }; kam?: { x: number; gorus: number; ky: number } };
+  private final?: { oyuk?: Phaser.GameObjects.Ellipse; ex: number; ey: number; kapa: number; z?: number; aci?: number; olcek?: number; sapka?: { x: number; y: number; a: number }; an: number; /** Kartlardan çıkarken Mualla'nın ve kameranın yeri. */ m?: { x: number; y: number; vy: number }; kam?: { x: number; gorus: number; ky: number } };
   private kartlar: { g: Phaser.GameObjects.Image; i: number; x: number; y: number; t: number; vy: number; don: number }[] = [];
   private kartDus?: Phaser.GameObjects.Image;
   private ilan?: Phaser.GameObjects.Image;
@@ -493,7 +493,6 @@ export class Oyun extends Phaser.Scene {
     if (y + w !== this.kusVurgu) { this.kusVurgu = y + w; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: !!y, yazi: y || undefined, sagYazi: w || undefined }); }
   }
   private aynaAtis = 0;
-  private oyuk?: Phaser.GameObjects.Ellipse;
   /** Aynalı bölümde: ilk salonda "aynaya bak", camda "cama at", büyük aynada "aynaya at". */
   private aynaIpucu() {
     const { m, s, ayna, durum, bayrak } = this.d, A = ayna!; let y = '', w = ''; if (durum === 'bitti') return;
@@ -624,7 +623,7 @@ export class Oyun extends Phaser.Scene {
     if (this.sarkan) this.mendileTirman(dt, once); else if (this.tema.pasaFinali) this.pasaGetirir(dt, once); else if (this.kuleC) { const F = (this.final ??= { ex: 0, ey: -1e5, kapa: 0.3, an: 5 }), r = this.kuleC.bitis(this.kapanis, once, this.t); F.kam = r.kam; F.an = r.an; if (once < r.perde && this.kapanis >= r.perde) this.son.perde = Math.min(this.son.perde, this.kapanis); }
     else if (this.bardakC) { const F = (this.final ??= { ex: 0, ey: -1e5, kapa: 0.3, an: 5 }), r = this.bardakC.bitis(this.kapanis, once, this.t, dt); F.kam = r.kam; F.an = r.an; F.m = r.m; if (once < r.perde && this.kapanis >= r.perde) this.son.perde = Math.min(this.son.perde, this.kapanis); }
     else if (this.halkaC) { const sol = Math.max(0, 1 - this.kapanis / 0.6); this.gosterge.forEach((g) => g.setAlpha(sol)); this.plaka.setAlpha(sol); const F = (this.final ??= { ex: 0, ey: -1e5, kapa: 0.3, an: 5 }), r = this.halkaC.bitis(this.kapanis, once, this.t, dt); F.kam = r.kam; F.an = r.an; F.m = r.m; F.ex = r.ex; F.ey = r.el ? r.ey : -1e5; F.kapa = r.kapa; F.z = r.z; F.aci = r.aci; if (once < r.perde && this.kapanis >= r.perde) this.son.perde = Math.min(this.son.perde, this.kapanis); }
-    else if (this.aynaC) { const sol = Math.max(0, 1 - this.kapanis / 0.6); this.gosterge.forEach((g) => g.setAlpha(sol)); this.plaka.setAlpha(sol); this.oyuk ??= this.eldiven.kolsuz(); const F = (this.final ??= { ex: 0, ey: -1e5, kapa: 0.3, an: 5 }), r = this.aynaC.bitis(this.kapanis, once, this.t, dt); this.oyuk.setVisible(r.oyuk); Object.assign(F, { kam: r.kam, an: r.an, m: r.m, ex: r.ex, ey: r.el ? r.ey : -1e5, kapa: r.kapa, z: r.z, aci: r.aci, olcek: r.olcek }); if (once < r.perde && this.kapanis >= r.perde) this.son.perde = Math.min(this.son.perde, this.kapanis); }
+    else if (this.aynaC) { const sol = Math.max(0, 1 - this.kapanis / 0.6); this.gosterge.forEach((g) => g.setAlpha(sol)); this.plaka.setAlpha(sol); const F = (this.final ??= { ex: 0, ey: -1e5, kapa: 0.3, an: 5, oyuk: this.eldiven.kolsuz() }), r = this.aynaC.bitis(this.kapanis, once, this.t, dt); F.oyuk!.setVisible(r.oyuk); Object.assign(F, { kam: r.kam, an: r.an, m: r.m, ex: r.ex, ey: r.el ? r.ey : -1e5, kapa: r.kapa, z: r.z, aci: r.aci, olcek: r.olcek }); if (once < r.perde && this.kapanis >= r.perde) this.son.perde = Math.min(this.son.perde, this.kapanis); }
     if (once < 0.3 && this.kapanis >= 0.3 && !this.tema.pasaFinali && !this.kuleC && !this.bardakC && !this.halkaC && !this.aynaC) this.p.konfeti(this.d.m.x, this.d.m.y - 60, 22, 1.4);
     const k = sinirla((this.kapanis - this.son.perde) / 0.9, 0, 1), o = k * k * (3 - 2 * k), w = this.sabitEn / 2 + 16, b = this.oran;
     this.perde.forEach((p, i) => p.setVisible(k > 0).setDisplaySize(w * b, (GORUS + 2) * b).setX((i ? this.sabitEn - o * w + 2 : o * w - 2) * b));
