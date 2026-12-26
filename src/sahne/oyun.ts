@@ -499,7 +499,7 @@ export class Oyun extends Phaser.Scene {
     const { m, s, ayna, durum, bayrak } = this.d, A = ayna!; let y = '', w = ''; if (durum === 'bitti') return;
     if (durum === 'oyun' && this.giris <= 0 && !A.kilitli && !this.aynaC!.kapali) {
       if (A.no === 0 && m.x < 300) w = 'ona doğru koş'; if (A.no === 4 && m.x < A.oda!.eksen - 110) w = 'yansımana bak'; if (A.no === 5 && this.aynaC!.yanlis > 0) w = 'dolabın karşıda';
-      if (bayrak === 3 && m.yerde && m.x > 3790 && m.x < 3925) w = 'basamak aynada'; if (bayrak === 10 && m.x > 13000 && m.x < 13330) w = 'sola koş';
+      if (bayrak === 10 && m.x > 13000 && m.x < 13330) w = 'sola koş';
       const o = A.oda, cam = this.d.yerler.find((q) => q.tur === 'cam' && q.x > m.x && q.x - m.x < (o ? 190 : 230) && (!o || q.x < o.x1)); if (cam && ((!o && this.d.yakalanma > 0) || A.no === 3 || A.no === 5 || this.bosta > 2.4)) { /* yalnız ilk karşılaşmada, bir de takılana */ if (s.durum === 'basta' && m.yerde) y = o?.uclarda ? 'aynaya at' : 'camdan geçir'; else if (s.durum === 'yerde') y = o?.uclarda ? 'yer değiştir' : 'oradan çık'; }
     }
     if (y + w !== this.kusVurgu) { this.kusVurgu = y + w; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: !!y, yazi: y || undefined, sagYazi: w || undefined }); }
