@@ -3,6 +3,7 @@ import type { Yer } from '../oyun/bolum';
 import type { Dunya, Olay } from '../oyun/dunya';
 import type { KartDurum } from '../oyun/kule';
 import { KULE } from '../oyun/olcu';
+import { katSec } from '../oyun/yoldas-yeri';
 import { calar, Parcaciklar, PX, sinirla } from './ortak';
 import { PasaGezer } from './pasa';
 
@@ -90,17 +91,21 @@ export class KuleCizim {
 
   /** Bölüm başında ve yakalanınca herkes yerine döner. */
   basaAl() {
+    this.yerY = this.d.m.y; this.bekKat = 0;
     const [x, y] = this.evi(); Object.assign(this.h, { x, y, x0: x, y0: y, x1: x, y1: y, u: 1, hal: 'dur', t: 9 }); this.paso.basaAl(); this.pasaYer = { x: this.paso.x, y: this.paso.y };
     for (const q of this.doseme) q.t = -1; for (const q of this.yan) q.t = -1; this.yirtikT = -1; this.dipP = 0; this.dususT = 0;
   }
 
   private katNo() { const { d } = this, B = d.b.bayraklar; let k = 0; B.forEach((b, i) => { if (d.m.y <= b.y + 4) k = i; }); return k; }
+  /** Mualla'nın son bastığı yükseklik ve Karo Kızı'nın beklediği kat; havadayken değişmez. */
+  private yerY = 0;
+  private bekKat = 0;
   /** Karo Kızı'nın olması gereken yer: Mualla biraz tırmanınca bir üst katta onu bekler; kaçışta üç basamak önündedir. */
   private evi(): [number, number] {
-    const { d } = this, K = d.kule!, S = K.s, k = this.katNo(), B = d.b.bayraklar;
+    const { d } = this, K = d.kule!, S = K.s; if (d.m.yerde) this.yerY = d.m.y;
     if (K.evre === 'tepe') return [505, S.tepe];
-    if (K.evre === 'kacis') { const yol = [...K.kartlar.filter((q) => q.k.y <= S.kacisY).map((q): [number, number] => [q.k.x + q.k.en / 2, q.k.y]), [505, S.tepe] as [number, number]], n = yol.findIndex(([, y]) => y < d.m.y - 8); return yol[Math.min(yol.length - 1, (n < 0 ? yol.length : n) + 2)]; }
-    return S.karo[k < B.length - 1 && B[k].y - d.m.y > 120 ? k + 1 : k];
+    if (K.evre === 'kacis') { const yol = [...K.kartlar.filter((q) => q.k.y <= S.kacisY).map((q): [number, number] => [q.k.x + q.k.en / 2, q.k.y]), [505, S.tepe] as [number, number]], n = yol.findIndex(([, y]) => y < this.yerY - 8); return yol[Math.min(yol.length - 1, (n < 0 ? yol.length : n) + 2)]; }
+    this.bekKat = katSec(this.bekKat, this.yerY, d.b.bayraklar.map((b) => b.y)); return S.karo[this.bekKat];
   }
   private hal(ad: string) { this.h.hal = ad; this.h.t = 0; }
 

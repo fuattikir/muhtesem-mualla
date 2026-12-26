@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import type { Dunya } from '../oyun/dunya';
+import { tunekSec } from '../oyun/yoldas-yeri';
 import { calar, Parcaciklar, PX, sinirla } from './ortak';
 
 type Resim = Phaser.GameObjects.Image;
@@ -13,7 +14,9 @@ export class PasaGezer {
   y = 0;
   /** Durağa vardıktan sonra geçen süre; yoldayken eksi. */
   varis = -1;
-  private no = -1;
+  private no = 0;
+  /** Mualla'nın son bastığı yükseklik. */
+  private yerY = 0;
   private yol = { x0: 0, y0: 0, x1: 0, y1: 0, u: 1, sure: 1 };
   private irkildi = 9;
   private yon = 1;
@@ -23,8 +26,8 @@ export class PasaGezer {
   constructor(s: Phaser.Scene, private d: Dunya, private p: Parcaciklar, readonly g: Resim, private duraklar: PasaDurak[], /** Dikey bölümde sıra yüksekliğe göredir. */ private dikey = false) { this.kup = s.add.image(0, 0, 'bardak', 'kup1').setScale(PX * 0.5).setOrigin(0.5, 1).setDepth(8.5).setVisible(false); this.basaAl(); }
   get durak() { return this.duraklar[this.no]; }
   /** Bölüm başında ve lambaya dönünce doğrudan sıradaki durağa konar. */
-  basaAl() { this.no = this.sirada(); this.x = this.durak.x; this.y = this.durak.y - AYAK; this.yol.u = 1; this.varis = 0; this.kupT = -1; this.irkildi = 9; this.hirsiz = false; }
-  private sirada() { const { m } = this.d, i = this.duraklar.findIndex((q) => (this.dikey ? q.y < m.y - 84 : q.x > m.x + 74)); return i < 0 ? this.duraklar.length - 1 : i; }
+  basaAl() { this.yerY = this.d.m.y; this.no = 0; this.no = this.sirada(); this.x = this.durak.x; this.y = this.durak.y - AYAK; this.yol.u = 1; this.varis = 0; this.kupT = -1; this.irkildi = 9; this.hirsiz = false; }
+  private sirada() { const { m } = this.d; if (m.yerde) this.yerY = m.y; if (this.dikey) return tunekSec(this.no, this.yerY, this.duraklar.map((q) => q.y)); const i = this.duraklar.findIndex((q) => q.x > m.x + 74); return i < 0 ? this.duraklar.length - 1 : i; }
   irkil() { this.irkildi = 0; for (let i = 0; i < 4; i++) this.p.at('tuy', this.x, this.y, { vx: (Math.random() - 0.5) * 160, vy: -60 - Math.random() * 60, ag: 130, omur: 0.9, don: 240, olcek: 0.6, derinlik: 8.4 }); }
   private uc(x: number, y: number) { const u = Math.hypot(x - this.x, y - this.y); Object.assign(this.yol, { x0: this.x, y0: this.y, x1: x, y1: y, u: 0, sure: sinirla(u / 640, 0.4, 1.1) }); this.varis = -1; if (Math.abs(this.x - this.d.m.x) < 520) calar.cal('kanat', 1.15, 0.35); }
 

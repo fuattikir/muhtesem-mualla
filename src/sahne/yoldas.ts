@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import type { Dunya } from '../oyun/dunya';
+import { durakSec } from '../oyun/yoldas-yeri';
 import { calar, Parcaciklar, PX, sinirla } from './ortak';
 import { PasaGezer, type PasaDurak } from './pasa';
 
@@ -19,7 +20,7 @@ export class Yoldaslar {
   /** Paşa'nın son yeri; bitiş sahnesi buradan devralır. */
   p = { x: 0, y: 0 };
   h = { x: 0, y: 0, x0: 0, y0: 0, x1: 0, y1: 0, u: 1, sure: 0.8, sevin: 9 };
-  private durak = -1;
+  private durak = 0;
   /** Bitiş sahnesi ikisini de kendisi oynatır. */
   elle = false;
   constructor(s: Phaser.Scene, private d: Dunya, private parca: Parcaciklar, private duraklar: Durak[], pasaDuraklari: PasaDurak[]) {
@@ -29,8 +30,8 @@ export class Yoldaslar {
     this.paso = new PasaGezer(s, d, parca, this.pasa, pasaDuraklari); this.basaAl();
   }
   /** Bölüm başında ve lambaya dönünce yerlerini alırlar. */
-  basaAl() { this.durak = this.hedef(); const { x, y } = this.duraklar[this.durak]; Object.assign(this.h, { x, y, x0: x, y0: y, x1: x, y1: y, u: 1 }); this.paso.basaAl(); }
-  private hedef() { let k = 0; this.duraklar.forEach(({ x, git }, i) => { if (this.d.m.x >= (git ?? x - 210)) k = i; }); return k; }
+  basaAl() { this.durak = 0; this.durak = this.hedef(); const { x, y } = this.duraklar[this.durak]; Object.assign(this.h, { x, y, x0: x, y0: y, x1: x, y1: y, u: 1 }); this.paso.basaAl(); }
+  private hedef() { return durakSec(this.durak, this.d.m.x, this.duraklar.map(({ x, git }) => git ?? x - 210)); }
   sevindir() { this.h.sevin = 0; }
 
   ciz(t: number, dt: number) {
