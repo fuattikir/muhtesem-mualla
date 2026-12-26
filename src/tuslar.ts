@@ -1,9 +1,8 @@
 /** Bilgisayarda oynayana tuşları gösterir: girişte, oyun içinde ve duraklatma penceresinde aynı çizimle. */
-const ok = (d: string) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const TUSLAR = {
-  yuru: [`<kbd>${ok('M21 12H4m7-7-7 7 7 7')}</kbd><kbd>${ok('M3 12h17m-7-7 7 7-7 7')}</kbd>`, 'yürü'],
-  zipla: ['<kbd>Boşluk</kbd>', 'zıpla'],
-  sapka: ['<kbd>X</kbd>', 'şapka'],
+  yuru: ['<kbd>A</kbd><kbd>D</kbd>', 'yürü'],
+  zipla: ['<kbd>W</kbd>', 'zıpla'],
+  sapka: ['<kbd>Boşluk</kbd>', 'şapka'],
   duraklat: ['<kbd>Esc</kbd>', 'duraklat'],
 } as const;
 export type Tus = keyof typeof TUSLAR;

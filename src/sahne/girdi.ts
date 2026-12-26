@@ -2,9 +2,10 @@ import { BOS, type Girdi } from '../oyun/dunya';
 import { tuslariYaz, type Tus } from '../tuslar';
 
 type Ad = keyof Girdi;
+/** Asıl düzen: A D yürü, W zıpla, boşluk şapka. Oklar, X, K ve Shift de çalışır. */
 const TUSLAR: Record<string, Ad> = {
   ArrowLeft: 'sol', KeyA: 'sol', ArrowRight: 'sag', KeyD: 'sag',
-  Space: 'zipla', ArrowUp: 'zipla', KeyW: 'zipla', KeyX: 'sapka', KeyK: 'sapka', ShiftLeft: 'sapka', ShiftRight: 'sapka',
+  KeyW: 'zipla', ArrowUp: 'zipla', Space: 'sapka', KeyX: 'sapka', KeyK: 'sapka', ShiftLeft: 'sapka', ShiftRight: 'sapka',
 };
 
 /** Klavye ve dokunmatik düğmeleri tek bir girdide toplar. */
