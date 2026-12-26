@@ -1,15 +1,21 @@
 import { yer as y, type Bolum, type Engel } from './bolum';
 
 const baca = (x: number, ust: number): Engel => ({ x, y: ust, en: 62, tur: 'baca' }), kafes = (x: number, alt: number): Engel => ({ x, y: alt, en: 64, tur: 'kafes' });
-/** Engellerin arasından geçen güvenli yola susam serper. */
-function susamla(engeller: Engel[], x0: number, x1: number): [number, number][] {
+/** Engellerin arasından geçen güvenli yol. */
+function guvenliYol(engeller: Engel[], x0: number, x1: number): (x: number) => number {
   const kapi = [...new Set(engeller.map((e) => e.x))].map((x) => { const b = engeller.find((e) => e.x === x && e.tur === 'baca'), k = engeller.find((e) => e.x === x && e.tur === 'kafes'); return { x: x + 31, y: b && k ? (b.y + k.y) / 2 + 14 : b ? b.y - 76 : k!.y + 112 }; });
-  const n = [{ x: x0, y: 200 }, ...kapi, { x: x1, y: 190 }], c: [number, number][] = [];
-  for (let x = x0 + 120; x < x1 - 60; x += 48) { const i = n.findIndex((q) => q.x > x), a = n[i - 1], b = n[i], u = (x - a.x) / (b.x - a.x), e = u * u * (3 - 2 * u); c.push([x, a.y + (b.y - a.y) * e - 22]); }
+  const n = [{ x: x0, y: 200 }, ...kapi, { x: x1, y: 190 }];
+  return (x) => { const i = n.findIndex((q) => q.x > x), a = n[i - 1], b = n[i], u = (x - a.x) / (b.x - a.x), e = u * u * (3 - 2 * u); return a.y + (b.y - a.y) * e - 22; };
+}
+/** Yola susam serper; harfin çevresini boş bırakır ki harf tanelerin arasında kaybolmasın. */
+function susamla(yol: (x: number) => number, x0: number, x1: number, harfX: number): [number, number][] {
+  const c: [number, number][] = [];
+  for (let x = x0 + 120; x < x1 - 60; x += 48) if (Math.hypot(x - harfX, yol(x) - yol(harfX)) > 66) c.push([x, yol(x)]);
   return c;
 }
 const UCUS1 = [baca(6990, 250), kafes(7300, 140), baca(7600, 215), kafes(7900, 118), baca(7900, 330), baca(8210, 205)];
 const UCUS2 = [baca(9700, 245), kafes(9985, 150), baca(10245, 210), kafes(10510, 180), kafes(10770, 100), baca(10770, 308), baca(11030, 195), kafes(11285, 160), baca(11500, 240)];
+const YOL1 = guvenliYol(UCUS1, 6590, 8650), YOL2 = guvenliYol(UCUS2, 9300, 11650), HARF1 = 7690, HARF2 = 10320;
 
 export const BOLUM3: Bolum = {
   en: 12300,
@@ -42,14 +48,14 @@ export const BOLUM3: Bolum = {
   ],
   simitler: [{ x: 4040, y: 340, hedef: { x: 4600, y: 142 } }],
   ucuslar: [
-    { x1: 8650, tavan: 58, taban: 352, engeller: UCUS1, susam: susamla(UCUS1, 6590, 8650) },
-    { x1: 11650, tavan: 58, taban: 352, kovala: true, engeller: UCUS2, susam: susamla(UCUS2, 9300, 11650) },
+    { x1: 8650, tavan: 58, taban: 352, engeller: UCUS1, susam: susamla(YOL1, 6590, 8650, HARF1) },
+    { x1: 11650, tavan: 58, taban: 352, kovala: true, engeller: UCUS2, susam: susamla(YOL2, 9300, 11650, HARF2) },
   ],
   havuzlar: [{ x: 4980, en: 200, golge: 0.2 }, { x: 5300, en: 200, golge: 0.2 }],
   bayraklar: [{ x: 80, y: 460 }, { x: 960, y: 240 }, { x: 2040, y: 300 }, { x: 2820, y: 330 }, { x: 3760, y: 430 }, { x: 4760, y: 440 }, { x: 5760, y: 440 }, { x: 8730, y: 330 }],
   harfler: [
     { harf: 'M', x: 420, y: 362 }, { harf: 'U', x: 1700, y: 189 }, { harf: 'A', x: 2700, y: 22 },
-    { harf: 'L', x: 5400, y: 352 }, { harf: 'L', x: 7760, y: 146 }, { harf: 'A', x: 10390, y: 190 },
+    { harf: 'L', x: 5400, y: 352 }, { harf: 'L', x: HARF1, y: YOL1(HARF1), madalya: true }, { harf: 'A', x: HARF2, y: YOL2(HARF2), madalya: true },
   ],
   kacis: 1e6, // Eldiven ikinci uçuşta gelir
   kovala: { hiz: 87, enUzak: 330, yetis: 470, ucar: true, geri: 340 }, // tünekte nişan alacak kadar vakit bırakır

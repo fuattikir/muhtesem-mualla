@@ -72,6 +72,8 @@ export class Oyun extends Phaser.Scene {
   private makara?: Phaser.GameObjects.Image;
   private ipler!: Phaser.GameObjects.Rectangle[];
   private harfler: Phaser.GameObjects.Image[] = [];
+  /** Uçuştaki harflerin arkasında dönen ışık; harflerle aynı sırada. */
+  private hareler: (Phaser.GameObjects.Image | undefined)[] = [];
   private gosterge: Phaser.GameObjects.Image[] = [];
   private lambalar: Phaser.GameObjects.Image[] = [];
   private donus?: { x: number; y: number; t: number };
@@ -126,7 +128,7 @@ export class Oyun extends Phaser.Scene {
     const kayit = secim.devam && i.bolum === this.no ? i : { bayrak: 0, harfler: [] as boolean[] }, B = numara(this.no).bolum;
     this.makara = this.ilan = this.sarkan = undefined; this.son = { vardi: -1, cekis: 0, tirman: 0, perde: 1.5 }; this.ilanYeni = this.kayiyordu = this.tutVurgu = false; this.sekme = 0; this.okunuyor = this.yaziyor = false; this.egik = 0;
     this.d = new Dunya(B, kayit); this.t = 0; this.yol = 0; this.kapanis = 0; this.sarsinti = 0; this.giris = kayit.bayrak ? 0 : BAGLAMA; this.bitisGosterildi = false; this.yerY = this.d.m.y; this.gorus = TABAN; this.kadraj = { gorus: TABAN, ky: 0, genis: false };
-    this.harfler = []; this.gosterge = []; this.lambalar = []; this.isiklar = []; this.pasaVy = 0; this.donus = undefined; this.kovalaGiris = this.pasaUctu = false; this.cikisSayisi = kayit.bayrak ? 2 : 0;
+    this.harfler = []; this.hareler = []; this.gosterge = []; this.lambalar = []; this.isiklar = []; this.pasaVy = 0; this.donus = undefined; this.kovalaGiris = this.pasaUctu = false; this.cikisSayisi = kayit.bayrak ? 2 : 0;
     this.arka = new Arka(this); this.p = new Parcaciklar(this);
     const im = (x: number, y: number, k: string, ox = 0, oy = 0) => this.add.image(x, y, 'dekor', k).setOrigin(ox, oy).setScale(PX);
 
@@ -158,7 +160,7 @@ export class Oyun extends Phaser.Scene {
     if (this.tema.mendil) { this.sarkan = new SarkanMendil(this, this.tema.mendil.x, this.tema.mendil.y); this.son.perde = 99; }
     if (this.tema.ilan) this.ilan = im(this.tema.ilan.x, this.tema.ilan.y + 3, 'ilan0', 0.5, 1).setDepth(4);
     B.bayraklar.forEach((b, i) => { if (i) this.lambalar.push(im(b.x, b.y + 2, 'lamba0', 0.5, 50 / 56).setDepth(4)); });
-    B.harfler.forEach((h) => this.harfler.push(im(h.x, h.y, `harf_${h.harf}`, 0.5, 0.5).setDepth(5)));
+    B.harfler.forEach((h) => { this.hareler.push(h.madalya ? im(h.x, h.y, 'hare', 0.5, 0.5).setDepth(5.15) : undefined); this.harfler.push(im(h.x, h.y, h.madalya ? `madalya_${h.harf}0` : `harf_${h.harf}`, 0.5, 0.5).setDepth(h.madalya ? 5.2 : 5)); });
     this.pasa = im(this.tema.pasa?.x ?? -9999, this.tema.pasa?.y ?? 0, 'pasa0', 0.44, 75 / 80).setScale(PX * 0.62).setDepth(5);
 
     this.golge = im(0, 0, 'golge', 0.5, 0.5).setDepth(6).setVisible(false);
@@ -231,7 +233,7 @@ export class Oyun extends Phaser.Scene {
       case 'kovala': this.kovalaGiris = true; this.sarsinti = 0.35; break;
       case 'dogdu': this.sekme = 0; this.donus = undefined; this.kovalaGiris = false; break;
       case 'sapkaKondu': this.p.toz(s.x - 10, s.y, 1); this.p.toz(s.x + 10, s.y, -1); break;
-      case 'harf': { if (!this.bot) defter.harf(this.no, this.d.harfler); const i = this.harfler.findIndex((h, j) => this.d.harfler[j] && h.visible); if (i >= 0) { const h = this.harfler[i]; h.setVisible(false); this.p.konfeti(h.x, h.y, 7, 0.8); this.gosterge[i].setFrame(`harf_${this.d.b.harfler[i].harf}`).setData('buyu', 1.8); } break; }
+      case 'harf': { if (!this.bot) defter.harf(this.no, this.d.harfler); const i = this.harfler.findIndex((h, j) => this.d.harfler[j] && h.visible); if (i >= 0) { const h = this.harfler[i]; h.setVisible(false); this.p.konfeti(h.x, h.y, this.hareler[i] ? 16 : 7, this.hareler[i] ? 1.1 : 0.8); this.gosterge[i].setFrame(`harf_${this.d.b.harfler[i].harf}`).setData('buyu', 1.8); } break; }
       case 'bayrak': { const l = this.lambaYak(this.d.bayrak - 1); if (!this.bot) { defter.lamba(this.no, this.d.bayrak, this.d.harfler); this.kaydedildi(l.x, l.y - 122); } this.p.at('yildiz', l.x, l.y - 34, { vy: -40, omur: 0.6, don: 200 }); break; }
       case 'elIndi': case 'elBuldu': this.sarsinti = 0.2; for (const x of [-34, 0, 34]) this.p.toz(e.x + x, e.y, -Math.sign(x)); break;
       case 'irkildi': this.p.konfeti(e.x, e.y - 40, 6); break;
@@ -384,7 +386,9 @@ export class Oyun extends Phaser.Scene {
 
     // Dekor
     const mk = d.yerler.find((q) => q.tur === 'hareketli'); if (mk && this.makara) { this.makara.x = mk.x - 4; this.ipler.forEach((r, i) => r.setPosition(mk.x + (i ? 98 : 12), mk.y - 180)); }
-    this.harfler.forEach((h, i) => { h.y = d.b.harfler[i].y + Math.sin(t * 2.4 + i) * 3.5; h.angle = Math.sin(t * 1.7 + i) * 4; });
+    this.harfler.forEach((h, i) => { h.y = d.b.harfler[i].y + Math.sin(t * 2.4 + i) * 3.5; h.angle = Math.sin(t * 1.7 + i) * 4;
+      const hare = this.hareler[i]; if (!hare) return;
+      hare.setVisible(h.visible).setPosition(h.x, h.y).setAngle(t * 26).setScale(PX * (1 + 0.1 * Math.sin(t * 5))); h.setFrame(`madalya_${d.b.harfler[i].harf}${Math.floor(t * 4) % 2}`).setScale(PX * (1 + 0.05 * Math.sin(t * 5))); });
     this.gosterge.forEach((g) => { const o = this.oran, b = (g.getData('buyu') ?? 0.8) as number; g.setData('buyu', b + (0.8 - b) * (1 - Math.exp(-dt * 7))).setScale(PX * b * o).setPosition(g.getData('x') * o, g.getData('y') * o); });
     this.plaka.setScale(this.oran).setPosition(this.gosterge[0].x, this.gosterge[0].y);
     if (s.durum !== 'basta') { this.sonSapka = { x: s.x, y: s.y }; this.sapkaYerde = s.durum !== 'ucuyor' && s.durum !== 'kusta'; this.donus = undefined; }
