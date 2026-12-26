@@ -186,13 +186,14 @@ export function* bardakla(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.
       while (oyunda() && m.y > 180) { if (m.x > 5290) yield* git(5230); yield* giris(); yield* suz(5696); if (B.icinde) { while (oyunda() && B.icinde) yield BOS; yield* suz(6100); } yield* dur(tepki()); }
       yield* kos(6570);
     },
-    function* () { while (oyunda() && m.y > 200) { yield* dur(tepki() * 0.5); yield* gir(); } yield* git(7315); yield { ...SAG, zipla: true }; while (oyunda() && !m.yerde) yield { ...BOS, zipla: true, sag: m.x < 7362 }; yield* fincanla(7396); yield* kos(8220); },
+    function* () { while (oyunda() && m.y > 200) { yield* dur(tepki() * 0.5); yield* gir(); } yield* git(7315); yield { ...SAG, zipla: true }; while (oyunda() && !m.yerde) yield { ...BOS, zipla: true, sag: m.x < 7362 }; yield* fincanla(7436); yield* kos(8220); },
     function* () { // fırlarken havada şapka at, karşı rafın üstündeyken çık
       yield* giris(); for (let u = 0, s = 0.08 + tepki(); u < s && oyunda(); u += 1 / 120) yield SAG; yield { ...SAG, sapka: true }; yield SAG;
       for (let g = tepki() * 0.6; oyunda() && !m.yerde && d.s.durum !== 'basta'; ) { const hazir = d.s.durum === 'yerde' || d.s.x > 9250 || m.y > 560; if (hazir && (g -= 1 / 120) <= 0) { yield { ...SAG, sapka: true }; break; } yield SAG; }
       while (oyunda() && !m.yerde) yield SAG; yield* kos(9350);
     },
-    function* () { yield* engel(9700); yield* gir(); for (const x of [10630, 10800]) yield* engel(x); yield* gir(); yield* kos(11352 + sasma(0.7)); if (m.yerde) yield* zipla(); yield* kos(11615); yield* dal(11760); yield* kos(12650); },
+    function* () { yield* engel(9700); yield* gir(); yield* kos(10530); },
+    function* () { for (const x of [10630, 10800]) yield* engel(x); yield* gir(); yield* kos(11615); yield* dal(11770); yield* kos(12650); },
     function* () { yield* bul(1); },
   ];
   while (d.durum !== 'bitti') { if (!oyunda()) { yield BOS; continue; } const n = d.bayrak; yield* adim[n](); while (oyunda() && !m.yerde) yield SAG; if (oyunda() && d.bayrak === n) { yield { ...SAG }; } }

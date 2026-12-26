@@ -360,7 +360,7 @@ export class Dunya {
   private kovala() {
     const e = this.e, s = this.s, m = this.m;
     if (m.x > (this.b.kacisSonu ?? 1e9) && m.yerde) return this.el('cekilir', 'irkildi');
-    if (this.bardak.icinde) return;
+    if (this.bardak.icinde || (e.durum === 'kovala' && e.t < (this.b.kovala?.nefes ?? 0))) return;
     if (e.durum === 'oyalanir') { if (e.t >= EL.oyalanir) { this.sapkaDon(); this.el('kovala'); } return; }
     const hedef = this.hedef, { hiz, enUzak, yetis, ucar } = this.b.kovala ?? { hiz: EL.kovalaHizi, enUzak: EL.kovalaEnUzak, yetis: EL.yetisHizi, ucar: false }, zemin = this.zeminde(e.x), yer = zemin < 900 ? zemin : ucar ? Math.min(560, m.y + 60) : 900; if (yer < 900) e.y = yaklas(e.y, yer, 700 * ADIM);
     // Mualla'nın ensesinden ayrılmaz; ama şapka başka yerdeyse şapkaya gider, sonra hızla yetişir.

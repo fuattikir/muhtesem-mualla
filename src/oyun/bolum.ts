@@ -47,7 +47,7 @@ export interface Bolum {
   harfler: { harf: string; x: number; y: number; postaci?: boolean; /** Yalnızca kuleden düşerken görünür. */ dususte?: boolean }[];
   kacis: number;
   /** Kaçışta Eldiven'in hızı ve en çok ne kadar geride kalabileceği. */
-  kovala?: { hiz: number; enUzak: number; yetis: number; ucar?: boolean; geri?: number; /** Mualla birden uzaklaşınca Eldiven en çok bu kadar geride belirir. */ isinla?: number };
+  kovala?: { hiz: number; enUzak: number; yetis: number; ucar?: boolean; geri?: number; /** Mualla birden uzaklaşınca Eldiven en çok bu kadar geride belirir. */ isinla?: number; /** Kaçış başlarken ve lambadan sürdürünce Eldiven'in beklediği süre. */ nefes?: number };
   bitis: number;
   gecisler: Gecis[];
 }

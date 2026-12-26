@@ -18,6 +18,7 @@ export function izlenen(d: Dunya): { x: number; y: number } | undefined {
   if (d.durum !== 'oyun') return undefined;
   if (d.ucus.aktif) return undefined;
   // Şapka bir fincandan geçip uzağa gittiyse nereye çıktığı görünür.
+  if (d.b.bardaklar && d.m.yerde && d.s.durum === 'basta' && d.e.durum !== 'kovala' && Math.abs(d.m.vx) < 60) { const f = d.bardak.liste.find((q) => q.b.tur === 'fincan' && q.b.yon === 'sol' && q.x - d.m.x > 40 && q.x - d.m.x < 330 && Math.abs(q.y - d.m.y) < 90); if (f) return d.bardak.liste[f.b.es]; }
   if (d.b.bardaklar) return d.m.yerde && (d.s.durum === 'yerde' || d.s.durum === 'ucuyor') && Math.abs(d.s.x - d.m.x) > 380 ? d.s : undefined;
   const simit = d.kus.simitler.find((q) => q.durum === 'ucuyor'); if (simit) return simit;
   return d.s.durum === 'kusta' ? d.s : undefined;

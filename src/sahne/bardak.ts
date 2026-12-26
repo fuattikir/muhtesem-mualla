@@ -6,7 +6,7 @@ import { calar, Parcaciklar, PX, sinirla } from './ortak';
 import { ara, HANIM, Yoldaslar, yum } from './yoldas';
 
 type Resim = Phaser.GameObjects.Image;
-interface BardakResim { q: BardakDurum; ic?: Resim; dis: Resim; ip?: Phaser.GameObjects.Rectangle[]; buhar: number }
+interface BardakResim { q: BardakDurum; ic?: Resim; dis: Resim; ip?: Phaser.GameObjects.Rectangle[]; buhar: number; haberdi?: boolean }
 
 /** 5. bölüm: çinili kahvehane, eş bardaklar, "bul karayı" masaları ve son bardağın altındaki. Kurallara dokunmaz. */
 export class BardakCizim {
@@ -38,11 +38,18 @@ export class BardakCizim {
       else { const ters = b.yon === 'sag'; ic = im(`yatikIc${r}`, 3).setOrigin(ters ? 1 - 20 / 44 : 20 / 44, 108 / 120).setFlipX(ters); dis = im(`yatik${r}`, 9.3).setOrigin(ters ? 1 - 20 / 150 : 20 / 150, 108 / 120).setFlipX(ters); }
       return { q, ic, dis, ip, buhar: Math.random() };
     });
+    for (const { b } of d.bardak.liste) if (b.gezer) this.kordon(b, b.gezer);
     this.masalar = d.bardak.oyunlar.map((q) => ({ q, g: [0, 1, 2].map(() => im(`kapali${q.o.cikis === undefined ? 1 : d.b.bardaklar![q.o.cikis].renk}`, 4).setOrigin(0.5, 133 / 137)), yildiz: im('yildiz', 3.6, 'dekor').setVisible(false) }));
     for (const [x, y, ad, k, ters] of [[560, 440, 'lokum', 1, false], [1160, 210, 'degirmen', 0.95, false], [2210, 140, 'lokum', 0.8, true], [3400, 440, 'caydanlik', 1.05, false], [4700, 200, 'cayDev', 1, false], [4940, 200, 'caydanlik', 0.8, true], [5150, 440, 'degirmen', 1, true], [6240, 170, 'lokum', 0.9, false], [6880, 440, 'cayDev', 0.95, false], [8140, 300, 'degirmen', 0.9, false], [9480, 300, 'caydanlik', 0.9, false], [12570, 440, 'lokum', 1, true], [13480, 440, 'caydanlik', 1.15, true], [13360, 440, 'cayDev', 1, false]] as [number, number, string, number, boolean][]) im(ad, 0.6).setOrigin(0.5, 1).setPosition(x, y + 2).setScale(PX * k).setFlipX(ters).setTint(0x93a9ae);
     this.banyo = im('pasaBanyo', 8.7).setOrigin(0.5, 106 / 112).setPosition(4810, 201).setScale(PX * 0.95).setVisible(false);
     for (let x = 260, i = 0; x < B.en + 900; x += 620 + (i % 3) * 110, i++) this.kandiller.push({ g: im('kandil', -20).setOrigin(0.5, 0.02).setScale(PX * (0.9 + (i % 3) * 0.16)), x, faz: i * 1.9 });
     this.yoldas = new Yoldaslar(s, d, p, [{ x: 500, y: 440 }, { x: 1090, y: 210, git: 300, gecit: [[650, 440], [926, 210]] }, { x: 2010, y: 140 }, { x: 3560, y: 440 }, { x: 4590, y: 200, yuz: 'cay' }, { x: 5190, y: 440 }, { x: 6150, y: 170 }, { x: 6800, y: 440 }, { x: 7260, y: 170 }, { x: 8300, y: 300 }, { x: 9440, y: 300 }, { x: 12700, y: 440 }]);
+  }
+  /** Yer değiştiren bardağın üstünde gidip geldiği püsküllü kordon. */
+  private kordon(b: { x: number; y: number }, g: { x: number; y: number }) {
+    const c = this.s.add.graphics().setDepth(2.2), N = 26, P = Array.from({ length: N + 1 }, (_, i) => { const u = i / N; return { x: ara(b.x - 60, g.x - 60, u), y: ara(b.y - 48, g.y - 48, u) - 34 * Math.sin(Math.PI * u) }; });
+    for (const [w, r] of [[5.5, 0x151d38], [3, 0xe9b23c]]) { c.lineStyle(w, r, 1).beginPath().moveTo(P[0].x, P[0].y); for (const p of P) c.lineTo(p.x, p.y); c.strokePath(); }
+    for (let i = 2; i < N; i += 2) c.fillStyle(0x151d38, 1).fillCircle(P[i].x, P[i].y, 5).fillStyle(0xfbf7ec, 1).fillCircle(P[i].x, P[i].y, 3.2);
   }
   private banyo: Resim;
   private banyoP = 0;
@@ -69,10 +76,11 @@ export class BardakCizim {
     for (const b of this.bardaklar) {
       const { q, ic, dis, ip } = b, v = gor(q.x); dis.setVisible(v); ic?.setVisible(v); ip?.forEach((g) => g.setVisible(v)); if (!v) continue;
       // Yutunca ve çıkarınca lastik gibi esner.
-      const w = q.t < 0.7 ? 0.17 * Math.sin(q.t * 27) * Math.exp(-q.t * 6.5) : 0, yatik = q.b.yon === 'sol' || q.b.yon === 'sag', sx = 1 + (yatik ? -w : w), sy = 1 + (yatik ? w : -w), haber = q.haber ? Math.sin(t * 58) * 5.5 : 0, aci = haber + (q.kayar ? Math.sin(q.kayar * Math.PI) * -7 : 0) + (ip ? Math.sin(t * 1.4 + q.x) * 2.2 : 0), sek = q.kayar ? -34 * Math.sin(Math.PI * q.kayar) : q.haber ? -4 * Math.abs(Math.sin(t * 29)) : 0;
+      const w = q.t < 0.7 ? 0.17 * Math.sin(q.t * 27) * Math.exp(-q.t * 6.5) : 0, yatik = q.b.yon === 'sol' || q.b.yon === 'sag', sx = 1 + (yatik ? -w : w), sy = 1 + (yatik ? w : -w), haber = q.haber ? Math.sin(t * 40) * 6 : 0, aci = haber + (q.kayar ? Math.sin(q.kayar * Math.PI) * -7 : 0) + (ip ? Math.sin(t * 1.4 + q.x) * 2.2 : 0), sek = q.kayar ? -34 * Math.sin(Math.PI * q.kayar) : q.haber ? -15 * Math.abs(Math.sin(((BARDAK.haber - (q.kalan ?? 0)) / BARDAK.haber) * Math.PI * 2)) : 0;
       // Askılı tepsi, bardak yutunca ya da çıkarınca çöker ve sallanır.
       const T = this.tepsiler.find((z) => Math.abs(z.x - q.x) < 20 && z.y > q.y && z.y - q.y < 60); let tx = 0, ty = 0; if (T) { const u = q.t; ty = u < 2.5 ? 15 * Math.exp(-u * 2.6) * Math.cos(u * 11) * Math.min(1, u * 14) : 0; const ta = Math.sin(t * 1.1 + T.x) * 1.8 + (u < 3 ? 7 * Math.exp(-u * 1.5) * Math.sin(u * 5.5) : 0); tx = -Math.sin(Phaser.Math.DegToRad(ta)) * 106; T.g.setPosition(T.x, T.y - 103 + ty).setAngle(ta).setVisible(true); }
       for (const g of [ic, dis]) g?.setPosition(q.x + tx, q.y + sek + ty).setScale(PX * sx, PX * sy).setAngle(aci);
+      if (q.haber && !b.haberdi && Math.abs(q.x - m.x) < 620) { calar.cal('bardakKaydi', 1.5, 0.6); this.p.toz(q.x - 60, q.y, 1); this.p.toz(q.x, q.y, -1); } b.haberdi = q.haber;
       // Çıkılacak bardak hafif hafif tüter.
       const es = d.bardak.liste[q.b.es], yakin = Math.abs(es.x - m.x) < 420 && Math.abs(es.y - m.y) < 260; if ((b.buhar -= dt) < 0) { b.buhar = yakin ? 0.22 : 0.9; const f = q.b.tur === 'fincan' ? 0.5 : 1, yx = q.b.yon === 'sag' ? 1 : q.b.yon === 'sol' ? -1 : q.b.yon === 'capraz' ? 0.7 : 0; this.p.at('duman1', q.x + yx * 10 + (yx ? 0 : (Math.random() - 0.5) * 40 * f), q.y - (yatik ? (f === 1 ? 50 : 24) : 4), { vx: yx * 34, vy: yx && yx !== 0.7 ? -14 : -38, omur: 0.7, olcek: 0.2 * f + 0.06, buyu: 0.9, derinlik: 2.9 }); }
     }

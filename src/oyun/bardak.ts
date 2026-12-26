@@ -4,7 +4,7 @@ import { ADIM, BARDAK, BOY, EN } from './olcu';
 
 const YARI = EN / 2;
 /** Bardağın o anki yeri: yer değiştirenler kayarken aradadır. */
-export interface BardakDurum { b: Bardak; x: number; y: number; kayar: number; /** Kaymaya hazırlanıyor: titrer. */ haber?: boolean; /** Az önce birini yuttu ya da çıkardı: 0'dan büyüyen süre. */ t: number }
+export interface BardakDurum { b: Bardak; x: number; y: number; kayar: number; /** Kaymaya hazırlanıyor: hoplar; kalan: kaymasına kalan süre. */ haber?: boolean; kalan?: number; /** Az önce birini yuttu ya da çıkardı: 0'dan büyüyen süre. */ t: number }
 export type OyunHali = 'bekler' | 'goster' | 'karistir' | 'sec' | 'yanlis' | 'dogru';
 export interface OyunDurum { o: BulKarayi; hal: OyunHali; t: number; /** Yıldızın altında olduğu bardak ve bardakların sırası. */ yildiz: number; sira: number[]; takas: [number, number]; n: number; secilen: number; deneme: number }
 
@@ -33,7 +33,7 @@ export class Bardaklar {
     for (const q of this.liste) {
       q.t += ADIM; const g = q.b.gezer; if (!g) continue;
       const tur = g.dur + BARDAK.kayma, p = d.t % (2 * tur), u = p < g.dur ? 0 : p < tur ? (p - g.dur) / BARDAK.kayma : p < tur + g.dur ? 1 : 1 - (p - tur - g.dur) / BARDAK.kayma, e = u * u * (3 - 2 * u);
-      q.kayar = u > 0 && u < 1 ? u : 0; q.haber = !q.kayar && p % tur > g.dur - BARDAK.haber; q.x = q.b.x + (g.x - q.b.x) * e; q.y = q.b.y + (g.y - q.b.y) * e;
+      q.kayar = u > 0 && u < 1 ? u : 0; q.kalan = g.dur - (p % tur); q.haber = !q.kayar && q.kalan > 0 && q.kalan < BARDAK.haber; q.x = q.b.x + (g.x - q.b.x) * e; q.y = q.b.y + (g.y - q.b.y) * e;
     }
     this.oyunlar.forEach((q) => this.oyna(q));
     if (this.icinde) { this.icinde.t += ADIM; if (this.icinde.t >= BARDAK.gecis && !this.liste[this.icinde.cikan].kayar) this.cikar(); return; } // eşi kayıyorsa durmasını içeride bekler
@@ -41,7 +41,7 @@ export class Bardaklar {
     if (this.bekle > 0 || d.durum !== 'oyun') return;
     for (const [i, q] of this.liste.entries()) {
       if (q.b.tur === 'fincan' || q.kayar || q.b.yon === 'capraz') continue; const { x, y } = q; let hiz = -1;
-      if (q.b.yon === 'sol' || q.b.yon === 'sag') { const k = q.b.yon === 'sol' ? 1 : -1, on = (m.x - x) * k + YARI; if (m.vx * k > 20 && on > -4 && on < 26 && m.y > y - BARDAK.agiz + BOY - 6 && m.y < y + 6) hiz = Math.abs(m.vx); }
+      if (q.b.yon === 'sol' || q.b.yon === 'sag') { const k = q.b.yon === 'sol' ? 1 : -1, on = (m.x - x) * k + YARI; if (m.vx * k > 20 && on > -4 && on < 26 && m.y > y - BARDAK.agiz + BOY - 32 && m.y < y + 6) hiz = Math.abs(m.vx); }
       else if (q.b.yon === 'yukari' && m.vy >= 0 && m.y <= y + 3 && m.y + m.vy * ADIM >= y - 1.5 && Math.abs(m.x - x) <= BARDAK.yari) hiz = m.vy;
       if (hiz < 0) continue;
       this.icinde = { giren: i, cikan: q.b.es, t: 0, hiz }; q.t = 0; m.vx = m.vy = 0; d.duyur('bardagaGirdi'); return;

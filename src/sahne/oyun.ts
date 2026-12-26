@@ -501,7 +501,8 @@ export class Oyun extends Phaser.Scene {
     else if (m.y > this.yerY) this.yerY = Math.min(m.y, 560); else if (m.y < this.yerY - 100) this.yerY = m.y + 100;
     // Şapka kuştayken kamera kuşu izler, ikisi de görünsün diye açılır.
     const iz = izlenen(d), h = iz ?? m, kusta = !!iz, odakX = kusta ? m.x + (h.x - m.x) * 0.62 : m.x; if (kusta) this.kadraj = { gorus: Math.min(500, 420 + Math.abs(h.x - m.x) * 0.16), ky: Math.min((m.yerde ? Math.min(m.y, h.y + 190) : h.y + 120) - 300, DIP - 440), genis: true };
-    if (b.gorus) { const hizli = !m.yerde && Math.abs(m.vx) > 420, masa = d.bardak.oyunlar.some((q) => q.hal !== 'bekler' && q.hal !== 'dogru'); this.kadraj = { ...this.kadraj, gorus: Math.max(this.kadraj.gorus, hizli ? 500 : masa ? 400 : b.gorus) }; const es = m.yerde || this.esVar ? esKadraj(d) : undefined; this.esVar = !!es; if (es && !masa && d.e.durum !== 'kovala') this.kadraj = es; }
+    if (kusta && b.bardaklar) { const g = Math.min(540, Math.max(500, Math.abs(h.x - m.x) * 0.66)); this.kadraj = { gorus: g, ky: Math.min(Math.max(m.y, h.y) - 0.6 * g, DIP - g), genis: true }; } // şapkanın çıkacağı yer düğmelerin üstünde kalır
+    else if (b.gorus) { const hizli = !m.yerde && Math.abs(m.vx) > 420, masa = d.bardak.oyunlar.some((q) => q.hal !== 'bekler' && q.hal !== 'dogru'); this.kadraj = { ...this.kadraj, gorus: Math.max(this.kadraj.gorus, hizli ? 500 : masa ? 400 : b.gorus) }; const es = m.yerde || this.esVar ? esKadraj(d) : undefined; this.esVar = !!es; if (es && !masa && d.e.durum !== 'kovala') this.kadraj = es; }
     const uc = d.ucus.aktif; if (uc) this.kadraj = { gorus: 430, ky: -14, genis: true };
     const kam = this.final?.kam; if (this.final) this.kadraj = { gorus: kam?.gorus ?? 325, ky: kam?.ky ?? m.y - 0.78 * 325, genis: true }; // bitişte yaklaşır
     const hg = this.kadraj.gorus; this.gorus = dt >= 1 ? hg : this.gorus + (hg - this.gorus) * (1 - Math.exp(-dt * (hg > this.gorus ? 3 : 1.5)));

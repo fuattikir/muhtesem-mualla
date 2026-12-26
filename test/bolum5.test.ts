@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BOLUM5 } from '../src/oyun/bolum5';
 import { bardakla, oyna, type Beceri } from '../src/oyun/bot';
 import { BOS, Dunya, type Girdi } from '../src/oyun/dunya';
+import { kacan, type Insan } from '../src/oyun/insan';
 import { izlenen } from '../src/oyun/kamera';
 import { KOSU } from '../src/oyun/olcu';
 
@@ -26,7 +27,7 @@ describe('5. bölüm', () => {
     expect(uc(140)).toBeGreaterThan(uc(400) + 100);
   });
   it('fincana Mualla sığmaz, şapka sığar', () => { const d = baslat(1); Object.assign(d.m, { x: 1200 }); expect(kos(d, 1, { sag: true })).not.toContain('bardagaGirdi'); const e = baslat(1); Object.assign(e.m, { x: 1130, yon: 1 }); kos(e, 1 / 120, { sapka: true }); const o = kos(e, 2); expect(o).toContain('sapkaGecti'); expect(e.s.durum).toBe('yerde'); expect(e.s.y).toBe(140); expect(Math.abs(e.s.x - 1890)).toBeGreaterThan(34); });
-  it('şapka fincandan geçince kamera çıktığı yeri gösterir', () => { const e = baslat(1); Object.assign(e.m, { x: 1130, yon: 1 }); expect(izlenen(e)).toBeUndefined(); kos(e, 1 / 120, { sapka: true }); kos(e, 1.8); expect(izlenen(e)?.x).toBeGreaterThan(1800); });
+  it('şapka fincandan geçince kamera çıktığı yeri gösterir; atmadan önce de hedefi gösterir', () => { const e = baslat(1); Object.assign(e.m, { x: 1130, yon: 1 }); expect(izlenen(e)?.x).toBe(1890); kos(e, 1 / 120, { sapka: true }); kos(e, 1.8); expect(izlenen(e)?.x).toBeGreaterThan(1800); });
   it('yer değiştiren bardak iki yerden birine çıkarır, kayarken içeride bekletir', () => { const y = new Set<number>(); for (let n = 0; n < 24; n++) { const d = baslat(6); kos(d, n * 0.15); Object.assign(d.m, { x: 7000 }); for (let i = 0; i < 240; i++) { d.adim({ ...BOS, sag: true }); if (d.al().includes('bardaktanCikti')) { y.add(Math.round(d.m.y)); break; } } } expect([...y].sort((a, b) => a - b)).toEqual([166, 436]); });
   describe('bul karayı', () => {
     const masada = () => { const d = baslat(3), q = d.bardak.oyunlar[0]; Object.assign(d.m, { x: 3700 }); let i = 0; while (q.hal !== 'sec' && i++ < 1200) d.adim(BOS); d.al(); return { d, q }; };
@@ -34,7 +35,9 @@ describe('5. bölüm', () => {
     it('yanlış bardak ceza vermez, yeniden karıştırır ve kolaylaşır', () => { const { d, q } = masada(); Object.assign(d.m, { x: q.o.x[(q.sira.indexOf(q.yildiz) + 1) % 3] }); expect(kos(d, 1 / 120, { sapka: true })).toContain('bilemedi'); kos(d, 4.5); expect(q.hal).toBe('sec'); expect(q.n).toBe(2); expect(d.yakalanma).toBe(0); });
     it('karışırken şapka yine atılabilir; seçim yalnızca bardaklar durunca olur', () => { const d = baslat(3), q = d.bardak.oyunlar[0]; Object.assign(d.m, { x: 3880 }); while (q.hal !== 'karistir') d.adim(BOS); d.al(); expect(kos(d, 1 / 120, { sapka: true })).toContain('at'); expect(q.hal).toBe('karistir'); });
   });
-  it('son masada Eldiven çekilir ve geri gelmez', () => { const d = baslat(9); Object.assign(d.e, { durum: 'kovala', x: 12400, t: 1 }); Object.assign(d.m, { x: 12660 }); kos(d, 3); expect(d.e.durum).toBe('yok'); expect(d.yakalanma).toBe(0); });
+  it('bardaktan yana fırlayanın önünde tepki verecek kadar yol vardır', () => { const B = BOLUM5; for (const b of B.bardaklar!.filter((q) => q.yon === 'sag' && !q.tur)) for (const x of [b, ...(b.gezer ? [b.gezer] : [])]) { const z = B.yerler.find((q) => q.tur === 'zemin' && Math.abs(q.y - x.y) < 3 && x.x >= q.x && x.x < q.x + q.en)!; expect(z.x + z.en - x.x, `${x.x} önündeki kenar`).toBeGreaterThan(250); for (const s of B.yerler) if (s.tur === 'sandik' && s.x > x.x && s.x < z.x + z.en) expect(s.x - x.x, `${x.x} önündeki şeker`).toBeGreaterThan(250); } });
+  for (const [lamba, ad, p, enAz] of [[8, 'orta', { kor: [0.25, 0.5], tepki: [0.18, 0.4], sapma: 26, duraksama: 0.35 }, 0.9], [8, 'acemi', { kor: [0.35, 0.75], tepki: [0.25, 0.6], sapma: 40, duraksama: 0.6 }, 0.7], [9, 'acemi', { kor: [0.35, 0.75], tepki: [0.25, 0.6], sapma: 40, duraksama: 0.6 }, 0.7]] as [number, string, Insan, number][]) it(`haritayı bilmeyen ${ad} oyuncu kaçışı ${lamba}. lambadan geçer`, () => { let g = 0; for (let s = 1; s <= 100; s++) { const d = baslat(lamba), bot = kacan(d, p, rasgele(s * 7919)); while (d.t < 60 && !d.yakalanma && d.m.x < 12600) { const a = bot.next(); d.adim(a.done ? BOS : a.value!); d.al(); } if (d.m.x >= 12600) g++; } console.log(ad, lamba, '%' + g); expect(g / 100).toBeGreaterThan(enAz); });
+  it('son masada Eldiven çekilir ve geri gelmez', () => { const d = baslat(10); Object.assign(d.e, { durum: 'kovala', x: 12400, t: 1 }); Object.assign(d.m, { x: 12660 }); kos(d, 3); expect(d.e.durum).toBe('yok'); expect(d.yakalanma).toBe(0); });
   for (const g of BOLUM5.gecisler) it(`${g.ad}: bardaksız geçilemez`, () => {
     for (let geri = 0; geri <= 60; geri += 6) {
       const d = baslat(0, { bardaklar: [], bulKarayi: [], kacis: 1e9 }); Object.assign(d.m, { x: g.kenar - geri - (g.kenar === g.hedef ? 14 : 0), y: g.y, vx: KOSU, vy: 0, yerde: true });
