@@ -104,5 +104,5 @@ export const govdeler = (l: Bardak[]) => l.filter((b) => b.tur !== 'fincan' && !
   const { govde: g, agiz: a } = BARDAK;
   if (b.yon === 'sol') return { x: b.x, y: b.y - a, en: g, boy: a, tur: 'bardak' as const };
   if (b.yon === 'sag') return { x: b.x - g, y: b.y - a, en: g, boy: a, tur: 'bardak' as const };
-  return { x: b.x - a / 2, y: b.y, en: a, boy: b.boy ?? 40, tur: 'bardak' as const };
+  return { x: b.x - a / 2, y: b.y, en: a, boy: b.boy ?? 116, tur: 'bardak' as const };
 });

@@ -186,7 +186,7 @@ export function* bardakla(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.
       while (oyunda() && m.y > 180) { if (m.x > 5290) yield* git(5230); yield* giris(); yield* suz(5696); if (B.icinde) { while (oyunda() && B.icinde) yield BOS; yield* suz(6100); } yield* dur(tepki()); }
       yield* kos(6570);
     },
-    function* () { while (oyunda() && m.y > 200) { yield* dur(tepki() * 0.5); yield* gir(); } yield* git(7315); yield { ...SAG, zipla: true }; while (oyunda() && !m.yerde) yield { ...BOS, zipla: true, sag: m.x < 7362 }; yield* fincanla(7436); yield* kos(8220); },
+    function* () { while (oyunda() && m.y > 200) { yield* dur(tepki() * 0.5); yield* gir(); } while (oyunda() && !m.yerde) yield BOS; yield* dur(0.25); yield* git(7346); yield { ...SAG, zipla: true }; while (oyunda() && !m.yerde) yield { ...BOS, zipla: true, sag: m.x < 7362 }; yield* fincanla(7436); yield* kos(8220); },
     function* () { // fırlarken havada şapka at, karşı rafın üstündeyken çık
       yield* giris(); for (let u = 0, s = 0.08 + tepki(); u < s && oyunda(); u += 1 / 120) yield SAG; yield { ...SAG, sapka: true }; yield SAG;
       for (let g = tepki() * 0.6; oyunda() && !m.yerde && d.s.durum !== 'basta'; ) { const hazir = d.s.durum === 'yerde' || d.s.x > 9250 || m.y > 560; if (hazir && (g -= 1 / 120) <= 0) { yield { ...SAG, sapka: true }; break; } yield SAG; }

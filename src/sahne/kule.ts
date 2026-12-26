@@ -4,6 +4,7 @@ import type { Dunya, Olay } from '../oyun/dunya';
 import type { KartDurum } from '../oyun/kule';
 import { KULE } from '../oyun/olcu';
 import { calar, Parcaciklar, PX, sinirla } from './ortak';
+import { PasaGezer } from './pasa';
 
 type Resim = Phaser.GameObjects.Image;
 const HANIM = 0.6; // Karo Kızı'nın boyu Mualla'ya yakındır
@@ -35,7 +36,8 @@ export class KuleCizim {
   private hanim: Resim;
   private hanimSirt: Resim;
   private pasa: Resim;
-  private pasaYer = { x: 0, y: 0, durdu: 0 };
+  private pasaYer = { x: 0, y: 0 };
+  private paso!: PasaGezer;
   /** Bitiş sahnesinde Mualla'nın baktığı yön. */
   bak: [number, number] = [0.7, -0.2];
   /** Bitiş sahnesi başladı mı; Paşa'nın o andaki yeri. */
@@ -78,7 +80,8 @@ export class KuleCizim {
     this.esya(im('cayMasasi', 4).setOrigin(0.5, 95 / 100).setPosition(706, d.b.bayraklar[5].y + 1).setScale(PX * 0.86));
     this.ruzgar = Array.from({ length: 11 }, () => ({ g: s.add.rectangle(0, 0, 1.6, 90, 0xfbe9c8, 0.2).setDepth(-1).setVisible(false), x: Math.random() * 1000 - 60, y: Math.random() * 560, hiz: 1 + Math.random() * 0.7 }));
     this.hanim = im('hanim_dur0', 8.6).setOrigin(66 / 136, 166 / 172); this.hanimSirt = im('isk_sirt', 8.6).setOrigin(0.5, 0.5).setVisible(false);
-    this.pasa = im('pasa0', 8.8, 'dekor');
+    this.pasa = im('pasa0', 8.8, 'dekor'); const Z = d.b.bayraklar.map((b) => b.y);
+    this.paso = new PasaGezer(s, d, p, this.pasa, [{ x: 640, y: Z[0] - 48, is: 'gagala' }, { x: 440, y: 288 }, { x: 58, y: Z[1] - 38, is: 'gagala' }, { x: 734, y: -168 }, { x: 130, y: Z[2] - 34, is: 'gagala' }, { x: 700, y: -548 }, { x: 640, y: Z[3] - 38, is: 'gagala' }, { x: 790, y: Z[4] - 50, is: 'gagala' }, { x: 736, y: Z[5] - 62, is: 'bak' }, { x: 384, y: -2312 }, { x: 554, y: -2540 }, { x: 214, y: -2692 }, { x: 345, y: S.tepe }], true);
     this.basaAl();
   }
 
@@ -87,7 +90,7 @@ export class KuleCizim {
 
   /** Bölüm başında ve yakalanınca herkes yerine döner. */
   basaAl() {
-    const { d } = this, [x, y] = this.evi(); Object.assign(this.h, { x, y, x0: x, y0: y, x1: x, y1: y, u: 1, hal: 'dur', t: 9 }); this.pasaYer = { x: d.m.x - 60, y: d.m.y - 90, durdu: 0 };
+    const [x, y] = this.evi(); Object.assign(this.h, { x, y, x0: x, y0: y, x1: x, y1: y, u: 1, hal: 'dur', t: 9 }); this.paso.basaAl(); this.pasaYer = { x: this.paso.x, y: this.paso.y };
     for (const q of this.doseme) q.t = -1; for (const q of this.yan) q.t = -1; this.yirtikT = -1; this.dipP = 0; this.dususT = 0;
   }
 
@@ -189,11 +192,11 @@ export class KuleCizim {
     this.hanim.setVisible(!(doner && c < 0)).setFrame(`hanim_${ad}`).setPosition(h.x, h.y - zip).setAngle(aci).setScale(PX * HANIM * (doner ? c : yon * (ad === 'dur0' || ad === 'dur1' ? 1 : 1)), PX * HANIM * (1 + 0.012 * Math.sin(t * 3)));
   }
 
-  /** Paşa yanında uçar; Mualla durunca yere konar. */
+  /** Paşa önden uçup bir eşyaya konar; kule dağılınca hep birlikte düşerler. */
   private pasaCiz(t: number, dt: number) {
-    const { d } = this, m = d.m, p = this.pasaYer, K = d.kule!; p.durdu = m.yerde && Math.abs(m.vx) < 10 && K.evre === 'cikis' ? p.durdu + dt : 0;
-    const kon = p.durdu > 0.8, x = kon ? sinirla(m.x - m.yon * 48, 30, 830) : m.x - m.yon * 78, y = kon ? m.y - 19 : m.y - 88 + Math.sin(t * 3.4) * 6, k = 1 - Math.exp(-dt * (K.dusuyor ? 9 : kon ? 6 : 4.2)); p.x += (x - p.x) * k; p.y += (y - p.y) * k;
-    const yerde = kon && Math.abs(p.y - y) < 3, c = Math.sin(t * (K.dusuyor ? 44 : 27)); this.pasa.setVisible(d.durum !== 'dustu').setFrame(yerde ? (Math.sin(t * 2.1) > 0.4 ? 'pasa1' : 'pasa0') : c > 0 ? 'pasa2' : 'pasa3').setFlipX(m.x > p.x).setPosition(p.x, p.y - (yerde ? 0 : c * 2.2)).setScale(PX * 0.6).setAngle(K.dusuyor ? Math.sin(t * 2.6) * 30 : 0);
+    const { d } = this, m = d.m, p = this.pasaYer, K = d.kule!; if (!K.dusuyor) { this.paso.ciz(t, dt); p.x = this.paso.x; p.y = this.paso.y; return; }
+    const k = 1 - Math.exp(-dt * 9), c = Math.sin(t * 44); p.x += (m.x - m.yon * 78 - p.x) * k; p.y += (m.y - 88 + Math.sin(t * 3.4) * 6 - p.y) * k;
+    this.pasa.setVisible(true).setFrame(c > 0 ? 'pasa2' : 'pasa3').setFlipX(m.x > p.x).setPosition(p.x, p.y - c * 2.2).setScale(PX * 0.6).setAngle(Math.sin(t * 2.6) * 30);
   }
 
   /** Bitiş: Karo Kızı kart gibi döne döne iner, üstünü silkeler, son kartı cebine koyar. Karanlıkta üç dev bardak yer değiştirir. Perdenin kapanacağı anı döndürür. */

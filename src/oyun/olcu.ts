@@ -36,7 +36,7 @@ export const UCUS = { hiz: 262, hizli: 312, yavas: 205, dikey: 285, kaldir: 1150
 export const KULE = { titrer: 0.8, titrerKacis: 1.1, yenisi: 1.1, gelir: 0.3, acik: 5.5, domino: 0.11, kapaliYari: 44, onden: 200, elIlk: 400, elHiz: 44, elYan: 150, enUzak: 215, yetis: 250, tepeBekle: 1.15, hamleArasi: 2.4, hamleBoyu: 88, dususYan: 260, dusus: 470, suzul: 235 };
 
 /** Bardaklar. agiz: ağız çapı, govde: boy, yari: dik bardakta içine düşülen yarım en. *Hiz: en az çıkış hızları; daha hızlı giren o hızla, çaprazdan kat kadar hızlı çıkar. gecis: içeride geçen süre. */
-export const BARDAK = { agiz: 96, govde: 118, fincan: 46, yari: 36, yanHiz: 430, yukariHiz: 650, egikHiz: 600, kat: 1.15, gecis: 0.13, kayma: 0.5, haber: 0.6, goster: 1.1, yanlis: 0.8, dogru: 0.75 };
+export const BARDAK = { agiz: 96, govde: 120, fincan: 46, yari: 36, yanHiz: 430, yukariHiz: 650, egikHiz: 600, kat: 1.15, gecis: 0.13, kayma: 0.5, haber: 0.6, goster: 1.1, yanlis: 0.8, dogru: 0.75 };
 
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };

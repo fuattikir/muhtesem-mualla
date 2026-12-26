@@ -12,10 +12,10 @@ const CIFT = [
   // 6-7 İlk "bul karayı" masasından yukarı
   cift({ x: -900, y: 440, yon: 'sol', renk: 0 }, { x: 4450, y: 200, yon: 'sag', renk: 0 }),
   // 8-11 Askılı tepsiler: bardaktan bardağa zıplama
-  cift({ x: 5300, y: 440, yon: 'sol', renk: 1 }, { x: 5560, y: 290, yon: 'yukari', renk: 1 }),
-  cift({ x: 5696, y: 250, yon: 'yukari', renk: 2 }, { x: 5970, y: 250, yon: 'yukari', renk: 2 }),
+  cift({ x: 5300, y: 440, yon: 'sol', renk: 1 }, { x: 5560, y: 236, yon: 'yukari', renk: 1 }),
+  cift({ x: 5696, y: 200, yon: 'yukari', renk: 2 }, { x: 5970, y: 200, yon: 'yukari', renk: 2 }),
   // 12-13 Eşi durmadan yer değiştiren bardak
-  cift({ x: 7060, y: 440, yon: 'sol', renk: 0 }, { x: 7290, y: 170, yon: 'sag', renk: 0, gezer: { x: 6700, y: 440, dur: 1.35 } }),
+  cift({ x: 7060, y: 440, yon: 'sol', renk: 0 }, { x: 7302, y: 170, yon: 'sag', renk: 0, gezer: { x: 6700, y: 440, dur: 1.35 } }),
   // 14-15 Havadaki fincan
   cift({ x: 7640, y: 120, yon: 'sol', tur: 'fincan', renk: 1 }, { x: 8110, y: 264, yon: 'yukari', tur: 'fincan', renk: 1 }),
   // 16-17 Fırlarken havada şapka atılır
@@ -35,11 +35,11 @@ export const BOLUM5: Bolum = {
     // Şapkanın geçtiği uçurum, sonra yüksek raf
     y(1800, 140, 500, 'zemin', 700),
     // Kuyu ve fırlatan bardağın kaidesi
-    y(2300, 470, 260, 'zemin', 400), y(2560, 340, 200, 'zemin', 500),
+    y(2300, 550, 260, 'zemin', 400), seker(2300, 550), seker(2480, 550), y(2560, 340, 200, 'zemin', 500),
     // Birinci masa; arkasındaki duvarın üstü mola
     y(3270, 440, 1030, 'zemin', 400), y(4300, 200, 700, 'zemin', 640),
     // Askılı tepsiler
-    y(5000, 440, 1060, 'zemin', 400), y(5500, 330, 120, 'kart'), y(5636, 290, 120, 'kart'), y(5910, 290, 120, 'kart'), y(6060, 170, 440, 'zemin', 660),
+    y(5000, 440, 1060, 'zemin', 400), y(6060, 170, 440, 'zemin', 660),
     // Yer değiştirenler
     y(6500, 440, 680, 'zemin', 400), y(7180, 170, 380, 'zemin', 660),
     // Uzun uçuş
