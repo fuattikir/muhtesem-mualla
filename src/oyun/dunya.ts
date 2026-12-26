@@ -15,7 +15,7 @@ export type Olay =
   | 'zipla' | 'indi' | 'at' | 'atamaz' | 'cik' | 'sapkaKondu' | 'sapkaSekti' | 'sapkaDondu' | 'harf' | 'bayrak'
   | 'kartTitredi' | 'kartDustu' | 'kartAtildi' | 'kartGeldi' | 'kartAcildi' | 'kartKapandi' | 'katCoktu' | 'tepe' | 'patladi' | 'kartSekti' | 'yirtildi'
   | 'bardagaGirdi' | 'bardaktanCikti' | 'sapkaGecti' | 'yildizGirdi' | 'bardakKaydi' | 'bildi' | 'bilemedi'
-  | 'kalkti' | 'kapiGeliyor' | 'bariyerGeliyor' | 'makasGeliyor' | 'ezildi' | 'tokat' | 'bariyereCarpti' | 'frenledi' | 'makasDondu' | 'kancaCozuldu' | 'kancaAldi' | 'sokuldu' | 'kirildi' | 'rayBitti'
+  | 'kalkti' | 'kapiGeliyor' | 'bariyerGeliyor' | 'makasGeliyor' | 'eveGirdi' | 'evdenCikti' | 'terlik' | 'tokat' | 'bariyereCarpti' | 'frenledi' | 'makasDondu' | 'kolTutuk' | 'kancaAldi' | 'sokuldu' | 'kirildi' | 'rayBitti'
   | 'kapida' | 'yanlisKapi' | 'dolapKapandi' | 'dolapAcildi'
   | 'kilPayi' | 'tuttu' | 'birakti' | 'savruldu' | 'telBitti' | 'sapkaTakildi' | 'ayrildi' | 'perdeAcildi'
   | 'kusKapti' | 'kusUrktu' | 'pasaKapti' | 'pasaUrktu' | 'bindi' | 'atladi' | 'carpti' | 'susam' | 'hamle' | 'simit' | 'sekti' | 'yaySekti' | 'golge' | 'elIndi' | 'elBuldu' | 'irkildi' | 'yakalandi' | 'dustu' | 'dogdu' | 'kovala' | 'oyalandi' | 'bitti';
@@ -121,14 +121,14 @@ export class Dunya {
     this.m.atis += ADIM; this.m.cikis += ADIM;
     this.sapkaTampon -= ADIM;
     if (this.durum === 'oyun') {
-      if (sb && !((this.tren?.ezik ?? 0) > 0)) this.sapkaBas();
+      if (sb && !this.tren?.ev) this.sapkaBas();
       else if (this.sapkaTampon > 0 && this.m.yerde && this.s.durum === 'basta') this.sapkaBas(); // inmeden az önce basılmıştı
     }
     if (this.ucus.aktif) { this.ucus.ilerle(g); this.sapkaIlerle(); this.kus.ilerle(); if (this.durum === 'oyun') this.topla(); return; }
     if (this.kule && this.durum === 'oyun') { this.kule.ilerle(); if (this.kule.dusuyor) { this.kule.dus(g); this.sapkaIlerle(); if (this.durum === 'oyun') this.topla(); return; } }
     if (this.durum === 'oyun') this.bardak.ilerle();
     if (this.ayna && this.durum === 'oyun') { this.ayna.ilerle(g); if (this.ayna.kilitli || this.durum !== 'oyun') return; }
-    const kilit = this.kule?.kilitli || this.bardak.kilitli || (this.tren?.ezik ?? 0) > 0; const asili = !!this.halka.el; this.halka.salin(); if (asili) this.halka.sallan(g, zb); else if (!this.bardak.icinde) this.hareket(kilit || (this.tren?.sersem ?? 0) > 0 ? BOS : g, zb && !kilit && this.durum === 'oyun'); if (!asili && this.halka.var) this.halka.yokla();
+    const kilit = this.kule?.kilitli || this.bardak.kilitli || !!this.tren?.ev; const asili = !!this.halka.el; this.halka.salin(); if (asili) this.halka.sallan(g, zb); else if (!this.bardak.icinde) this.hareket(kilit || (this.tren?.sersem ?? 0) > 0 ? BOS : g, zb && !kilit && this.durum === 'oyun'); if (!asili && this.halka.var) this.halka.yokla();
     this.tren?.sonra(); this.bardak.sapka(); this.halka.sapka(); this.sapkaIlerle(); this.kule?.sapka(); this.tren?.sapka();
     this.kus.ilerle();
     this.elIlerle();
@@ -261,9 +261,9 @@ export class Dunya {
     if (!this.sapkaHazir) { this.sapkaTampon = TAMPON; this.olaylar.push('atamaz'); return; }
     this.sapkaTampon = 0;
     if (s.durum === 'basta') {
-      const arkaya = !!this.tren && this.tren.arkaya >= 0; if (!m.yerde) this.havadaAtti = true;
+      const arkaya = this.tren && this.tren.arkaya >= 0 ? this.tren.arkaHedef : undefined; if (!m.yerde) this.havadaAtti = true;
       Object.assign(s, { durum: 'ucuyor', x: m.x + m.yon * 8, y: m.y - SAPKA.elYuksekligi, vx: m.yon * (SAPKA.vx + Math.max(0, m.vx * m.yon - KOSU)), vy: -SAPKA.vy, sure: 0 }); if (this.halka.el) { s.vx = m.yon * HALKA.atisX + m.vx * 0.35; s.vy = -HALKA.atisY + Math.min(0, m.vy * 0.35); this.havadaAtti = false; } // sallanırken halkanın hızı şapkaya geçer
-      if (arkaya) { m.yon = -1; s.x = m.x - 8; s.vx = -TREN.arkaVx; } // kancanın yanında şapka hep arkaya, Eldiven'in vagonuna gider
+      if (arkaya !== undefined) { m.yon = -1; s.x = m.x - 8; s.vx = (arkaya - s.x) / ((SAPKA.vy + Math.sqrt(SAPKA.vy ** 2 + 2 * SAPKA.g * Math.max(8, TREN.cati - s.y))) / SAPKA.g); } // kancanın yanında şapka hep arkaya, Eldiven'in vagonuna gider
       this.sapkaTasiyan = this.sapkaYol = undefined; m.atis = 0; this.olaylar.push('at');
       return;
     }
@@ -400,7 +400,7 @@ export class Dunya {
     // Gökyüzünde şapka kuştayken Mualla'nın içinden geçmez, bir adım arkasında bekler.
     if (ucar && s.durum !== 'basta' && m.x > e.x - 60) e.x = Math.min(e.x, Math.max(m.x - 128, e.x - 400 * ADIM));
     if (s.durum === 'yerde' && Math.abs(s.x - e.x) < 30) return this.el('oyalanir', 'oyalandi');
-    if (s.durum === 'basta' && !((this.tren?.ezik ?? 0) > 0 || (this.tren && m.y < e.y - 130)) && (sabit === undefined ? Math.abs(m.x - e.x) < EL.kavrama : sabit - e.x < HALKA.kavrama)) this.gec('yakalandi');
+    if (s.durum === 'basta' && !(this.tren?.ev || (this.tren && m.y < e.y - 130)) && (sabit === undefined ? Math.abs(m.x - e.x) < EL.kavrama : sabit - e.x < HALKA.kavrama)) this.gec('yakalandi');
   }
 
   // --- Harfler ve bayraklar ---

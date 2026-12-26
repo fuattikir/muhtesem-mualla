@@ -164,8 +164,11 @@ function uret(ad) {
 }
 
 fs.mkdirSync(hedef, { recursive: true }); fs.mkdirSync(yayin, { recursive: true });
-if (process.argv[2]) uret(process.argv[2]);
-else {
+if (process.argv[2] && process.argv[2] !== 'efekt') uret(process.argv[2]);
+else if (process.argv[2]) { // yalnız efektler: müzik yeniden üretilmez
+  uret('sesler'); const J = path.resolve(burasi, '../../src/ses/parcalar.json'), b = JSON.parse(fs.readFileSync(J, 'utf8')); b.sesler = Object.keys(SESLER); fs.writeFileSync(J, JSON.stringify(b));
+  fs.writeFileSync(path.join(yayin, 'efekt.json'), JSON.stringify(Object.fromEntries([...Object.keys(SESLER), 'bitis'].map((a) => [a, fs.readFileSync(path.join(hedef, `${a}.mp3`)).toString('base64')])))); console.log(Object.keys(SESLER).length, 'efekt');
+} else {
   // Parça adı verilirse yalnız o, verilmezse hepsi üretilir; sonra paketlenir.
   await Promise.all([...Object.keys(PARCA), 'sesler'].map((p) => new Promise((ok, no) => spawn(process.execPath, [fileURLToPath(import.meta.url), p], { stdio: 'inherit' }).on('exit', (k) => (k ? no(new Error(`${p} üretilemedi`)) : ok())))));
   fs.writeFileSync(path.resolve(burasi, '../../src/ses/parcalar.json'), JSON.stringify({ pay: PAY, sure: { giris: SUREG, acilis: 32 * ACILIS_VURUS, ...Object.fromEntries(['sakin', 'eldiven', 'kacis'].flatMap((a) => [[a, SURE], [`${a}2`, SURE2], [`${a}3`, SURE3], [`${a}4`, SURE4], [`${a}5`, SURE5], [`${a}6`, SURE6], [`${a}7`, SURE7], [`${a}8`, SURE8]])), eldiven4: SURE4D, kacis4: SURE4K, kacis5: SURE5K, kacis6: SURE6K, kacis7: SURE7K, kacis8: SURE8K }, paket: PAKET, sesler: Object.keys(SESLER) }));

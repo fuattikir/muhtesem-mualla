@@ -1,3 +1,4 @@
+import type { Denge } from '../ses/calar';
 /** Bölümün görünüşü. Kurallara dokunmaz; oyun sahnesi ve sanat katmanları buradan okur. */
 export interface Tema {
   /** Gökyüzü resmi; yoksa ipek yeşili ışınlar. */
@@ -20,6 +21,8 @@ export interface Tema {
   /** [başlangıç x, gece payı] */
   duygu: [number, number][];
   muzik: string;
+  /** Bölüme özel ses dengesi. */
+  denge?: Denge;
   /** Bölüm sonunda yukarıdan düşen mendil: Mualla ona tırmanıp sıradaki bölüme çıkar. */
   mendil?: { x: number; y: number };
   /** Bölüm sonunda Eldiven şapkayı kapar, Paşa geri getirir. */
@@ -112,6 +115,8 @@ export const TEMA: Record<number, Tema> = {
     deniz: { doku: ['bulut6b', 'bulut6a'], merkez: 1e7 }, vapur: false, muzik: 'bolum7', ufuksuz: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
   },
   8: {
+    // Müziğin fırçaları zaten tren gibi tıkırdar: sık çalan efektler geri çekilir, yalnız haber verenler öne çıkar.
+    denge: { muzik: 1.25, kacis: 0.87, ara: { indi: 0.22, kanat: 1.1, elAdim: 0.4, hamle: 0.9, sokuldu: 0.5 }, ses: { zipla: 0.9, indi: 1.2, adim: 0.55, kanat: 0.45, yel: 1, bayrak: 0.78, harf: 0.8, susam: 0.7, at: 0.9, cik: 0.74, sapkaKondu: 0.7, sapkaDondu: 0.7, hamle: 0.76, elAdim: 1.55, elIndi: 0.5, kovala: 0.8, kancaAldi: 1.15, sokuldu: 0.5, kirildi: 0.55, tokat: 0.7, bariyereCarpti: 0.8, can: 0.62, fren: 0.7, sekti: 0.55, yaySekti: 0.5, pasaUrktu: 0.5, hanimKorku: 0.6, oyalandi: 0.7, kartAtildi: 0.5 } },
     gok: 'gokAltin8', zemin: ['zemin'], sacak: ['', 0], zeminDibi: 0xe3bda6, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0xffffff, yakin: 0xffffff, ip: 0xe2ae4a,
     deniz: { doku: ['bulut6b', 'bulut6a'], merkez: 1e7 }, vapur: false, muzik: 'bolum8', ufuksuz: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
   },

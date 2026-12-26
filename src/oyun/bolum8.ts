@@ -33,6 +33,8 @@ const DIZI: [Vagon['tur'], number, Vagon['ara']][] = [
   ['yolcu', 430, 'bos'], // 26 bariyer
   ['bas', 620, 'yok'], // 27 vatman: ray biter
 ];
+/** Kancası açılan vagonlar: önlerindeki sahanlık ortadan ikiye ayrılır. */
+const KANCALAR = [16, 23];
 let imlec = -60;
 export const VAGONLAR: Vagon[] = DIZI.map(([tur, en, ara]) => { const v = { x: imlec, en, tur, ara }; imlec += en + (ara === 'uzun' ? TREN.uzun : A); return v; });
 const X = (n: number, ic = 0) => VAGONLAR[n].x + ic, SON = (n: number) => X(n, VAGONLAR[n].en);
@@ -43,10 +45,10 @@ VAGONLAR.forEach((v, i) => {
   else if (v.tur === 'salon') koy(i, yer(v.x, T, v.en, 'zemin', 20), yer(v.x + 100, 300, v.en - 200, 'duvar', 56));
   else if (v.tur === 'tente') { koy(i, yer(v.x, C, 46, 'zemin', 96), yer(v.x + v.en - 46, C, 46, 'zemin', 96)); yollar.push({ x: v.x + 47, y: C + 2, x2: v.x + v.en - 47, y2: C + 2, tur: 'yay', vagon: i }); }
   else koy(i, yer(v.x, C, v.en, 'zemin', 96));
-  if (v.ara === 'sahanlik') koy(i, yer(v.x + v.en, T, A, 'yumusak', 12));
+  if (v.ara === 'sahanlik') { if (KANCALAR.includes(i + 1)) { koy(i, yer(v.x + v.en, T, A / 2, 'yumusak', 12)); koy(i + 1, yer(v.x + v.en + A / 2, T, A / 2, 'yumusak', 12)); } else koy(i, yer(v.x + v.en, T, A, 'yumusak', 12)); }
 });
 
-const HIZLAR: [number, number][] = [[-1e4, 245], [X(6), 270], [X(10, 420), 320], [X(14), 215], [X(15), 260], [X(24), 290]];
+const HIZLAR: [number, number][] = [[-1e4, 262], [X(6), 288], [X(10, 420), 335], [X(14), 215], [X(15), 260], [X(24), 290]];
 const hiz = (x: number) => HIZLAR.reduce((h, [a, v]) => (x >= a ? v : h), HIZLAR[0][1]);
 /** Durmadan koşanla tam `x` noktasında buluşan engel. */
 const bulus = (tur: TrenOlay['tur'], x: number, uzak = 820): TrenOlay => { let bas = x - 400; for (let k = 0; k < 4; k++) bas = x - (KOSU * uzak) / (KOSU + hiz(bas)); return { tur, x: Math.round(bas), uzak }; };
@@ -64,13 +66,13 @@ export const BOLUM8: Bolum = {
       bariyer(11, 120), bariyer(11, 320), bariyer(12, 150), sonra(13),
       bariyer(17, 215), kapi(18), sonra(19), bariyer(20, 130), bariyer(20, 340), sonra(22), bariyer(24, 215), bariyer(25, 110), bariyer(25, 310), bariyer(26, 215),
     ],
-    hizlar: HIZLAR, kancalar: [16, 23], gelisler: [X(15, 150), X(18, 190), X(24, 60)], tunel: X(14, 200), son: X(27, 190),
+    hizlar: HIZLAR, kancalar: KANCALAR, gelisler: [X(15, 150), X(18, 190), X(24, 60)], tunel: X(14, 200), son: X(27, 190),
   },
   havuzlar: [],
   bayraklar: [{ x: 60, y: C }, { x: X(2, 40), y: C }, { x: X(5, 40), y: C }, { x: X(8, 40), y: C }, { x: X(11, 40), y: C }, { x: X(14, 60), y: T }, { x: X(15, 50), y: C }, { x: X(18, 40), y: C }, { x: X(20, 40), y: C }, { x: X(22, 40), y: C }, { x: X(24, 40), y: C }, { x: X(26, 40), y: C }],
   harfler: [
     { harf: 'M', x: X(3, 222), y: 358 }, { harf: 'U', x: X(6, 220), y: 214 }, { harf: 'A', x: X(9, 444), y: 358 },
-    { harf: 'L', x: X(17, 215), y: 318 }, { harf: 'L', x: X(21, 220), y: 214 }, { harf: 'A', x: X(26, 210), y: 318 },
+    { harf: 'L', x: X(17, 215), y: 318 }, { harf: 'L', x: X(21, 190), y: 222 }, { harf: 'A', x: X(26, 210), y: 318 },
   ],
   kacis: 1e9, kacisSonu: 1e9, kovala: { hiz: 155, enUzak: 185, yetis: 420, geri: 330, isinla: 430, nefes: 1.2 },
   bitis: 1e9, dusme: 700, gorus: 470, gecisler: [],

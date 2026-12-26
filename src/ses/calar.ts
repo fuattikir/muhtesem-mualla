@@ -1,7 +1,9 @@
 import bilgi from './parcalar.json';
 
+/** muzik: müziğin çarpanı, kacis: kovalamaca katmanının ayrıca çarpanı; ses: efektlerin çarpanı; ara: aynı efektin iki çalışı arasındaki en kısa süre. */
+export interface Denge { muzik?: number; kacis?: number; ses?: Record<string, number>; ara?: Record<string, number> }
 type Dongu = { kaynak: AudioBufferSourceNode; ses: GainNode };
-const DUZEY: Record<string, number> = { zipla: 0.35, halka: 0.46, tuttu: 0.34, birakti: 0.34, savruldu: 0.4, telBitti: 0.5, perdeAcildi: 0.5, kalkti: 0.5, tikir: 0.42, yel: 0.2, kirildi: 0.4, dusecek: 0.6, kapiGeliyor: 0.28, makasGeliyor: 0.36, ezildi: 0.55, tokat: 0.6, bariyereCarpti: 0.5, fren: 0.34, makasDondu: 0.6, kancaCozuldu: 0.55, kancaAldi: 0.6, sokuldu: 0.5, rayBitti: 0.5, asili: 0.62, kondu: 0.7, testere: 0.5, tunel: 0.45, piyanoTus: 0.6, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sekti: 0.5, yaySekti: 0.7, kayma: 0.34, firca: 0.5, sok: 0.7, kanat: 0.6, kusKapti: 0.6, kusUrktu: 0.6, pasaKapti: 0.85, pasaUrktu: 0.85, simit: 0.6, kart: 0.55, kartlar: 0.6, susam: 0.32, bindi: 0.8, atladi: 0.6, carpti: 0.85, hamle: 0.75, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
+const DUZEY: Record<string, number> = { zipla: 0.35, halka: 0.46, tuttu: 0.34, birakti: 0.34, savruldu: 0.4, telBitti: 0.5, perdeAcildi: 0.5, kalkti: 0.5, tikir: 0.42, yel: 0.2, kirildi: 0.4, dusecek: 0.6, kapiGeliyor: 0.28, makasGeliyor: 0.36, eveGirdi: 0.5, evdenCikti: 0.45, terlik: 0.5, kolTutuk: 0.4, elAdim: 0.6, tokat: 0.6, bariyereCarpti: 0.5, fren: 0.34, makasDondu: 0.6, kancaAldi: 0.6, sokuldu: 0.5, rayBitti: 0.5, asili: 0.62, kondu: 0.7, tunel: 0.45, piyanoTus: 0.6, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sekti: 0.5, yaySekti: 0.7, kayma: 0.34, firca: 0.5, sok: 0.7, kanat: 0.6, kusKapti: 0.6, kusUrktu: 0.6, pasaKapti: 0.85, pasaUrktu: 0.85, simit: 0.6, kart: 0.55, kartlar: 0.6, susam: 0.32, bindi: 0.8, atladi: 0.6, carpti: 0.85, hamle: 0.75, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
 
 /** Ses çalar. Katmanlı müzikte üç parça aynı anda akar, yalnızca düzeyleri değişir. */
 class Calar {
@@ -14,6 +16,12 @@ class Calar {
   private muzikG?: GainNode;
   private efektG?: GainNode;
   private oran = { muzik: 1, efekt: 1, kis: 1 };
+  private den: Denge = {}; private sonCalis = new Map<string, number>(); private bas0 = 0;
+  /** Bölüme özel denge; verilmezse her ses kendi düzeyinde çalar. */
+  denge(d?: Denge) { this.den = d ?? {}; this.uygula(); }
+  /** Çalan müziğin başından beri geçen süre: müziğe uyması gereken sesler bununla vurulur. */
+  get muzikSuresi() { if (this.ctx?.state !== 'running' || !this.donguler.size) return undefined; const t = this.ctx.currentTime; this.konum += Math.max(0, t - this.bas0) * this.tempo; this.bas0 = Math.max(t, this.bas0); return this.konum; }
+  private konum = 0; private tempo = 1;
 
   /** Açılışta yalnızca giriş müziği, efektler, açılış müziği ve kalınan bölümün müziği iner; ötekiler sırası gelince. */
   indir(bolum = 1) { this.paketIndir('giris'); this.paketIndir('efekt', ['bitis', ...bilgi.sesler]); this.paketIndir('acilis'); this.bolumIndir(bolum); }
@@ -42,7 +50,7 @@ class Calar {
     try { this.ctx = new AudioContext(); } catch { return; }
     const c = this.ctx, sikistir = c.createDynamicsCompressor();
     this.ana = c.createGain(); this.ana.gain.value = 0.9; this.muzikG = c.createGain(); this.efektG = c.createGain();
-    this.muzikG.gain.value = this.oran.muzik; this.efektG.gain.value = this.oran.efekt;
+    this.muzikG.gain.value = this.oran.muzik * (this.den.muzik ?? 1); this.efektG.gain.value = this.oran.efekt;
     this.muzikG.connect(this.ana); this.efektG.connect(this.ana); this.ana.connect(sikistir).connect(c.destination);
     void c.resume(); this.dongulariBaslat();
     await Promise.all(['bitis', ...bilgi.sesler, ...this.istenen].map((ad) => this.coz(ad))); this.dongulariBaslat();
@@ -56,8 +64,9 @@ class Calar {
 
   cal(ad: string, hiz = 1, guc = 1) {
     const b = this.depo.get(ad); if (!b || !this.ctx || !this.ana || this.ctx.state !== 'running') return;
+    const ara = this.den.ara?.[ad]; if (ara) { const t = this.ctx.currentTime; if (t - (this.sonCalis.get(ad) ?? -9) < ara) return; this.sonCalis.set(ad, t); }
     const k = this.ctx.createBufferSource(), g = this.ctx.createGain();
-    k.buffer = b; k.playbackRate.value = hiz; g.gain.value = (DUZEY[ad] ?? 0.65) * guc;
+    k.buffer = b; k.playbackRate.value = hiz; g.gain.value = (DUZEY[ad] ?? 0.65) * guc * (this.den.ses?.[ad] ?? 1);
     k.connect(g).connect(ad === 'bitis' ? this.muzikG! : this.efektG!); k.start();
   }
 
@@ -65,7 +74,7 @@ class Calar {
   muzik(ne: string | null) {
     const no = ne?.startsWith('bolum') ? ne.slice(5) : '', yeni = ne === 'acilis' || ne === 'giris' ? [ne] : ne ? ['sakin', 'eldiven', 'kacis'].map((a) => a + (no === '1' ? '' : no)) : [];
     if (yeni.join() === this.istenen.join()) return;
-    this.istenen = yeni; this.katmanlar.clear(); if (no) this.bolumIndir(+no);
+    this.istenen = yeni; this.katmanlar.clear(); if (no) this.bolumIndir(+no); else this.denge();
     for (const [ad, d] of this.donguler) { this.kaydir(d.ses.gain, 0, 0.7); d.kaynak.stop(this.ctx!.currentTime + 1.6); this.donguler.delete(ad); }
     for (const ad of Object.values(bilgi.paket).flat()) if (!yeni.includes(ad)) this.depo.delete(ad); // çalmakta olan kaynak kendi kopyasını tutar
     void Promise.all(yeni.map((ad) => this.coz(ad))).then(() => { this.dongulariBaslat(); if (no) this.bolumIndir(+no + 1); }); // sıradaki bölümünki arkada iner
@@ -73,7 +82,7 @@ class Calar {
 
   private dongulariBaslat() {
     if (!this.ctx || !this.ana || !this.istenen.length || this.donguler.size || !this.istenen.every((a) => this.depo.has(a))) return;
-    const t = this.ctx.currentTime + 0.05;
+    const t = this.ctx.currentTime + 0.05; this.bas0 = t; this.konum = 0; this.tempo = 1;
     for (const ad of this.istenen) {
       const kaynak = this.ctx.createBufferSource(), ses = this.ctx.createGain();
       kaynak.buffer = this.depo.get(ad)!; kaynak.loop = true;
@@ -86,8 +95,8 @@ class Calar {
 
   /** Eldiven yaklaşınca ve kaçışta müziğin katmanlarını değiştirir. */
   katman(eldiven: number, kacis: number, tek = false, birlikte = false, hizlan = true) {
-    this.duzey('sakin', 0.55 * (1 - (birlikte ? 0.12 : tek ? 1 : 0.62) * eldiven) * (1 - kacis)); this.duzey('eldiven', 0.55 * eldiven); this.duzey('kacis', 0.6 * kacis);
-    for (const d of this.donguler.values()) this.kaydir(d.kaynak.playbackRate, kacis > 0.5 && hizlan ? 1.08 : 1, 0.4);
+    this.duzey('sakin', 0.55 * (1 - (birlikte ? 0.12 : tek ? 1 : 0.62) * eldiven) * (1 - kacis)); this.duzey('eldiven', 0.55 * eldiven); this.duzey('kacis', 0.6 * kacis * (this.den.kacis ?? 1));
+    void this.muzikSuresi; this.tempo = kacis > 0.5 && hizlan ? 1.08 : 1; for (const d of this.donguler.values()) this.kaydir(d.kaynak.playbackRate, this.tempo, 0.4);
   }
 
   private duzey(ne: string, v: number) { const ad = this.istenen.find((a) => a.startsWith(ne)) ?? ne, d = this.donguler.get(ad); if (d && Math.abs((this.katmanlar.get(ad) ?? -1) - v) > 0.001) { this.katmanlar.set(ad, v); this.kaydir(d.ses.gain, v, 0.9); } }
@@ -98,7 +107,7 @@ class Calar {
   duzeyler(muzik: number, efekt: number) { this.oran.muzik = (muzik / 80) ** 1.6; this.oran.efekt = (efekt / 80) ** 1.6; this.uygula(); }
   /** Duraklatınca müzik susmaz, geri çekilir; böylece ses ayarı duyularak yapılır. */
   kis(v: boolean) { this.oran.kis = v ? 0.45 : 1; this.uygula(); }
-  private uygula() { if (this.muzikG) this.kaydir(this.muzikG.gain, this.oran.muzik * this.oran.kis, 0.15); if (this.efektG) this.kaydir(this.efektG.gain, this.oran.efekt, 0.05); }
+  private uygula() { if (this.muzikG) this.kaydir(this.muzikG.gain, this.oran.muzik * this.oran.kis * (this.den.muzik ?? 1), 0.15); if (this.efektG) this.kaydir(this.efektG.gain, this.oran.efekt, 0.05); }
   duraklat() { void this.ctx?.suspend(); }
   surdur() { if (!document.hidden) void this.ctx?.resume(); }
 }

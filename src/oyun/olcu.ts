@@ -47,7 +47,7 @@ export const DOLUNAY = { pay: 34, savur: 470, zip: 150, hafif: 1.15, cekim: 0.5 
 export const AYNA = { yari: 44, boy: 136, cam: 16, pay: 5, kavusma: 0.06, dolap: 0.85 };
 
 /** Tramvay. cati, taban: çatının ve vagon arasındaki sahanlığın yüksekliği; aralik, uzun: iki vagon arası; uzunu ancak şapkayla geçilir. kapi, kapiAlt: alçak kapının kalınlığı ve altı; kol*: bariyer kolunun yarım eni ve yüksekliği; makas*: kolun şapkaya açık yüksekliği. kanca: pedalın vagonun arka ucuna uzaklığı; arkaVx: arkaya atılan şapkanın hızı; oyala, atilis: Eldiven'in şapkada oyalanması ve ona atılma hızı; geri: geri alma hızı. */
-export const TREN = { cati: 440, taban: 526, aralik: 96, uzun: 205, kapi: 150, kapiAlt: 430, kapiUst: 190, kalkis: 0.32, kol: 20, kolUst: 402, kolAlt: 422, makasUst: 296, makasAlt: 432, kanca: 205, arkaVx: 480, oyala: 2.8, atilis: 460, geri: 300, sersem: 0.4, sonErken: 1, sonBekle: 2.4, sonHiz: 390 };
+export const TREN = { cati: 440, taban: 526, aralik: 96, uzun: 205, kapi: 150, kapiAlt: 430, kapiUst: 190, evTaban: 372, evHamle: 36, terlik: 0.34, siper: 56, kol: 20, kolUst: 402, kolAlt: 422, makasUst: 296, makasAlt: 432, kanca: 205, oyala: 2.8, atilis: 460, geri: 300, sersem: 0.4, sonErken: 1, sonBekle: 2.4, sonHiz: 390 };
 
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };
