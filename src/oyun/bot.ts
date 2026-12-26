@@ -244,8 +244,41 @@ export function* halkala(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5
 }
 const oyna6 = (d: Dunya) => halkala(d);
 
-const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4, oyna5, oyna6];
+/** 7. bölüm: odalarda iki bedeni birden düşünür; engele yaklaşan hangisiyse onun için zıplar. Salonda ve kaçışta basamaktan basamağa. */
+export function* aynala(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5): Oyna {
+  const m = d.m, A = d.ayna!, oyunda = () => d.durum === 'oyun', tepki = () => b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]), sasma = (k = 1) => (r() - 0.5) * 2 * b.sapma * k;
+  function* bekle(sn: number): Oyna { for (let t = 0; t < sn && oyunda() && !A.kilitli; t += 1 / 120) yield BOS; }
+  function* zipla(): Oyna { const birak = r() < b.erken ? 0.12 + r() * 0.12 : 9; let t = 0; do { t += 1 / 120; yield { ...SAG, zipla: t < birak && t < 0.34 }; } while (oyunda() && !A.kilitli && !(m.yerde && (!A.ikiz || A.ikiz.m.yerde)) && t < 1.4); }
+  function* sapka(): Oyna { yield { ...BOS, sapka: true }; yield BOS; }
+  while (d.durum !== 'bitti') {
+    if (!oyunda() || A.kilitli) { yield BOS; continue; }
+    const o = A.oda, z = A.ikiz;
+    if (o && z) { // iki beden: her birinin önündeki engele kalan yol
+      const ayna = d.yerler.find((y) => y.tur === 'cam' && y.x > o.x0 && y.x < o.x1), cam = !!ayna, disa = o.uclarda && m.x > o.eksen;
+      const onde = (w: Dunya) => { const gx = w === d ? m.x : 2 * o.eksen - w.m.x; if (o.kapilar.some((q) => Math.abs(q.x - gx) < 60 && Math.abs(q.y - w.m.y) < 4)) return 999; const yer = w.yerler.find((y) => Math.abs(y.y - w.m.y) < 3 && w.m.x > y.x - 14 && w.m.x < y.x + y.en + 14); let en = 999; for (const y of w.yerler) { if ((y.tur === 'sandik' || y.tur === 'zemin') && y.y < w.m.y - 4 && y.y > w.m.y - 104 && y.x > w.m.x) en = Math.min(en, y.x - w.m.x - 14); } if (yer) { const son = yer.x + yer.en, devam = w.yerler.some((y) => y !== yer && y.x <= son + 2 && y.x + y.en > son + 2 && Math.abs(y.y - w.m.y) < 46 && y.tur !== 'cam'); if (!devam) en = Math.min(en, son - w.m.x + 6); } return en; };
+      const u = Math.min(onde(d), onde(z)), camda = cam && !disa && d.yerler.some((y) => y.tur === 'cam' && y.x - m.x > 0 && y.x - m.x - 14 < (o.uclarda ? 12 : 60) && y.y + y.boy > m.y - 60);
+      if (camda && d.s.durum === 'basta' && m.yerde) { yield* bekle(tepki()); if (d.s.durum === 'basta') yield* sapka(); for (let t = 0; t < 1.4 && oyunda() && (d.s.durum as string) === 'ucuyor'; t += 1 / 120) yield BOS; yield* bekle(tepki()); if ((d.s.durum as string) === 'yerde') { yield* sapka(); for (let t = 0; t < 1 && oyunda() && !(m.yerde && z.m.yerde && t > 0.1); t += 1 / 120) yield o.uclarda ? SAG : BOS; } continue; }
+      if (m.yerde && z.m.yerde && u < 34 + sasma(0.6)) { yield* zipla(); continue; }
+      yield SAG; continue;
+    }
+    // Salon ve kaçış: kenarda ya da engelin önünde zıplar, havada sıradaki basamağa süzülür.
+    const yer = d.yerler.find((y) => Math.abs(y.y - m.y) < 3 && m.x > y.x - 14 && m.x < y.x + y.en + 14); if (!yer) { yield SAG; continue; }
+    const camda = d.yerler.some((y) => y.tur === 'cam' && y.x > m.x && y.x - m.x < 34 && y.y + y.boy > m.y - 60); if (camda && d.s.durum === 'basta') { yield* bekle(tepki() * 0.6); const x0 = m.x; yield* sapka(); for (let t = 0; t < 1.4 && oyunda() && (d.s.durum as string) === 'ucuyor' && d.s.x < x0 + 130; t += 1 / 120) yield BOS; yield* bekle(tepki() * 0.6); if ((d.s.durum as string) !== 'basta') yield* sapka(); while (oyunda() && !m.yerde) yield SAG; continue; }
+    if (yer.y > 500 && yer.tur === 'zemin') { // çukura inen, kutudan geri çıkar
+      const k = d.yerler.filter((y) => y.tur === 'sandik' && y.x < m.x && y.x > yer.x - 4).at(-1); if (k) { while (oyunda() && m.x > k.x + k.en + 24) yield { ...BOS, sol: true }; yield { ...BOS, sol: true, zipla: true }; while (oyunda() && !m.yerde) yield { zipla: m.vy < 0, sapka: false, sag: false, sol: m.x > k.x + k.en / 2 }; continue; }
+    }
+    const son = yer.x + yer.en, engel = d.yerler.filter((y) => (y.tur === 'sandik' || y.tur === 'zemin') && y.y < m.y - 4 && y.y > m.y - 100 && y.x > m.x && y.x - m.x < 160).sort((p, q) => p.x - q.x)[0], devam = !(yer.tur === 'sandik' && yer.y > 480) && d.yerler.some((y) => y !== yer && y.x <= son + 2 && y.x + y.en > son + 2 && y.y >= m.y - 4 && y.y - m.y < 110 && y.tur !== 'dolap');
+    const kal = Math.min(engel ? engel.x - m.x - 14 : 999, devam ? 999 : son - m.x + 8);
+    if (kal > 22 + sasma(0.5)) { yield SAG; continue; }
+    const hedef = d.yerler.filter((y) => y.tur !== 'duvar' && y.tur !== 'dolap' && y.x > son - 4 && y.x < son + 330 && y.y > m.y - 104 && y.y < m.y + 150).sort((p, q) => +(p.y > m.y + 70) - +(q.y > m.y + 70) || p.x - q.x)[0], uzak = hedef && !engel && hedef.x - son > 128 + Math.max(0, hedef.y - m.y) * 0.5;
+    if (uzak) { yield* bekle(tepki() * 0.4); yield { ...SAG, sapka: true }; while (oyunda() && d.s.durum === 'ucuyor') yield BOS; if (d.s.durum === 'yerde') { yield* bekle(tepki() * 0.4); yield* sapka(); while (oyunda() && !m.yerde) yield SAG; } continue; }
+    yield { ...SAG, zipla: true }; const orta = hedef && !engel ? Math.min(hedef.x + hedef.en / 2, hedef.x + 60) + sasma() : 1e9; while (oyunda() && !m.yerde) yield { zipla: m.vy < 0, sapka: false, sag: orta - m.x > 6, sol: orta - m.x < -10 };
+  }
+}
+const oyna7 = (d: Dunya) => aynala(d);
+
+const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4, oyna5, oyna6, oyna7];
 /** Orta halli bir oyuncu: geç tepki verir, yerini şaşırır, bazen yanlış anda bırakır. */
-const ORTA: Beceri = { tepki: [0.16, 0.5], sapma: 28, erken: 0.1, harfler: true }, INSANLAR: Record<number, typeof tirman> = { 4: tirman, 5: bardakla, 6: halkala };
+const ORTA: Beceri = { tepki: [0.16, 0.5], sapma: 28, erken: 0.1, harfler: true }, INSANLAR: Record<number, typeof tirman> = { 4: tirman, 5: bardakla, 6: halkala, 7: aynala };
 /** insan: 0 dışında bir tohum verilirse kusursuz değil, orta halli oyuncu oynar. */
 export const oyna = (d: Dunya, bolum = 1, insan = 0) => { let s = insan * 7919; return insan && INSANLAR[bolum] ? INSANLAR[bolum](d, ORTA, () => (s = (s * 16807) % 2147483647) / 2147483647) : (BOTLAR[bolum] ?? oyna1)(d); };

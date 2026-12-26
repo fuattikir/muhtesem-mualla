@@ -17,6 +17,8 @@ export class Kumanda {
   private dugmeler: Record<Ad, HTMLElement>;
   /** Menü açıkken tuşlar oyuna değil menüye gider. */
   etkin = false;
+  /** Aynanın içinde ekran ters durur: sağ düğme yine ekranın sağına götürür. */
+  ters = false;
 
   /** Bölümde bir kez kullanılan tuşun ipucu bir daha çıkmaz. */
   private ogrendi = new Set<Tus>();
@@ -48,7 +50,7 @@ export class Kumanda {
     const g: Girdi = { ...BOS };
     for (const a of [...this.tus, ...this.parmak, ...this.bekleyen]) g[a] = true;
     if (this.ogreniyor) for (const a of [...this.tus, ...this.bekleyen]) this.ogren(a);
-    this.bekleyen.clear();
+    this.bekleyen.clear(); if (this.ters) [g.sol, g.sag] = [g.sag, g.sol];
     return g;
   }
 
@@ -79,7 +81,7 @@ export class Kumanda {
     const z = this.tusu('zipla'); z.lastElementChild!.textContent = ne.ziplaYazi ?? (ne.basiliTut ? 'basılı tut' : 'zıpla'); z.classList.toggle('cagir', !!(ne.basiliTut || ne.ziplaYazi)); if (ne.basiliTut || ne.ziplaYazi) { z.hidden = false; z.classList.remove('bitti'); }
     this.dugmeler.zipla.classList.toggle('tut', !!ne.basiliTut); this.dugmeler.zipla.classList.toggle('vurgu', !!ne.ziplaYazi); this.dugmeler.zipla.dataset.yazi = ne.ziplaYazi ?? ''; this.dugmeler.zipla.classList.toggle('simdi', !!ne.simdi); z.classList.toggle('simdi', !!ne.simdi);
     const w = this.tusu('yuru'); w.lastElementChild!.textContent = ne.sagYazi ?? 'yürü'; w.classList.toggle('cagir', !!ne.sagYazi); if (ne.sagYazi) { w.hidden = false; w.classList.remove('bitti'); }
-    this.dugmeler.sag.classList.toggle('vurgu', !!ne.sagYazi); this.dugmeler.sag.dataset.yazi = ne.sagYazi ?? '';
+    const ileri = this.dugmeler[this.ters ? 'sol' : 'sag'], geri = this.dugmeler[this.ters ? 'sag' : 'sol']; ileri.classList.toggle('vurgu', !!ne.sagYazi); ileri.dataset.yazi = ne.sagYazi ?? ''; geri.classList.remove('vurgu'); geri.dataset.yazi = '';
     const s = this.tusu('sapka'); s.hidden = !ne.vurgu; s.classList.add('cagir'); if (ne.yazi) s.lastElementChild!.textContent = ne.yazi;
     for (const a of ['sol', 'sag', 'zipla'] as const) this.dugmeler[a].hidden = !ne.hareket;
     this.dugmeler.sapka.hidden = !ne.sapka;

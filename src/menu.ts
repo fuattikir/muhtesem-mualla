@@ -73,10 +73,20 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda) {
   el('ayarlar').addEventListener('click', () => { void calar.ac(); ac(); });
 
   function anaEkran() {
-    el('bitis').hidden = true; kumanda.goster({ hareket: false, sapka: false }); calar.muzik(null);
+    el('bitis').hidden = true; kumanda.goster({ hareket: false, sapka: false }); calar.muzik('giris');
     for (const s of ['Oyun', 'Acilis']) oyun.scene.stop(s);
     oyun.scene.start('Acilis'); gec('giris'); girisiYaz(); giris.classList.remove('gidiyor'); giris.classList.add('geliyor'); giris.hidden = false;
   }
+
+  // --- Kapalı perde: telefonlar ilk dokunuştan önce ses çaldırmaz. O dokunuş perde ipini çeker, müzik başlar, başlık iner. ---
+  const kapi = el<HTMLButtonElement>('kapi');
+  const perdeyiCek = () => {
+    if (kapi.disabled || kapi.classList.contains('cekildi')) return;
+    void calar.ac(); calar.cal('sahne'); kapi.classList.add('cekildi'); removeEventListener('keydown', tusla);
+    setTimeout(() => { kapi.hidden = true; giris.classList.remove('kapali'); giris.classList.add('geliyor'); basla.focus({ preventScroll: true }); basla.blur(); }, AZ_HAREKET.matches ? 0 : 340);
+  };
+  const tusla = (e: KeyboardEvent) => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || kapi.disabled) return; e.preventDefault(); perdeyiCek(); };
+  kapi.addEventListener('click', perdeyiCek); addEventListener('keydown', tusla); calar.muzik('giris');
 
   // --- Giriş ekranı ---
   function girisiYaz() {
@@ -108,7 +118,14 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda) {
   el('bitisAna').addEventListener('click', anaEkran);
 
   sesiYaz(); tazele();
-  return { hazir() { basla.disabled = false; el('ayarlar').hidden = false; girisiYaz(); } };
+  return {
+    /** Resimler hazır: giriş müziğini de kısa bir süre bekler, sonra ip çekilebilir. */
+    async hazir() {
+      basla.disabled = false; el('ayarlar').hidden = false; girisiYaz();
+      await Promise.race([calar.hazirla('giris', 'sahne'), new Promise((r) => setTimeout(r, 5000))]);
+      el('kapiYazi').textContent = 'İpi çek'; kapi.disabled = false;
+    },
+  };
 }
 
 const EK = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u', 'u', 'i', 'si', 'ü'];

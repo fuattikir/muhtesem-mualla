@@ -1,8 +1,9 @@
 // Bilgisayarda oynayanın tuşları görüp görmediğini sınar: node araclar/klavye-testi.mjs [ekran görüntüsü klasörü]
 import { chromium } from 'playwright'; import { preview } from 'vite';
+import { perdeyiAc } from './perde.mjs';
 const k = process.argv[2], v = await preview({ preview: { port: 4409 }, logLevel: 'error' }), t = await chromium.launch({ channel: 'chrome' }); let kotu = 0; const say = (ad, ok, ek = '') => { if (!ok) kotu++; console.log(ok ? 'GEÇTİ' : 'KALDI', ad, ek); };
 const kayit = (s) => s.addInitScript(() => localStorage.setItem('mualla-kayit', JSON.stringify({ surum: 1, ilerleme: { bolum: 1, bayrak: 0, harfler: [true, false, false] }, biten: {}, acilis: true, muzik: 80, efekt: 80 })));
-const gor = (s, q) => s.evaluate((q) => { const e = document.querySelector(q); return !!e.offsetWidth && getComputedStyle(e).opacity > 0.05; }, q), hazir = (s) => s.waitForFunction("!document.getElementById('basla').disabled"), oyunda = (s) => s.waitForFunction("window.__oyun.scene.isActive('Oyun')");
+const gor = (s, q) => s.evaluate((q) => { const e = document.querySelector(q); return !!e.offsetWidth && getComputedStyle(e).opacity > 0.05; }, q), hazir = (s) => perdeyiAc(s), oyunda = (s) => s.waitForFunction("window.__oyun.scene.isActive('Oyun')");
 await Promise.all([(async () => {
   const s = await (await t.newContext({ viewport: { width: 1440, height: 760 } })).newPage(), cek = (ad) => k && s.screenshot({ path: `${k}/klavye-${ad}.png` }), yer = (x) => s.evaluate((x) => Object.assign(window.__oyun.scene.getScene('Oyun').d.m, { x, y: 500, vx: 0, vy: 0 }), x);
   s.on('pageerror', (e) => say('sayfa hatası', false, e.message)); await kayit(s); await s.goto(v.resolvedUrls.local[0]); await hazir(s); await s.waitForTimeout(400);

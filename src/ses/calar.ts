@@ -15,8 +15,8 @@ class Calar {
   private efektG?: GainNode;
   private oran = { muzik: 1, efekt: 1, kis: 1 };
 
-  /** Açılışta yalnızca efektler, açılış müziği ve kalınan bölümün müziği iner; ötekiler sırası gelince. */
-  indir(bolum = 1) { this.paketIndir('efekt', ['bitis', ...bilgi.sesler]); this.paketIndir('acilis'); this.bolumIndir(bolum); }
+  /** Açılışta yalnızca giriş müziği, efektler, açılış müziği ve kalınan bölümün müziği iner; ötekiler sırası gelince. */
+  indir(bolum = 1) { this.paketIndir('giris'); this.paketIndir('efekt', ['bitis', ...bilgi.sesler]); this.paketIndir('acilis'); this.bolumIndir(bolum); }
   /** Bölümün müziğini önceden indirir; yoksa bir şey yapmaz. */
   bolumIndir(no: number) { this.paketIndir(`muzik${no > 1 ? no : ''}`); }
   private paketIndir(paket: string, adlar = (bilgi.paket as Record<string, string[]>)[paket]) {
@@ -24,6 +24,14 @@ class Calar {
     // Sesler JSON içinde gelir: indirme yöneticileri .mp3 isteklerini kapıp oyunu sessiz bırakabiliyor.
     const p = fetch(`ses/${paket}.json`).then((r) => r.json() as Promise<Record<string, string>>).catch(() => { for (const ad of adlar) this.ham.delete(ad); return null; });
     for (const ad of adlar) this.ham.set(ad, p.then((v) => (v?.[ad] ? Uint8Array.from(atob(v[ad]), (h) => h.charCodeAt(0)).buffer : null)));
+  }
+
+  /** Sesler dokunuştan önce çalınamaz ama çözülebilir: böylece ilk dokunuşta beklemeden başlar. */
+  async hazirla(...adlar: string[]) {
+    try {
+      const c = new OfflineAudioContext(2, 1, 48000);
+      await Promise.all(adlar.map(async (ad) => { const b = await this.ham.get(ad); if (b && !this.depo.has(ad)) this.depo.set(ad, await c.decodeAudioData(b.slice(0))); }));
+    } catch { /* olmazsa ses ilk dokunuştan sonra çözülür */ }
   }
 
   /** Dokunuş içinde çağrılmalı: telefonlar sesi ancak o zaman açar. */
@@ -36,7 +44,7 @@ class Calar {
     this.ana = c.createGain(); this.ana.gain.value = 0.9; this.muzikG = c.createGain(); this.efektG = c.createGain();
     this.muzikG.gain.value = this.oran.muzik; this.efektG.gain.value = this.oran.efekt;
     this.muzikG.connect(this.ana); this.efektG.connect(this.ana); this.ana.connect(sikistir).connect(c.destination);
-    void c.resume();
+    void c.resume(); this.dongulariBaslat();
     await Promise.all(['bitis', ...bilgi.sesler, ...this.istenen].map((ad) => this.coz(ad))); this.dongulariBaslat();
   }
   /** Sesi çalınacak hale getirir. Müzik belleği çok yer tuttuğu için yalnızca çalınan bölümünki açık tutulur. */
@@ -53,9 +61,9 @@ class Calar {
     k.connect(g).connect(ad === 'bitis' ? this.muzikG! : this.efektG!); k.start();
   }
 
-  /** ne: 'acilis' ya da bölümün müziği ('bolum1', 'bolum2'). */
+  /** ne: 'giris', 'acilis' ya da bölümün müziği ('bolum1', 'bolum2'). */
   muzik(ne: string | null) {
-    const no = ne?.startsWith('bolum') ? ne.slice(5) : '', yeni = ne === 'acilis' ? ['acilis'] : ne ? ['sakin', 'eldiven', 'kacis'].map((a) => a + (no === '1' ? '' : no)) : [];
+    const no = ne?.startsWith('bolum') ? ne.slice(5) : '', yeni = ne === 'acilis' || ne === 'giris' ? [ne] : ne ? ['sakin', 'eldiven', 'kacis'].map((a) => a + (no === '1' ? '' : no)) : [];
     if (yeni.join() === this.istenen.join()) return;
     this.istenen = yeni; this.katmanlar.clear(); if (no) this.bolumIndir(+no);
     for (const [ad, d] of this.donguler) { this.kaydir(d.ses.gain, 0, 0.7); d.kaynak.stop(this.ctx!.currentTime + 1.6); this.donguler.delete(ad); }
@@ -70,15 +78,15 @@ class Calar {
       const kaynak = this.ctx.createBufferSource(), ses = this.ctx.createGain();
       kaynak.buffer = this.depo.get(ad)!; kaynak.loop = true;
       kaynak.loopStart = bilgi.pay; kaynak.loopEnd = bilgi.pay + (bilgi.sure as Record<string, number>)[ad];
-      ses.gain.value = 0; if (ad === 'acilis' || ad.startsWith('sakin')) this.kaydir(ses.gain, 0.55, ad === 'acilis' ? 0.5 : 1.6);
+      ses.gain.value = 0; if (ad === 'acilis' || ad === 'giris' || ad.startsWith('sakin')) this.kaydir(ses.gain, 0.55, ad.startsWith('sakin') ? 1.6 : 0.5);
       kaynak.connect(ses).connect(this.muzikG!); kaynak.start(t, bilgi.pay);
       this.donguler.set(ad, { kaynak, ses });
     }
   }
 
   /** Eldiven yaklaşınca ve kaçışta müziğin katmanlarını değiştirir. */
-  katman(eldiven: number, kacis: number, tek = false) {
-    this.duzey('sakin', 0.55 * (1 - (tek ? 1 : 0.62) * eldiven) * (1 - kacis)); this.duzey('eldiven', 0.55 * eldiven); this.duzey('kacis', 0.6 * kacis);
+  katman(eldiven: number, kacis: number, tek = false, birlikte = false) {
+    this.duzey('sakin', 0.55 * (1 - (birlikte ? 0.12 : tek ? 1 : 0.62) * eldiven) * (1 - kacis)); this.duzey('eldiven', 0.55 * eldiven); this.duzey('kacis', 0.6 * kacis);
     for (const d of this.donguler.values()) this.kaydir(d.kaynak.playbackRate, kacis > 0.5 ? 1.08 : 1, 0.4);
   }
 

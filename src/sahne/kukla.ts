@@ -90,12 +90,15 @@ export class ElKukla extends Phaser.GameObjects.Container {
   private f = ucgenFirca();
   private p = [0, 0, 0, 0, 0].map((_, i) => new Yay(0, 26 - i * 1.6, 0.5));
   private cizilen = '';
+  private kollar: Phaser.GameObjects.Image[];
+  /** Aynadaki sahnede kol yoktur: eldivenin ağzı boştur. */
+  kolsuz() { this.kollar.forEach((k) => k.setVisible(false)); const o = this.scene.add.ellipse(0, -188, 82, 17, 0x0a0d1c).setStrokeStyle(3, 0x151d38).setVisible(false); this.add(o); return o; }
   constructor(s: Phaser.Scene, ad: string) {
     super(s, 0, 0);
     this.doku = kuklaDokusu(s, ad, EL.en * EL.px, EL.boy * EL.px);
     const kol = s.add.image(0, 12 - EL.uc + 24, 'dekor', 'kol').setOrigin(0.5, 1).setScale(PX), im = () => s.add.image(0, 0, ad).setOrigin(EL.x / EL.en, EL.uc / EL.boy).setScale(1 / EL.px);
     const kol2 = s.add.image(0, kol.y - kol.displayHeight + 2, 'dekor', 'kol').setOrigin(0.5, 1).setScale(PX); // alçalınca kol havada bitmesin
-    this.add([kol2, im().setPosition(0.7, 1.9).setTint(0x06201f).setTintMode(FILL).setAlpha(0.42), kol, im()]); s.add.existing(this);
+    this.kollar = [kol, kol2]; this.add([kol2, im().setPosition(0.7, 1.9).setTint(0x06201f).setTintMode(FILL).setAlpha(0.42), kol, im()]); s.add.existing(this);
   }
   /** kapa: her parmağın hedefi (0 açık, 1 yumruk) ya da hepsi için tek sayı. */
   guncelle(dt: number, kapa: number | ((i: number) => number)) {

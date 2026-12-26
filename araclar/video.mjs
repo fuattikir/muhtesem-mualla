@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { perdeyiAc } from './perde.mjs';
 
 const [kip = 'bolum', cikti = '.gecici/video.mp4'] = process.argv.slice(2), no = +(process.env.BOLUM ?? 1);
 const sunucu = await preview({ preview: { port: 4201 }, logLevel: 'error' });
@@ -23,7 +24,7 @@ await s.addInitScript(([k, no]) => {
 }, [kip, no]);
 const cdp = await s.context().newCDPSession(s), kaydet = async () => { const r = await cdp.send('Runtime.evaluate', { expression: 'window.__kaydet()', userGesture: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? 'kayıt başlamadı'); };
 await s.goto(`${sunucu.resolvedUrls.local[0]}#bot${process.env.INSAN ? `-${process.env.INSAN}` : ''}`);
-await s.waitForFunction("!document.getElementById('basla').disabled"); await s.tap('#basla'); await s.waitForFunction('window.__sesAkisi');
+await perdeyiAc(s); await s.tap('#basla'); await s.waitForFunction('window.__sesAkisi');
 let kes = 0;
 if (kip === 'acilis') {
   await kaydet();

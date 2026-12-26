@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { preview } from 'vite';
+import { perdeyiAc } from './perde.mjs';
 
 // kip: acilis = yalnız açılış sahnesi, bot = açılışı geçip bölümü otomatik oynar
 const [motor = 'webkit', kip = 'bot', cikti = '.gecici'] = process.argv.slice(2);
@@ -21,7 +22,7 @@ const D = "window.__oyun.scene.getScene('Oyun').d";
 try {
   if (kip === 'bot') await s.addInitScript("localStorage.setItem('mualla-acilis', '1')");
   await s.goto(adres + (kip === 'bot' ? '#bot' : ''));
-  await bekle("!document.getElementById('basla').disabled"); await s.waitForTimeout(300); await cek('00-giris');
+  await perdeyiAc(s); await s.waitForTimeout(300); await cek('00-giris');
   await s.tap('#basla');
   if (kip === 'acilis') {
   await s.waitForTimeout(3300); await cek('01-gece1');

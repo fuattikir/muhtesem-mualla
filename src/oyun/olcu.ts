@@ -43,5 +43,8 @@ export const HALKA = { r: 40, g: 1500, aski: 74, tutYan: 46, tutUst: 84, tutAlt:
 /** Dolunay. pay: kenarına tutunma payı; savur, zip: teğet ve yukarı fırlayış hızı; hafif: ondan ayrılınca bu kadar süre yerçekimi `cekim` katına iner, ayda zıplar gibi. */
 export const DOLUNAY = { pay: 34, savur: 470, zip: 150, hafif: 1.15, cekim: 0.5 };
 
+/** Aynalı dolap. yari, boy: ortadaki dolabın gövdesi; cam: camın kalınlığı; pay: kapıya dayanma payı; kavusma: ikisinin birlikte beklemesi gereken süre; dolap: içeride geçen süre. */
+export const AYNA = { yari: 44, boy: 136, cam: 16, pay: 5, kavusma: 0.06, dolap: 0.85 };
+
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };

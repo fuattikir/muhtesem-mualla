@@ -23,8 +23,9 @@ class Yukle extends Phaser.Scene {
     this.load.atlas('kule', 'resim/kule.webp', 'resim/kule.json');
     this.load.atlas('bardak', 'resim/bardak.webp', 'resim/bardak.json');
     this.load.atlas('halka', 'resim/halka.webp', 'resim/halka.json');
-    for (const r of ['gokHalka', 'sirk6', 'bulut6a', 'bulut6b', 'gokKahve', 'duvar5', 'raf5', 'buhar1', 'buhar2', 'gokKule', 'gokDip', 'petek1', 'petek2', 'arkaplan', 'istanbul', 'tepeler', 'perde', 'gokGece', 'gokKacis', 'dalga1', 'dalga2', 'kararti', 'doku', 'gokMor', 'ortu1', 'ortu2', 'gokSafak', 'cati1', 'cati2']) this.load.image(r, `resim/${r}.webp`);
-    const d = el<HTMLButtonElement>('basla');
+    this.load.atlas('ayna', 'resim/ayna.webp', 'resim/ayna.json');
+    for (const r of ['kapak7', 'duvar7a', 'duvar7b', 'aynaIciA', 'aynaIciB', 'sahne7', 'gokHalka', 'sirk6', 'bulut6a', 'bulut6b', 'gokKahve', 'duvar5', 'raf5', 'buhar1', 'buhar2', 'gokKule', 'gokDip', 'petek1', 'petek2', 'arkaplan', 'istanbul', 'tepeler', 'perde', 'gokGece', 'gokKacis', 'dalga1', 'dalga2', 'kararti', 'doku', 'gokMor', 'ortu1', 'ortu2', 'gokSafak', 'cati1', 'cati2']) this.load.image(r, `resim/${r}.webp`);
+    const d = el('kapiYazi');
     this.load.on('progress', (p: number) => { d.textContent = `Yükleniyor %${Math.round(p * 100)}`; });
     this.load.on('loaderror', () => { d.textContent = 'Yüklenemedi, sayfayı yenile'; this.registry.set('hata', true); });
   }
@@ -32,7 +33,7 @@ class Yukle extends Phaser.Scene {
     if (this.registry.get('hata')) return;
     hizKur(this.game);
     this.scene.launch('Acilis');
-    menu.hazir();
+    void menu.hazir();
   }
 }
 

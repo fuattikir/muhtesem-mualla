@@ -5,6 +5,7 @@ import { BOLUM3 } from './bolum3';
 import { BOLUM4 } from './bolum4';
 import { BOLUM5 } from './bolum5';
 import { BOLUM6 } from './bolum6';
+import { BOLUM7 } from './bolum7';
 
 /** Gösterinin tamamı 13 numaradır; burada yalnızca oynanabilenler durur. */
 export const NUMARA_SAYISI = 13;
@@ -18,6 +19,7 @@ export const NUMARALAR: Record<number, Numara> = {
   4: { bolum: BOLUM4, ad: 'İskambil Kulesi', giris: 'Siyah kart bekler, kırmızı kart beklemez. Sırtını dönen ise şapkaya yüzünü döner.', son: 'Kule yıkıldı, hanımı kaldı. Son kartını cebine koydu, kumpanyaya katıldı.' },
   5: { bolum: BOLUM5, ad: 'Üç Bardak', giris: 'Birine giren öbüründen çıkar. Hızlı giren, hızlı çıkar. Yıldızı gözünden ayırma.', son: 'Son bardağın altından bir eldiven çıktı. İçi boştu. Mualla onu orada bırakamadı.' },
   6: { bolum: BOLUM6, ad: 'Halkalar', giris: 'Altında yer yok, üstünde yıldız var. Tutun, sallan, tam savrulurken bırak.', son: 'Eldiven tek bir halkayı bile kırmadı. Düşeni tuttu, yerine astı. Kızgın biri böyle yapmaz.' },
+  7: { bolum: BOLUM7, ad: 'Aynalı Dolap', giris: 'Sen sağa, o sola. İkiniz birden varmazsanız dolap ağzını açmaz.', son: 'Aynada sahne vardı, masa vardı, Eldiven vardı. Kolun ucunda kimse yoktu.' },
 };
 export const oynanir = (no: number) => no in NUMARALAR;
 export const numara = (no: number) => NUMARALAR[no] ?? NUMARALAR[1];

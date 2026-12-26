@@ -1,6 +1,6 @@
-export type Tur = 'zemin' | 'sandik' | 'yumusak' | 'kart' | 'siginak' | 'hareketli' | 'direk' | 'kat' | 'iskambil' | 'bardak';
+export type Tur = 'zemin' | 'sandik' | 'yumusak' | 'kart' | 'siginak' | 'hareketli' | 'direk' | 'kat' | 'iskambil' | 'bardak' | 'dolap' | 'cam' | 'duvar';
 
-export interface Yer { x: number; y: number; en: number; boy: number; tur: Tur }
+export interface Yer { x: number; y: number; en: number; boy: number; tur: Tur; /** Yalnızca aynada görünür. */ gizli?: boolean }
 /** Mendilden yol: kayak aşağı kaydırır, köprü ağırlıkla esner, yay zıplatır. Soldan sağa (x, y) → (x2, y2). */
 export interface Yol { x: number; y: number; x2: number; y2: number; tur: 'kayak' | 'kopru' | 'yay'; sark?: number }
 /** Tüneğinde bekler; yakınına atılan şapkayı kapıp yol boyunca uçar. */
@@ -24,6 +24,10 @@ export interface BulKarayi { x: [number, number, number]; y: number; ara: number
 export interface Halka { x: number; y: number; ip: number; kilit?: { x: number; y: number; ip: number }; tel?: { x: number; y: number }; /** Çizim için: hangi yüz. */ yuz?: number }
 /** Kenarına tutunanı döndüren dolunay. hiz: radyan/sn, artı saat yönü. */
 export interface Dolunay { x: number; y: number; r: number; hiz: number }
+/** Aynalı dolap odası. Mualla'nın yansıması eksenin öbür yanında aynı tuşlarla oynar; kapilar: biri birine, öteki öbürüne dayanınca `cikis`'a geçilir. */
+export interface Oda { x0: number; x1: number; eksen: number; kapilar: [{ x: number; y: number }, { x: number; y: number }]; cikis: { x: number; y: number }; /** Dolap ortada değil, iki uçta. */ uclarda: boolean; /** Mualla'nın yanı örtülüdür; yalnızca yansımasına bakarak oynanır. */ perde: boolean }
+/** Basılınca dağılan, aynada karşılığı olmayan basamak. */
+export interface Yalanci { x: number; y: number; en: number }
 export interface Havuz { x: number; en: number; golge: number; /** Bu halkanın üstüne düşer; Eldiven onu ayırınca ışık söner. */ halka?: number }
 export interface Gecis { ad: string; kenar: number; hedef: number; y: number; hedefY: number; arac: 'zipla' | 'sapka' }
 
@@ -39,6 +43,10 @@ export interface Bolum {
   bardaklar?: Bardak[];
   bulKarayi?: BulKarayi[];
   halkalar?: Halka[];
+  odalar?: Oda[];
+  yalancilar?: Yalanci[];
+  /** Bu x'ten sonrası aynanın içidir: ekran ters döner. */
+  tersten?: [number, number];
   dolunaylar?: Dolunay[];
   /** Kaçışta Eldiven'in durup usulca ayırdığı geçmiş halkalar. */
   perdeler?: { x: number; y: number }[];

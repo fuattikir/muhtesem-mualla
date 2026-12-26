@@ -1,6 +1,7 @@
 // Gerçek parmak olaylarıyla dayanıklılık denemesi: node araclar/dokunma-testi.mjs
 import { chromium } from 'playwright';
 import { preview } from 'vite';
+import { perdeyiAc } from './perde.mjs';
 
 const sunucu = await preview({ preview: { port: 4191 }, logLevel: 'error' });
 const tarayici = await chromium.launch({ channel: 'chrome' });
@@ -13,7 +14,7 @@ const oku = (k) => s.evaluate(k), bekle = (ms) => s.waitForTimeout(ms);
 let kotu = 0; const say = (ad, ok, ek = '') => { if (!ok) kotu++; console.log(ok ? 'GEÇTİ' : 'KALDI', ad, ek); };
 const orta = (ad) => oku(`(()=>{const k=document.querySelector('[data-dugme=${ad}]').getBoundingClientRect();return [k.left+k.width/2,k.top+k.height/2]})()`);
 
-await s.goto(sunucu.resolvedUrls.local[0]); await s.waitForFunction("!document.getElementById('basla').disabled");
+await s.goto(sunucu.resolvedUrls.local[0]); await perdeyiAc(s);
 await s.tap('#basla'); await bekle(500); await s.tap('#gec');
 await s.waitForSelector('#arayazi:not([hidden])'); await bekle(650); await s.tap('#arayazi'); await s.waitForSelector('#arayazi', { state: 'hidden' }); await bekle(1900);
 const [sol, sag, zipla, sapka] = await Promise.all(['sol', 'sag', 'zipla', 'sapka'].map(orta));

@@ -25,11 +25,18 @@
 <p id="tuslar" class="tuslar" aria-hidden="true"></p>
 <button id="durdur" type="button" aria-label="Duraklat" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 8v16M21 8v16"/></svg></button>
 <button id="gec" type="button" hidden>Geç</button>
-<main id="giris">
+<main id="giris" class="kapali">
+  <button id="kapi" type="button" disabled>
+    <svg viewBox="0 0 120 760" aria-hidden="true"><defs><pattern id="burgu" width="13" height="15" patternUnits="userSpaceOnUse" patternTransform="translate(53.5)"><rect width="13" height="15" fill="#F2B02E"/><path d="M-1 12 14 3" stroke="#C47D1A" stroke-width="4"/></pattern></defs>
+      <path d="M60-20V612" stroke="#151D38" stroke-width="19"/><path d="M60-20V612" stroke="url(#burgu)" stroke-width="13"/>
+      <g stroke="#FBF3DF" stroke-width="15" stroke-linejoin="round" fill="#FBF3DF"><path d="M36 654 26 742q34 12 68 0L84 654z"/><circle cx="60" cy="624" r="25"/></g>
+      <g stroke="#151D38" stroke-width="5" stroke-linejoin="round"><path d="M38 654 27 741q33 12 66 0L82 654z" fill="#F2B02E"/><path d="M45 668 39 738M56 668 54 744M66 668 68 744M76 668 82 737" stroke="#C47D1A" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="624" r="25" fill="#F2B02E"/><path d="M40 610q20 12 40 0M37 630q23 14 46 0" fill="none" stroke="#C47D1A" stroke-width="4"/><path d="M34 645h52v13H34z" fill="#D4526E"/></g></svg>
+    <span id="kapiYazi">Yükleniyor</span>
+  </button>
   <img class="kapak" src="resim/kapak.webp" alt="" width="308" height="446">
   <div>
     <h1><img src="resim/baslik.webp" alt="Muhteşem Mualla" width="420" height="170"></h1>
-    <p class="dugmeler"><button id="basla" class="tus" type="button" disabled>Yükleniyor</button><button id="bastan" class="tus ikinci" type="button" hidden>Baştan başla</button></p>
+    <p class="dugmeler"><button id="basla" class="tus" type="button" disabled>Başla</button><button id="bastan" class="tus ikinci" type="button" hidden>Baştan başla</button></p>
     <p class="dugmeler kucuk"><button id="tamekran" class="tus ikinci" type="button" hidden>Tam ekran</button><button id="programAc" class="tus ikinci" type="button" hidden>Program</button><button id="ayarlar" class="tus ikinci" type="button" hidden>Ses</button></p>
     <p id="durum"></p>
     <p id="ipucu" class="tuslar"></p>
