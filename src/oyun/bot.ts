@@ -1,4 +1,4 @@
-import { KOSU } from './olcu';
+import { KOSU, TREN } from './olcu';
 import { BOS, type Dunya, type Girdi } from './dunya';
 
 type Oyna = Generator<Girdi, void, void>;
@@ -281,26 +281,26 @@ const oyna7 = (d: Dunya) => aynala(d);
 /** 8. bölümün yolu: sırayla varılacak yerler. s: sütunda bu yüksekliğe çık, i: vagonun içinden yürü. */
 /** 8. bölüm: tramvayın çatısında öne koşar; bariyerin üstünden atlar, alçak kapıda aralığa iner, kola ve kancada arkaya şapka atar. */
 export function* trenle(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5): Oyna {
-  const m = d.m, T = d.tren!, V = T.s.vagonlar, tepki = () => b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]), sasma = () => (r() - 0.5) * 2 * b.sapma, gordu = new Map<object, number>(), pay = new Map<object, number>(); let kenarPay = sasma() * 0.4, attiT = -9, kancaT = -1;
+  const KP = TREN.kapi / 2 + 14, m = d.m, T = d.tren!, V = T.s.vagonlar, tepki = () => b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]), sasma = () => (r() - 0.5) * 2 * b.sapma, gordu = new Map<object, number>(), pay = new Map<object, number>(); let kenarPay = sasma() * 0.4, attiT = -9, kancaT = -1;
   while (d.durum !== 'bitti') {
     if (d.durum !== 'oyun') { gordu.clear(); kancaT = -1; yield BOS; continue; }
     // Yalnız ekranda görünen ve fark ettiği engellere bakar.
-    for (const k of T.engeller) if (!gordu.has(k) && k.x - m.x < 520) { gordu.set(k, d.t + tepki()); pay.set(k, sasma()); }
-    const bilir = T.engeller.filter((k) => (gordu.get(k) ?? 1e9) <= d.t), n = T.vagonda(m.x), v = V[n], son = T.vagonX(n) + v.en, asagida = m.y > 500, kapi = bilir.find((k) => k.tur === 'kapi' && k.x > m.x - 80 && !(k.x < m.x && !asagida)), g: Girdi = { ...BOS, sag: true };
-    const kapiSure = kapi ? (kapi.x - 56 - m.x) / (KOSU + T.v) : 9;
-    if (T.evre === 'bosluk') { if (T.t > 0.85 + tepki()) g.zipla = true; yield g; continue; }
+    for (const k of T.engeller) if (!gordu.has(k) && k.x - m.x < (k.tur === 'kapi' ? 700 : 520)) { gordu.set(k, d.t + tepki()); pay.set(k, sasma()); }
+    const bilir = T.engeller.filter((k) => (gordu.get(k) ?? 1e9) <= d.t), n = T.vagonda(m.x), v = V[n], son = T.vagonX(n) + v.en, asagida = m.y > 500, kapi = bilir.find((k) => k.tur === 'kapi' && k.x > m.x - KP - 24 && !(k.x < m.x && !asagida)), g: Girdi = { ...BOS, sag: true };
+    const kapiSure = kapi ? (kapi.x - KP - m.x) / (KOSU + T.v) : 9;
+    if (T.evre === 'bosluk') { if (T.t > TREN.sonErken + 0.1 + tepki()) g.zipla = true; yield g; continue; }
     // Kancanın vagonunda Eldiven arkadayken şapkayı arkaya atar.
     if (T.arkaya >= 0) { if (kancaT < 0) kancaT = d.t + tepki(); else if (d.t >= kancaT && m.yerde && r() > b.erken * 0.02) { kancaT = d.t + 1.5; yield { ...g, sapka: true }; continue; } } else if (d.e.durum !== 'kovala') kancaT = -1;
     // Makas kolu yaklaşınca şapkayı atar.
     const kol = bilir.find((k) => k.tur === 'makas' && !k.oldu); if (kol) { const dx = kol.x - m.x + (pay.get(kol) ?? 0) * 1.5; if (dx > 60 && dx < 330 && d.s.durum === 'basta' && d.sapkaHazir && d.t - attiT > 0.6) { attiT = d.t; yield { ...g, sapka: true }; continue; } if (dx < 420 && m.yerde && !asagida && kol.x > m.x && v.ara === 'bos' && son - m.x < 90) { yield BOS; continue; } }
     if (asagida && m.yerde && v.tur !== 'yuk' && v.tur !== 'salon') { // sahanlıkta: kapı geçene kadar bekler, sonra tırmanır
-      if (kapi && kapi.x > m.x - 72 && (kapi.x - m.x) / Math.max(60, T.v) < 0.62) { const orta = son + 48; yield { ...BOS, sag: m.x < orta - 8, sol: m.x > orta + 8 }; continue; }
+      if (kapi && kapi.x > m.x - KP - 16 && (kapi.x - m.x) / Math.max(60, T.v) < 0.62) { const orta = son + 48; yield { ...BOS, sag: m.x < orta - 8, sol: m.x > orta + 8 }; continue; }
       const orta = son + 40; if (m.x > orta + 6 && V[n + 1].tur !== 'yuk' && V[n + 1].tur !== 'salon') { yield { ...g, zipla: true }; for (let q = 0; q < 34 && d.durum === 'oyun'; q++) yield { ...g, zipla: true }; continue; } yield g; continue;
     }
     if (m.yerde && !asagida && kapi && v.tur !== 'yuk') { // aralığa yetişir mi, yoksa geri mi döner?
       const git = (son + 24 - m.x) / KOSU + 0.2, geri = n ? (m.x - T.vagonX(n) + 24) / KOSU + 0.2 : 9;
       if (v.ara === 'sahanlik' && git < kapiSure + 0.12) { yield g; continue; }
-      if (n && V[n - 1].ara === 'sahanlik' && geri < (kapi.x - 56 - m.x) / Math.max(30, T.v - KOSU)) { yield { ...BOS, sol: true }; continue; }
+      if (n && V[n - 1].ara === 'sahanlik' && geri < (kapi.x - KP - m.x) / Math.max(30, T.v - KOSU)) { yield { ...BOS, sol: true }; continue; }
       if (v.ara === 'bos' && son - m.x < 60) { yield { ...BOS, sol: kapiSure < 0.5 }; continue; }
     }
     // Uzun aralıkta kenarda durur, şapkayı karşıya atar, konunca içinden çıkar.

@@ -121,14 +121,14 @@ export class Dunya {
     this.m.atis += ADIM; this.m.cikis += ADIM;
     this.sapkaTampon -= ADIM;
     if (this.durum === 'oyun') {
-      if (sb) this.sapkaBas();
+      if (sb && !((this.tren?.ezik ?? 0) > 0)) this.sapkaBas();
       else if (this.sapkaTampon > 0 && this.m.yerde && this.s.durum === 'basta') this.sapkaBas(); // inmeden az önce basılmıştı
     }
     if (this.ucus.aktif) { this.ucus.ilerle(g); this.sapkaIlerle(); this.kus.ilerle(); if (this.durum === 'oyun') this.topla(); return; }
     if (this.kule && this.durum === 'oyun') { this.kule.ilerle(); if (this.kule.dusuyor) { this.kule.dus(g); this.sapkaIlerle(); if (this.durum === 'oyun') this.topla(); return; } }
     if (this.durum === 'oyun') this.bardak.ilerle();
     if (this.ayna && this.durum === 'oyun') { this.ayna.ilerle(g); if (this.ayna.kilitli || this.durum !== 'oyun') return; }
-    const kilit = this.kule?.kilitli || this.bardak.kilitli; const asili = !!this.halka.el; this.halka.salin(); if (asili) this.halka.sallan(g, zb); else if (!this.bardak.icinde) this.hareket(kilit || (this.tren?.sersem ?? 0) > 0 ? BOS : g, zb && !kilit && this.durum === 'oyun'); if (!asili && this.halka.var) this.halka.yokla();
+    const kilit = this.kule?.kilitli || this.bardak.kilitli || (this.tren?.ezik ?? 0) > 0; const asili = !!this.halka.el; this.halka.salin(); if (asili) this.halka.sallan(g, zb); else if (!this.bardak.icinde) this.hareket(kilit || (this.tren?.sersem ?? 0) > 0 ? BOS : g, zb && !kilit && this.durum === 'oyun'); if (!asili && this.halka.var) this.halka.yokla();
     this.tren?.sonra(); this.bardak.sapka(); this.halka.sapka(); this.sapkaIlerle(); this.kule?.sapka(); this.tren?.sapka();
     this.kus.ilerle();
     this.elIlerle();
@@ -389,17 +389,18 @@ export class Dunya {
     if (m.x > (this.b.kacisSonu ?? 1e9) && m.yerde) return this.el('cekilir', 'irkildi');
     if (this.bardak.icinde || (e.durum === 'kovala' && e.t < (this.b.kovala?.nefes ?? 0))) return;
     if (this.tren?.goturdu) return; // kopan vagonda kaldı
+    if (this.tren?.evre === 'bosluk') { const v = this.tren.s.vagonlar.at(-1)!; e.y = yaklas(e.y, TREN.cati, 700 * ADIM); e.x = yaklas(e.x, v.x + 14, 460 * ADIM); return; } // son vagonun arkasına yapışır
     if (e.durum === 'oyalanir') { if (e.t >= (this.tren ? TREN.oyala : EL.oyalanir)) { this.sapkaDon(); this.el('kovala'); } return; }
     // Geçmiş halkaların önünde durur, kırmadan ayırır, sonra devam eder.
     const P = this.perdeler.find((q) => q.t < HALKA.perde && e.x >= q.x - 62); if (P) { if (P.t === 0) this.olaylar.push('perdeAcildi'); P.t += ADIM; e.y = yaklas(e.y, P.y, 500 * ADIM); return; }
-    const sabit = this.halka.sabitX, hedef = sabit === undefined ? this.hedef : { ...this.hedef, x: sabit }, { hiz, enUzak, yetis, ucar } = this.tren?.sonKovala ? { ...this.b.kovala!, hiz: 212, enUzak: 158 } : this.b.kovala ?? { hiz: EL.kovalaHizi, enUzak: EL.kovalaEnUzak, yetis: EL.yetisHizi, ucar: false }, zemin = this.zeminde(e.x), yer = zemin < 900 && !(this.halka.var && zemin > m.y + 70) ? zemin : ucar ? Math.min(560, m.y + (sabit === undefined ? 60 : 20)) : 900; if (yer < 900) e.y = yaklas(e.y, yer, 700 * ADIM);
+    const sabit = this.halka.sabitX, hedef = sabit === undefined ? this.hedef : { ...this.hedef, x: sabit }, { hiz, enUzak, yetis, ucar } = this.tren?.sonKovala ? { ...this.b.kovala!, hiz: 175, enUzak: 158 } : this.b.kovala ?? { hiz: EL.kovalaHizi, enUzak: EL.kovalaEnUzak, yetis: EL.yetisHizi, ucar: false }, zemin = this.zeminde(e.x), yer = zemin < 900 && !(this.halka.var && zemin > m.y + 70) ? zemin : ucar ? Math.min(560, m.y + (sabit === undefined ? 60 : 20)) : 900; if (yer < 900) e.y = yaklas(e.y, yer, 700 * ADIM);
     // Mualla'nın ensesinden ayrılmaz; ama şapka başka yerdeyse şapkaya gider, sonra hızla yetişir.
     const geride = s.durum === 'basta' && hedef.x - e.x > enUzak, engel = this.perdeler.find((q) => q.t < HALKA.perde && q.x - 61 > e.x);
-    e.x = geride ? Math.max(e.x + yetis * ADIM, m.x - (this.b.kovala?.isinla ?? 420)) : yaklas(e.x, hedef.x, (this.tren && s.durum !== 'basta' ? TREN.atilis : hiz) * ADIM); if (engel) e.x = Math.min(e.x, engel.x - 61.9); if (this.tren?.evre === 'bosluk') e.x = Math.min(e.x, Math.max(m.x - 215, e.x - 300 * ADIM)); // boşluğun önünde duraksar
+    e.x = geride ? Math.max(e.x + yetis * ADIM, m.x - (this.b.kovala?.isinla ?? 420)) : yaklas(e.x, hedef.x, (this.tren && s.durum !== 'basta' ? TREN.atilis : hiz) * ADIM); if (engel) e.x = Math.min(e.x, engel.x - 61.9); if (this.tren?.cekinir && s.durum === 'basta') e.x = Math.min(e.x, Math.max(m.x - 135, e.x - 420 * ADIM));
     // Gökyüzünde şapka kuştayken Mualla'nın içinden geçmez, bir adım arkasında bekler.
     if (ucar && s.durum !== 'basta' && m.x > e.x - 60) e.x = Math.min(e.x, Math.max(m.x - 128, e.x - 400 * ADIM));
     if (s.durum === 'yerde' && Math.abs(s.x - e.x) < 30) return this.el('oyalanir', 'oyalandi');
-    if (s.durum === 'basta' && (sabit === undefined ? Math.abs(m.x - e.x) < EL.kavrama : sabit - e.x < HALKA.kavrama)) this.gec('yakalandi');
+    if (s.durum === 'basta' && !((this.tren?.ezik ?? 0) > 0 || (this.tren && m.y < e.y - 130)) && (sabit === undefined ? Math.abs(m.x - e.x) < EL.kavrama : sabit - e.x < HALKA.kavrama)) this.gec('yakalandi');
   }
 
   // --- Harfler ve bayraklar ---

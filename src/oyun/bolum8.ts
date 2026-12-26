@@ -4,28 +4,28 @@ import { KOSU, TREN } from './olcu';
 const { cati: C, taban: T, aralik: A } = TREN;
 /** [tür, uzunluk, sonraki aralık] */
 const DIZI: [Vagon['tur'], number, Vagon['ara']][] = [
-  ['yolcu', 640, 'sahanlik'], // 0 kalkış
+  ['yolcu', 640, 'sahanlik'], // 0 kalkış; geri yürüyen de sığınak bulur
   ['yolcu', 430, 'sahanlik'], // 1 ilk alçak kapı
   ['yolcu', 430, 'sahanlik'], // 2 ilk bariyer
   ['yuk', 500, 'sahanlik'], // 3 kayıp eşya
   ['yolcu', 430, 'uzun'], // 4 bariyer; şapkayla geçilen uzun aralık
   ['yolcu', 460, 'bos'], // 5 ilk makas, ilk boşluk
   ['tente', 440, 'sahanlik'], // 6 zıplatan tente
-  ['yolcu', 430, 'bos'], // 7 iki bariyer
+  ['yolcu', 430, 'sahanlik'], // 7 iki bariyer
   ['yolcu', 430, 'sahanlik'], // 8 kapı
   ['yuk', 560, 'sahanlik'], // 9 kayıp eşya, üstünden kapı geçer
   ['yolcu', 460, 'sahanlik'], // 10 ikinci makas
   ['yolcu', 430, 'bos'], // 11 yokuş aşağı
   ['yolcu', 430, 'uzun'], // 12 yokuş aşağı, uzun aralık
-  ['yolcu', 430, 'sahanlik'], // 13 bariyer, kapı
+  ['yolcu', 430, 'sahanlik'], // 13 bariyer
   ['salon', 1000, 'sahanlik'], // 14 mola ve tünel
   ['yolcu', 430, 'sahanlik'], // 15 Eldiven biner
   ['yolcu', 460, 'sahanlik'], // 16 ilk kanca
-  ['yolcu', 430, 'bos'], // 17 bariyer
+  ['yolcu', 430, 'sahanlik'], // 17 bariyer
   ['yolcu', 430, 'sahanlik'], // 18 Eldiven döner, kapı onu süpürür
   ['yolcu', 430, 'sahanlik'], // 19 bariyer
   ['yolcu', 460, 'bos'], // 20 iki bariyer
-  ['tente', 440, 'sahanlik'], // 21 tente, kapı
+  ['tente', 440, 'sahanlik'], // 21 tente
   ['yolcu', 430, 'sahanlik'], // 22 bariyer
   ['yolcu', 460, 'sahanlik'], // 23 ikinci kanca
   ['yolcu', 430, 'bos'], // 24 bariyer; Eldiven son kez gelir
@@ -51,7 +51,7 @@ const hiz = (x: number) => HIZLAR.reduce((h, [a, v]) => (x >= a ? v : h), HIZLAR
 /** Durmadan koşanla tam `x` noktasında buluşan engel. */
 const bulus = (tur: TrenOlay['tur'], x: number, uzak = 820): TrenOlay => { let bas = x - 400; for (let k = 0; k < 4; k++) bas = x - (KOSU * uzak) / (KOSU + hiz(bas)); return { tur, x: Math.round(bas), uzak }; };
 /** sonra: alçak kapıyı bekleyip çıkana göre; bariyer ancak vagona basılınca belirir. Koşan Mualla n. vagondan sonraki aralığa düştüğünde üstünden geçen alçak kapı. */
-const kapi = (n: number) => bulus('kapi', SON(n) + A + 34), bariyer = (n: number, ic: number) => bulus('bariyer', X(n, ic)), sonra = (n: number): TrenOlay => ({ tur: 'bariyer', x: X(n, 8), uzak: 640 }), makas = (n: number, ic: number) => bulus('makas', X(n, ic), 900);
+const kapi = (n: number) => bulus('kapi', SON(n) + A + 48), bariyer = (n: number, ic: number) => bulus('bariyer', X(n, ic)), sonra = (n: number): TrenOlay => ({ tur: 'bariyer', x: X(n, 8), uzak: 640 }), makas = (n: number, ic: number) => bulus('makas', X(n, ic), 900);
 
 export const BOLUM8: Bolum = {
   en: SON(27) + 40,
@@ -59,19 +59,19 @@ export const BOLUM8: Bolum = {
   tren: {
     vagonlar: VAGONLAR,
     olaylar: [
-      kapi(1), bariyer(2, 230), bariyer(4, 150), makas(5, 400),
+      kapi(1), sonra(2), bariyer(4, 150), makas(5, 400),
       bariyer(7, 130), bariyer(7, 330), kapi(8), kapi(9), makas(10, 440),
-      bariyer(11, 120), bariyer(11, 320), bariyer(12, 150), sonra(13), kapi(13),
-      bariyer(17, 215), kapi(18), sonra(19), bariyer(20, 130), bariyer(20, 340), kapi(21), sonra(22), bariyer(24, 215), bariyer(25, 110), bariyer(25, 310), bariyer(26, 215),
+      bariyer(11, 120), bariyer(11, 320), bariyer(12, 150), sonra(13),
+      bariyer(17, 215), kapi(18), sonra(19), bariyer(20, 130), bariyer(20, 340), sonra(22), bariyer(24, 215), bariyer(25, 110), bariyer(25, 310), bariyer(26, 215),
     ],
     hizlar: HIZLAR, kancalar: [16, 23], gelisler: [X(15, 150), X(18, 190), X(24, 60)], tunel: X(14, 200), son: X(27, 190),
   },
   havuzlar: [],
-  bayraklar: [{ x: 60, y: C }, { x: X(2, 40), y: C }, { x: X(5, 40), y: C }, { x: X(8, 40), y: C }, { x: X(11, 40), y: C }, { x: X(14, 60), y: T }, { x: X(15, 50), y: C }, { x: X(18, 40), y: C }, { x: X(22, 40), y: C }, { x: X(24, 40), y: C }],
+  bayraklar: [{ x: 60, y: C }, { x: X(2, 40), y: C }, { x: X(5, 40), y: C }, { x: X(8, 40), y: C }, { x: X(11, 40), y: C }, { x: X(14, 60), y: T }, { x: X(15, 50), y: C }, { x: X(18, 40), y: C }, { x: X(20, 40), y: C }, { x: X(22, 40), y: C }, { x: X(24, 40), y: C }, { x: X(26, 40), y: C }],
   harfler: [
-    { harf: 'M', x: X(3, 222), y: 358 }, { harf: 'U', x: X(6, 220), y: 190 }, { harf: 'A', x: X(9, 444), y: 358 },
-    { harf: 'L', x: X(17, 215), y: 318 }, { harf: 'L', x: X(21, 220), y: 190 }, { harf: 'A', x: X(26, 210), y: 318 },
+    { harf: 'M', x: X(3, 222), y: 358 }, { harf: 'U', x: X(6, 220), y: 214 }, { harf: 'A', x: X(9, 444), y: 358 },
+    { harf: 'L', x: X(17, 215), y: 318 }, { harf: 'L', x: X(21, 220), y: 214 }, { harf: 'A', x: X(26, 210), y: 318 },
   ],
-  kacis: 1e9, kacisSonu: 1e9, kovala: { hiz: 205, enUzak: 185, yetis: 420, geri: 330, isinla: 430, nefes: 0.7 },
+  kacis: 1e9, kacisSonu: 1e9, kovala: { hiz: 155, enUzak: 185, yetis: 420, geri: 330, isinla: 430, nefes: 1.2 },
   bitis: 1e9, dusme: 700, gorus: 470, gecisler: [],
 };
