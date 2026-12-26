@@ -38,5 +38,10 @@ export const KULE = { titrer: 0.8, titrerKacis: 1.1, yenisi: 1.1, gelir: 0.3, ac
 /** Bardaklar. agiz: ağız çapı, govde: boy, yari: dik bardakta içine düşülen yarım en. *Hiz: en az çıkış hızları; daha hızlı giren o hızla, çaprazdan kat kadar hızlı çıkar. gecis: içeride geçen süre. */
 export const BARDAK = { agiz: 96, govde: 120, fincan: 46, yari: 36, yanHiz: 430, yukariHiz: 650, egikHiz: 600, kat: 1.15, gecis: 0.13, kayma: 0.5, haber: 0.6, goster: 1.1, yanlis: 0.8, dogru: 0.75 };
 
+/** Halkalar. r: halkanın yarıçapı, aski: tutulan yerden ayağa; olagan, buyuk: salınımın kendiliğinden ve yön tuşuyla vardığı açı; guc: oraya varma gücü. itme, zip, enHiz: bırakınca fırlayış; onde: bu açıdan sonra öne savrulmuş sayılır; tepePayi: tepede kalan hız. tel*: telde kayış. enAz: tutunur tutunmaz bırakılmaz. ayirma, perde: Eldiven'in geçmiş halkaları ayırma süresi; asma: ayırdığını yeni yerine asması; kavrama: asılı Mualla'ya yetişme uzaklığı. */
+export const HALKA = { r: 40, g: 1650, aski: 74, tutYan: 46, tutUst: 84, tutAlt: 50, olagan: 0.84, buyuk: 1.12, guc: 5, enAzHiz: 2.2, sapkaHizi: 2.6, itme: 1.22, zip: 340, onde: 0.3, tepePayi: 0.74, enHiz: 450, bekle: 0.45, enAz: 0.1, sapkaPay: 34, atisX: 470, atisY: 490, sapkaOmur: 6, telHiz: 430, telIvme: 900, telSavur: 3.4, telDonus: 0.7, telGeri: 620, ayirma: 0.95, asma: 0.9, perde: 0.95, kavrama: 95 };
+/** Dolunay. pay: kenarına tutunma payı; savur, zip: teğet ve yukarı fırlayış hızı; hafif: ondan ayrılınca bu kadar süre yerçekimi `cekim` katına iner, ayda zıplar gibi. */
+export const DOLUNAY = { pay: 34, savur: 470, zip: 150, hafif: 1.15, cekim: 0.5 };
+
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };

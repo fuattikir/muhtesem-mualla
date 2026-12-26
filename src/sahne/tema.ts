@@ -101,4 +101,10 @@ export const TEMA: Record<number, Tema> = {
     ],
     yerde: [], on: [], duygu: [[0, 0]],
   },
+  6: {
+    gok: 'gokHalka', zemin: ['zemin'], sacak: ['', 0], zeminDibi: 0x0b1033, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0x8f88cc, yakin: 0xc9c4e6, orta: 0xbdb6e4, ip: 0xd9d2f4,
+    deniz: { doku: ['bulut6b', 'bulut6a'], dip: 0x6f66b6 }, vapur: false, muzik: 'bolum6', ufuksuz: true,
+    asili: [],
+    yerde: [], on: [], duygu: [[0, 0]],
+  },
 };

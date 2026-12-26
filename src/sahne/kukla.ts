@@ -94,7 +94,8 @@ export class ElKukla extends Phaser.GameObjects.Container {
     super(s, 0, 0);
     this.doku = kuklaDokusu(s, ad, EL.en * EL.px, EL.boy * EL.px);
     const kol = s.add.image(0, 12 - EL.uc + 24, 'dekor', 'kol').setOrigin(0.5, 1).setScale(PX), im = () => s.add.image(0, 0, ad).setOrigin(EL.x / EL.en, EL.uc / EL.boy).setScale(1 / EL.px);
-    this.add([im().setPosition(0.7, 1.9).setTint(0x06201f).setTintMode(FILL).setAlpha(0.42), kol, im()]); s.add.existing(this);
+    const kol2 = s.add.image(0, kol.y - kol.displayHeight + 2, 'dekor', 'kol').setOrigin(0.5, 1).setScale(PX); // alçalınca kol havada bitmesin
+    this.add([kol2, im().setPosition(0.7, 1.9).setTint(0x06201f).setTintMode(FILL).setAlpha(0.42), kol, im()]); s.add.existing(this);
   }
   /** kapa: her parmağın hedefi (0 açık, 1 yumruk) ya da hepsi için tek sayı. */
   guncelle(dt: number, kapa: number | ((i: number) => number)) {

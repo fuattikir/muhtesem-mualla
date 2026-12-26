@@ -1,7 +1,7 @@
 import bilgi from './parcalar.json';
 
 type Dongu = { kaynak: AudioBufferSourceNode; ses: GainNode };
-const DUZEY: Record<string, number> = { zipla: 0.35, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sekti: 0.5, yaySekti: 0.7, kayma: 0.34, firca: 0.5, sok: 0.7, kanat: 0.6, kusKapti: 0.6, kusUrktu: 0.6, pasaKapti: 0.85, pasaUrktu: 0.85, simit: 0.6, kart: 0.55, kartlar: 0.6, susam: 0.32, bindi: 0.8, atladi: 0.6, carpti: 0.85, hamle: 0.75, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
+const DUZEY: Record<string, number> = { zipla: 0.35, halka: 0.46, tuttu: 0.34, birakti: 0.34, savruldu: 0.4, telBitti: 0.5, perdeAcildi: 0.5, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sekti: 0.5, yaySekti: 0.7, kayma: 0.34, firca: 0.5, sok: 0.7, kanat: 0.6, kusKapti: 0.6, kusUrktu: 0.6, pasaKapti: 0.85, pasaUrktu: 0.85, simit: 0.6, kart: 0.55, kartlar: 0.6, susam: 0.32, bindi: 0.8, atladi: 0.6, carpti: 0.85, hamle: 0.75, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
 
 /** Ses çalar. Katmanlı müzikte üç parça aynı anda akar, yalnızca düzeyleri değişir. */
 class Calar {
@@ -15,14 +15,15 @@ class Calar {
   private efektG?: GainNode;
   private oran = { muzik: 1, efekt: 1, kis: 1 };
 
-  /** Dosyaları indirmeye başlar; çözme işi ilk dokunuştan sonra yapılır. */
-  indir() {
-    if (this.ham.size) return;
+  /** Açılışta yalnızca efektler, açılış müziği ve kalınan bölümün müziği iner; ötekiler sırası gelince. */
+  indir(bolum = 1) { this.paketIndir('efekt', ['bitis', ...bilgi.sesler]); this.paketIndir('acilis'); this.bolumIndir(bolum); }
+  /** Bölümün müziğini önceden indirir; yoksa bir şey yapmaz. */
+  bolumIndir(no: number) { this.paketIndir(`muzik${no > 1 ? no : ''}`); }
+  private paketIndir(paket: string, adlar = (bilgi.paket as Record<string, string[]>)[paket]) {
+    if (!adlar || this.ham.has(adlar[0])) return;
     // Sesler JSON içinde gelir: indirme yöneticileri .mp3 isteklerini kapıp oyunu sessiz bırakabiliyor.
-    for (const [paket, adlar] of [['efekt', ['bitis', ...bilgi.sesler]], ...Object.entries(bilgi.paket)] as [string, string[]][]) {
-      const p = fetch(`ses/${paket}.json`).then((r) => r.json() as Promise<Record<string, string>>).catch(() => null);
-      for (const ad of adlar) this.ham.set(ad, p.then((v) => (v?.[ad] ? Uint8Array.from(atob(v[ad]), (h) => h.charCodeAt(0)).buffer : null)));
-    }
+    const p = fetch(`ses/${paket}.json`).then((r) => r.json() as Promise<Record<string, string>>).catch(() => { for (const ad of adlar) this.ham.delete(ad); return null; });
+    for (const ad of adlar) this.ham.set(ad, p.then((v) => (v?.[ad] ? Uint8Array.from(atob(v[ad]), (h) => h.charCodeAt(0)).buffer : null)));
   }
 
   /** Dokunuş içinde çağrılmalı: telefonlar sesi ancak o zaman açar. */
@@ -56,10 +57,10 @@ class Calar {
   muzik(ne: string | null) {
     const no = ne?.startsWith('bolum') ? ne.slice(5) : '', yeni = ne === 'acilis' ? ['acilis'] : ne ? ['sakin', 'eldiven', 'kacis'].map((a) => a + (no === '1' ? '' : no)) : [];
     if (yeni.join() === this.istenen.join()) return;
-    this.istenen = yeni; this.katmanlar.clear();
+    this.istenen = yeni; this.katmanlar.clear(); if (no) this.bolumIndir(+no);
     for (const [ad, d] of this.donguler) { this.kaydir(d.ses.gain, 0, 0.7); d.kaynak.stop(this.ctx!.currentTime + 1.6); this.donguler.delete(ad); }
     for (const ad of Object.values(bilgi.paket).flat()) if (!yeni.includes(ad)) this.depo.delete(ad); // çalmakta olan kaynak kendi kopyasını tutar
-    void Promise.all(yeni.map((ad) => this.coz(ad))).then(() => this.dongulariBaslat());
+    void Promise.all(yeni.map((ad) => this.coz(ad))).then(() => { this.dongulariBaslat(); if (no) this.bolumIndir(+no + 1); }); // sıradaki bölümünki arkada iner
   }
 
   private dongulariBaslat() {

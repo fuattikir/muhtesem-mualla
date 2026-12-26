@@ -4,7 +4,7 @@ export interface Kol { e: Nokta; h: Nokta; r: number; o: number }
 export interface Bacak { k: Nokta; a: Nokta; r: number }
 /** ac: göz açıklığı, sol: yakın gözün ayrıca açıklığı, kapak: göz kapağının ağırlığı, sasi: şaşkınlık, mutlu: gülen göz, b1/b2: kaş uçları, ag: ağız açıklığı, dar: ağız darlığı */
 export interface Yuz { ac: number; sol: number; kapak: number; sasi: number; mutlu: number; b1: Nokta; b2: Nokta; yay: number; ag: number; dar: number }
-export interface Poz { govde: number; zip: number; cok: number; bas: number; k: Nokta; k2: Nokta; bag: Nokta; kuyruk: number; kb: number; pon: number; bak: Nokta; aB: Kol; aF: Kol; lB: Bacak; lF: Bacak; yuz: Yuz; mendil: boolean; yarim?: boolean; once?: (f: Firca) => void }
+export interface Poz { govde: number; zip: number; cok: number; bas: number; k: Nokta; k2: Nokta; bag: Nokta; kuyruk: number; kb: number; pon: number; bak: Nokta; aB: Kol; aF: Kol; lB: Bacak; lF: Bacak; yuz: Yuz; mendil: boolean; yarim?: boolean; /** Ön kol başın arkasından geçer: yukarı asılırken yüzü kapatmaz. */ arka?: boolean; once?: (f: Firca) => void }
 
 export const BAS_BOY = 1.12;
 const P = (f: Firca, d: string, r: string, k = 5) => f.yol(d, r, C.navy, k);
@@ -79,7 +79,7 @@ export function muallaCiz(f: Firca, p: Poz) {
   const om: Nokta[] = [[-28, -108], [30, -108]], kal: Nokta[] = [[-15, 2], [15, 2]], c = p.cok;
   const kol = (i: number, a: Kol) => { const s = om[i], h: Nokta = [s[0] + a.h[0], s[1] + a.h[1]]; f.cokgen(serit(egri(s, [s[0] + a.e[0], s[1] + a.e[1]], h), (t) => 13 + 4 * t, 14), i ? C.saf : C.safD, C.navy, 5); el(f, h[0], h[1], a.r, a.o); };
   const bacak = (i: number, b: Bacak) => { const s = kal[i], y: Nokta = [s[0] + b.a[0], s[1] + b.a[1] - c], d: Nokta = [s[0] + b.k[0] + (i ? 1 : -1) * c * 0.55, s[1] + b.k[1] - c * 0.45]; f.cokgen(serit(egri(s, d, y), (t) => 27 - 11 * t, 14), i ? C.rose : C.roseD, C.navy, 5); f.grup(y[0], y[1] + 6, 1.12, b.r, () => ayakkabi(f)); };
-  kol(0, p.aB);
+  kol(0, p.aB); if (p.arka) kol(1, p.aF);
   if (!p.yarim) {
     for (const [a, boy, w, r] of [[-141, 158, 19, C.safD], [-152, 160, 20, C.saf]] as const) f.cokgen(serit(kivrim(-25, -14, a + p.kuyruk, p.kb, boy), (t) => w * (1 - t ** 2.1) + 0.6, 16), r, C.navy, 5);
     f.grup(-64 + p.pon * 0.4, 12 - p.pon, 1.2, p.pon * 2, () => { P(f, 'M-15,4 C-24,-2 -19,-15 -10,-13 C-7,-23 8,-22 9,-13 C19,-14 22,-1 14,4 C17,14 4,20 -2,14 C-10,20 -21,13 -15,4Z', C.milk, 4.5); f.tara('M-13,6 C-6,12 6,11 13,4 C16,13 4,19 -2,13 C-9,18 -17,14 -13,6Z', C.milkD); });
@@ -92,7 +92,7 @@ export function muallaCiz(f: Firca, p: Poz) {
   basCiz(f, p);
   P(f, 'M14,-127 L-9,-141 L-8,-112Z M14,-127 L38,-141 L37,-112Z', C.navyL, 4); f.elips(14, -127, 6, 6, C.navyL, C.navy, 3);
   p.once?.(f);
-  kol(1, p.aF);
+  if (!p.arka) kol(1, p.aF);
 }
 /** Karede ayak ortası (85, 146); çizim 0,162 ölçeğindedir. */
 export const KARE = { en: 170, boy: 170, x: 85, y: 146, k: 0.162, ayak: 179 };

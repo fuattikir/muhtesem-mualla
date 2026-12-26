@@ -200,5 +200,49 @@ export function* bardakla(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.
 }
 const oyna5 = (d: Dunya) => bardakla(d);
 
-const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4, oyna5];
+/** 6. bölüm: halkadan halkaya. Tutununca bir an bakar, öne savrulurken bırakır; uzak halkaya şapka atar. Haritadan yalnızca ekranda görünecek kadarını bilir. */
+export function* halkala(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5): Oyna {
+  const m = d.m, H = d.halka, tepki = () => b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]), sasma = () => (r() - 0.5) * 2 * (b.sapma / 100), oyunda = () => d.durum === 'oyun';
+  function* bas(): Oyna { yield { ...BOS, sapka: true, sag: m.yon > 0 }; yield SAG; }
+  const tutamaklar = () => [...H.halkalar.map((q) => ({ x: q.x, sol: q.x, q, no: 0 })), ...H.dolunaylar.map((q, no) => ({ x: q.d.x, sol: q.d.x - q.d.r, q: undefined, no }))].sort((p, q) => p.x - q.x), sonraki = (x: number) => tutamaklar().find((q) => q.x > x + 60);
+  const kursu = (x: number) => d.yerler.filter((y) => y.tur === 'zemin' && y.x > x).sort((p, q) => p.x - q.x)[0];
+  let atti = 0;
+  while (d.durum !== 'bitti') {
+    if (!oyunda()) { yield BOS; atti = 0; continue; }
+    const k = H.el;
+    if (k?.tur === 'dolunay') { // sol yandan yukarı çıkarken, tepeye varmadan bırakır; uzaktaki halkaya şapka atar
+      const q = H.dolunaylar[k.no], n = sonraki(q.d.x + q.d.r), z = kursu(q.d.x), uzak = n && n.sol - q.d.x > 430 && (!z || z.x - q.d.x > 430), hedef = (uzak ? -1.75 : -2.2) + sasma() * 1.4; yield* bekle(tepki());
+      const aci = () => { let f = (q.a + k.fi) % (2 * Math.PI); if (f > 0.6) f -= 2 * Math.PI; return f; }; for (let t = 0; t < 6 && oyunda() && H.el === k && !(aci() > hedef && aci() < hedef + 0.5); t += 1 / 120) yield { ...BOS, sag: true };
+      if (H.el !== k || !oyunda()) continue; if (uzak && d.s.durum === 'basta') { m.yon = 1; yield* sapkala(); continue; } yield { ...SAG, zipla: true }; yield* uc(); continue;
+    }
+    if (k) {
+      const q = H.halkalar[k.no]; if (q.h.tel && q.u < 1) { yield SAG; continue; }
+      const n = sonraki(q.x), z = kursu(q.x), uzak = n && n.sol - q.x > 470 && (!z || z.x - q.x > 470), esik = 0.62 + sasma(); yield* bekle(tepki()); if (r() < b.erken) { yield* bekle(r() * 1.6); if (H.el === k && oyunda()) { yield { ...SAG, zipla: true }; yield* uc(); } continue; }
+      for (let t = 0; t < 8 && oyunda() && H.el === k && !(q.a > esik && q.w > -0.6); t += 1 / 120) yield SAG;
+      if (H.el !== k || !oyunda()) continue;
+      if (n?.q?.kilitli && (!z || z.x > n.sol)) { if (d.s.durum === 'basta') yield* bas(); while (oyunda() && H.el === k && (d.s.durum as string) !== 'basta') yield SAG; while (oyunda() && H.el === k && !n.q.kilitli && n.q.acildi < 1) yield SAG; continue; }
+      if (uzak && d.s.durum === 'basta') { yield* sapkala(); continue; } yield { ...SAG, zipla: true }; yield* uc(); continue;
+    }
+    if (!m.yerde) { yield { ...SAG, zipla: m.vy < 0 }; continue; }
+    // Kürsüde: kenara koş, zıpla; ilk halka uzaksa şapkayı ona at, geçmişse Eldiven'i bekle.
+    const z = d.yerler.find((y) => Math.abs(y.y - m.y) < 3 && m.x > y.x - 14 && m.x < y.x + y.en + 14), kenar = z ? z.x + z.en : m.x, n = sonraki(m.x - 60);
+    if (!z || !n) { yield SAG; continue; }
+    if (z.y === 540 || z.tur === 'sandik') { while (oyunda() && m.y > 445) { if (m.yerde && m.x > 870) yield { ...BOS, sol: true }; else { yield { ...BOS, sol: true, zipla: true }; while (oyunda() && !m.yerde) yield { ...BOS, sol: true, zipla: m.vy < 0 }; } } for (let t = 0; t < 0.7; t += 1 / 120) yield { ...BOS, sol: true }; continue; } // çukurdan geri çıkar
+    if (m.x < kenar - 330) { yield SAG; continue; }
+    const uzak = n.sol - kenar > 190;
+    if (uzak) {
+      const hx = n.sol - 262 + sasma() * 30; while (oyunda() && Math.abs(m.x - Math.min(hx, kenar - 8)) > 7) yield { ...BOS, sag: m.x < hx, sol: m.x > hx }; yield* bekle(tepki()); if (!oyunda()) continue; m.yon = 1;
+      if (d.s.durum !== 'basta') { yield BOS; continue; }
+      if (n.q?.kilitli) { yield* bas(); while (oyunda() && d.s.durum !== 'basta') yield BOS; while (oyunda() && n.q.acildi < 0.95) yield BOS; } else yield* sapkala(); continue;
+    }
+    const zx = kenar - 18 + Math.min(0, sasma() * 60); while (oyunda() && m.yerde && m.x < zx) yield SAG; yield { ...SAG, zipla: true }; yield* uc();
+  }
+  function* bekle(sn: number): Oyna { for (let t = 0; t < sn && oyunda(); t += 1 / 120) yield m.yerde ? BOS : SAG; }
+  /** Havada: tutunana ya da inene kadar sağa basar. */
+  function* uc(): Oyna { for (let t = 0; t < 2.5 && oyunda() && !m.yerde && !H.el; t += 1 / 120) yield { ...SAG, zipla: m.vy < 0 }; }
+  function* sapkala(): Oyna { atti++; const el = H.el; yield* bas(); for (let t = 0; t < 2.2 && oyunda() && d.s.durum === 'ucuyor'; t += 1 / 120) yield el ? SAG : BOS; if (oyunda() && d.s.durum === 'halkada') { yield* bekle(tepki()); if (oyunda() && d.s.durum === 'halkada') yield* bas(); } else while (oyunda() && d.s.durum !== 'basta' && H.el === el) yield el ? SAG : BOS; }
+}
+const oyna6 = (d: Dunya) => halkala(d);
+
+const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4, oyna5, oyna6];
 export const oyna = (d: Dunya, bolum = 1) => (BOTLAR[bolum] ?? oyna1)(d);

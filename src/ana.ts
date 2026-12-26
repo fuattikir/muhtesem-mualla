@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import './stil.css';
 import { hizKur } from './hiz';
+import { defter } from './kayit';
 import { menuKur } from './menu';
 import { calar } from './ses/calar';
 import { Acilis } from './sahne/acilis';
@@ -21,7 +22,8 @@ class Yukle extends Phaser.Scene {
     this.load.atlas('dekor', 'resim/dekor.webp', 'resim/dekor.json');
     this.load.atlas('kule', 'resim/kule.webp', 'resim/kule.json');
     this.load.atlas('bardak', 'resim/bardak.webp', 'resim/bardak.json');
-    for (const r of ['gokKahve', 'duvar5', 'raf5', 'buhar1', 'buhar2', 'gokKule', 'gokDip', 'petek1', 'petek2', 'arkaplan', 'istanbul', 'tepeler', 'perde', 'gokGece', 'gokKacis', 'dalga1', 'dalga2', 'kararti', 'doku', 'gokMor', 'ortu1', 'ortu2', 'gokSafak', 'cati1', 'cati2']) this.load.image(r, `resim/${r}.webp`);
+    this.load.atlas('halka', 'resim/halka.webp', 'resim/halka.json');
+    for (const r of ['gokHalka', 'sirk6', 'bulut6a', 'bulut6b', 'gokKahve', 'duvar5', 'raf5', 'buhar1', 'buhar2', 'gokKule', 'gokDip', 'petek1', 'petek2', 'arkaplan', 'istanbul', 'tepeler', 'perde', 'gokGece', 'gokKacis', 'dalga1', 'dalga2', 'kararti', 'doku', 'gokMor', 'ortu1', 'ortu2', 'gokSafak', 'cati1', 'cati2']) this.load.image(r, `resim/${r}.webp`);
     const d = el<HTMLButtonElement>('basla');
     this.load.on('progress', (p: number) => { d.textContent = `Yükleniyor %${Math.round(p * 100)}`; });
     this.load.on('loaderror', () => { d.textContent = 'Yüklenemedi, sayfayı yenile'; this.registry.set('hata', true); });
@@ -46,7 +48,7 @@ new ResizeObserver(boyutla).observe(kutu);
 
 addEventListener('touchend', () => calar.surdur(), { passive: true });
 for (const k of ['ipucu', 'duraklatTus']) tuslariYaz(el(k), ['yuru', 'zipla', 'sapka', 'duraklat']);
-calar.indir();
+calar.indir(defter.veri.ilerleme.bolum);
 void navigator.storage?.persist?.().catch(() => false); // kaydı kalıcı tutmasını iste
 tamEkranKur();
 const menu = menuKur(oyun, kumanda);

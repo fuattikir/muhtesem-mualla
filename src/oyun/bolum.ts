@@ -20,7 +20,11 @@ export interface KuleSahnesi { sol: number; sag: number; kartlar: Kart[]; kacisY
 export interface Bardak { x: number; y: number; yon: 'sag' | 'sol' | 'yukari' | 'capraz'; es: number; tur?: 'fincan'; renk: number; boy?: number; gezer?: { x: number; y: number; dur: number } }
 /** Üç bardaktan yıldızın altında olanı bulma. cikis: bilince çıkılacak bardak; verilmezse bölüm biter. */
 export interface BulKarayi { x: [number, number, number]; y: number; ara: number; takas: number; hiz: number; cikis?: number }
-export interface Havuz { x: number; en: number; golge: number }
+/** Yıldıza asılı halka. (x, y): yıldız, ip: tutulan yere uzunluk. kilit: eşine geçmiştir, sallanmaz; Eldiven ayırıp usulca bu yıldıza asar. tel: tutunanı bu yıldıza kadar kaydırır. */
+export interface Halka { x: number; y: number; ip: number; kilit?: { x: number; y: number; ip: number }; tel?: { x: number; y: number }; /** Çizim için: hangi yüz. */ yuz?: number }
+/** Kenarına tutunanı döndüren dolunay. hiz: radyan/sn, artı saat yönü. */
+export interface Dolunay { x: number; y: number; r: number; hiz: number }
+export interface Havuz { x: number; en: number; golge: number; /** Bu halkanın üstüne düşer; Eldiven onu ayırınca ışık söner. */ halka?: number }
 export interface Gecis { ad: string; kenar: number; hedef: number; y: number; hedefY: number; arac: 'zipla' | 'sapka' }
 
 export interface Bolum {
@@ -34,6 +38,10 @@ export interface Bolum {
   kule?: KuleSahnesi;
   bardaklar?: Bardak[];
   bulKarayi?: BulKarayi[];
+  halkalar?: Halka[];
+  dolunaylar?: Dolunay[];
+  /** Kaçışta Eldiven'in durup usulca ayırdığı geçmiş halkalar. */
+  perdeler?: { x: number; y: number }[];
   /** Kaçış bu x'ten sonra biter, Eldiven çekilir. */
   kacisSonu?: number;
   /** Kameranın göstereceği en az yükseklik; eş bardaklar birlikte görünsün diye. */

@@ -4,9 +4,11 @@ import { tunekSec } from '../oyun/yoldas-yeri';
 import { calar, Parcaciklar, PX, sinirla } from './ortak';
 
 type Resim = Phaser.GameObjects.Image;
-/** kon: tüner. gagala: konduğu şeyi yer. bak: içine eğilir, irkilir. it: küpü kenardan iter, sonra başka yöne bakar. banyo: fincanda yıkanır. */
-export interface PasaDurak { x: number; y: number; is?: 'kon' | 'gagala' | 'bak' | 'it' | 'banyo' }
-const AYAK = 19;
+/** kon: tüner. gagala: konduğu şeyi yer. bak: içine eğilir, irkilir. it: küpü kenardan iter, sonra başka yöne bakar. banyo: fincanda yıkanır. sallan: küçük bir halkada sallanır. */
+export interface PasaDurak { x: number; y: number; is?: 'kon' | 'gagala' | 'bak' | 'it' | 'banyo' | 'sallan' }
+const AYAK = 19, bakYon = (dx: number, yon: number) => (Math.abs(dx) < 12 ? yon : dx > 0 ? 1 : -1);
+/** Paşa'nın salıncağının açısı; ipi tüneğinin 120 birim üstünden sarkar. */
+export const PASA_SALLAN = (t: number) => 0.34 * Math.sin(t * 2.4);
 
 /** Paşa: önden uçup bir eşyaya konar, Mualla gelene kadar orada muzurluk eder. Yerde şapka görürse aşırmaya kalkar. */
 export class PasaGezer {
@@ -54,6 +56,7 @@ export class PasaGezer {
     const it = this.durak.is === 'it' && !this.hirsiz && (Y.u >= 1 || this.kupT >= 0); if (this.kupT >= 0) { const once = this.kupT; this.kupT += dt; if (once < 0.5 && this.kupT >= 0.5) calar.cal('kartDustu', 0.8, 0.5); } const k = Math.max(0, this.kupT), dus = Math.max(0, k - 0.5);
     this.kup.setVisible(it && dus < 1.1).setPosition(this.durak.x + 24 + Math.min(k, 0.5) * 44 + dus * 90, this.durak.y + 1 + 620 * dus * dus).setAngle(dus * 420);
     const sok = this.irkildi < 0.5, sis = sok ? 1 + 0.16 * Math.sin(this.irkildi * 22) * (1 - this.irkildi * 2) : 1; if (sok) { kare = 'pasaSok'; zip = 15 * Math.sin(Math.min(1, this.irkildi * 2) * Math.PI); }
-    const banyo = this.durak.is === 'banyo' && Y.u >= 1 && !this.hirsiz; g.setVisible(d.durum !== 'dustu' && !banyo).setFrame(kare).setFlipX(this.yon > 0).setPosition(this.x, this.y - zip).setAngle(aci * this.yon).setScale(PX * 0.6 * (2 - sis), PX * 0.6 * sis).setDepth(this.durak.is === 'bak' && Y.u >= 1 ? 9.4 : 8.8);
+    const sal = this.durak.is === 'sallan' && Y.u >= 1 && !this.hirsiz && !sok ? PASA_SALLAN(t) : 0; if (sal) { aci = 0; zip = 0; this.yon = bakYon(m.x - this.x, this.yon); }
+    const banyo = this.durak.is === 'banyo' && Y.u >= 1 && !this.hirsiz; g.setVisible(d.durum !== 'dustu' && !banyo).setFrame(kare).setFlipX(this.yon > 0).setPosition(this.x + Math.sin(sal) * 101, this.y - zip - (1 - Math.cos(sal)) * 101).setAngle(aci * this.yon - Phaser.Math.RadToDeg(sal)).setScale(PX * 0.6 * (2 - sis), PX * 0.6 * sis).setDepth(this.durak.is === 'bak' && Y.u >= 1 ? 9.4 : 8.8);
   }
 }
