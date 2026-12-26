@@ -26,6 +26,8 @@ export interface Tema {
   pasaFinali?: boolean;
   /** İskambil kulesi: dikey bölüm. Ufuk katmanları gizlenir, gece yükseldikçe koyulaşır. */
   kule?: boolean;
+  /** Kendi ufku var: şehir ve tepe katmanları gizlenir. */
+  ufuksuz?: boolean;
   /** Bölüm sonundaki ilan direği. */
   ilan?: { x: number; y: number };
 }
@@ -90,5 +92,13 @@ export const TEMA: Record<number, Tema> = {
   4: {
     gok: 'gokKule', zemin: ['zemin'], sacak: ['sacak', 22], zeminDibi: 0x4a1b34, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0xffffff, yakin: 0xffffff, ip: 0xf0d9b8,
     deniz: { doku: ['dalga2', 'dalga1'], merkez: 1e7 }, vapur: false, muzik: 'bolum4', kule: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
+  },
+  5: {
+    gok: 'gokKahve', zemin: ['bardak:zemin5_0', 'bardak:zemin5_1'], kat: ['bardak:kat5_0', 'bardak:kat5_1'], sacak: ['', 0], zeminDibi: 0x0d2733, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0x8fb0b4, yakin: 0xb7c6c8, orta: 0xc4d4d4, ip: 0xd9a24a,
+    deniz: { doku: ['buhar2', 'buhar1'], dip: 0x5a9297 }, vapur: false, muzik: 'bolum5', ufuksuz: true,
+    asili: [
+      [1500, 'nazar', 118, 1, 1], [2950, 'yildizB', 60, 0.9, 0], [4180, 'nazar', 100, 0.9, 1], [5700, 'yildizK', 70, 1, 0], [6900, 'nazar', 104, 0.95, 1], [8900, 'yildizB', 60, 1, 0], [10380, 'nazar', 100, 0.9, 1], [12200, 'yildizK', 70, 1.1, 0], [13300, 'nazar', 104, 1, 1],
+    ],
+    yerde: [], on: [], duygu: [[0, 0]],
   },
 };

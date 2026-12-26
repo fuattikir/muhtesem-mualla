@@ -155,5 +155,49 @@ function* dus(d: Dunya, b: Beceri, r: () => number): Oyna {
 }
 const oyna4 = (d: Dunya) => tirman(d);
 
-const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4];
+/** 5. bölüm: her lambadan sonrası bir adım; yakalanan ya da düşen, lambadan yeniden dener. */
+export function* bardakla(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5): Oyna {
+  const m = d.m, B = d.bardak, sasma = (k = 1) => (r() - 0.5) * 2 * b.sapma * k, tepki = () => b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]);
+  const oyunda = () => d.durum === 'oyun';
+  function* kos(x: number): Oyna { while (oyunda() && m.x < x) yield SAG; }
+  function* dur(sn: number): Oyna { for (let t = 0; t < sn && oyunda(); t += 1 / 120) yield BOS; }
+  function* git(x: number): Oyna { while (oyunda() && Math.abs(m.x - x) > 7) yield { ...BOS, sag: m.x < x, sol: m.x > x }; }
+  function* zipla(): Oyna { yield { ...SAG, zipla: true }; while (oyunda() && !m.yerde) yield { ...SAG, zipla: m.vy < 0 }; }
+  function* bas(): Oyna { yield { ...BOS, sapka: true }; yield BOS; }
+  /** Karşıya koş, bardağa gir (üstüne çıkmışsa geri in); çıkınca yere değene kadar sağa bas. */
+  function* gir(): Oyna { let takildi = 0; while (oyunda() && !B.icinde) { takildi = m.yerde && Math.abs(m.vx) < 5 ? takildi + 1 : 0; if (takildi <= 10) { yield SAG; continue; } if (B.liste.some((q) => q.b.yon === 'sol' && m.x > q.x && m.x < q.x + 150)) yield* git(m.x - 190); else yield* zipla(); takildi = 0; } while (oyunda() && B.icinde) yield SAG; while (oyunda() && !m.yerde) yield SAG; }
+  /** Önündeki şekerin üstünden atlar; geç kaldıysa dibinden zıplar. */
+  function* engel(x: number): Oyna { yield* kos(Math.min(x - 16, x - 44 + sasma())); while (oyunda() && !m.yerde) yield SAG; if (m.x < x + 60) yield* zipla(); }
+  function* giris(): Oyna { while (oyunda() && !B.icinde) yield SAG; while (oyunda() && B.icinde) yield BOS; }
+  /** Havadayken x'e doğru süzülür. */
+  function* suz(x: number): Oyna { const h = x + sasma(); while (oyunda() && !m.yerde && !B.icinde) yield { ...BOS, sag: h - m.x > 8, sol: h - m.x < -8 }; }
+  /** Aşağıdaki dik bardağa nişan alarak düş. */
+  function* dal(x: number): Oyna { const hedef = x + sasma(1.7); let t = 0; while (oyunda() && !B.icinde && t < 6) { t += 1 / 120; const u = hedef - m.x; if (m.yerde && Math.abs(m.x - x) < 90 && Math.abs(u) < 60) { yield* dur(tepki()); yield { ...BOS, zipla: true }; while (oyunda() && !m.yerde && !B.icinde) yield { zipla: m.vy < 0, sapka: false, sag: x - m.x > 6, sol: x - m.x < -6 }; continue; } yield { ...BOS, sag: u > 8, sol: u < -8 }; } while (oyunda() && B.icinde) yield SAG; while (oyunda() && !m.yerde) yield SAG; }
+  function* fincanla(x: number): Oyna { for (let n = 0; n < 6 && oyunda(); n++) { yield* git(x + sasma(1.2)); yield* dur(tepki() + 0.05); yield { ...SAG }; yield* bas(); for (let t = 0; t < 2.4 && oyunda() && d.s.durum === 'ucuyor'; t += 1 / 120) yield BOS; if (oyunda() && Math.abs(d.s.x - m.x) > 330 && d.s.durum === 'yerde') { yield* dur(tepki()); yield* bas(); while (oyunda() && !m.yerde) yield BOS; return; } while (oyunda() && d.s.durum !== 'basta') yield BOS; } }
+  /** Bul karayı: dikkatli oyuncu yıldızı gözüyle izler, acemi arada şaşırır. */
+  function* bul(i: number): Oyna { const q = B.oyunlar[i]; yield* kos(q.o.x[1] - 300); while (oyunda() && q.hal !== 'dogru') { if (q.hal !== 'sec') { yield { ...BOS, sag: m.x < q.o.x[1] - 20, sol: m.x > q.o.x[1] + 20 }; continue; } const s = r() < b.erken ? Math.floor(r() * 3) : q.sira.indexOf(q.yildiz); yield* dur(tepki()); yield* git(q.o.x[s]); yield* bas(); while (oyunda() && (q.hal as string) === 'yanlis') yield BOS; } while (oyunda() && q.secilen >= 0) yield BOS; while (oyunda() && (B.icinde || !m.yerde)) yield SAG; }
+  const adim: (() => Oyna)[] = [
+    function* () { yield* kos(Math.min(230, 205 + sasma())); yield* zipla(); yield* kos(m.y < 380 ? 352 : 300); yield* zipla(); if (m.y < 380 && !d.harfler[0]) { yield* git(368); yield { ...BOS, zipla: true }; while (oyunda() && !m.yerde) yield { ...BOS, zipla: true }; } yield* gir(); yield* kos(1010); },
+    function* () { yield* kos(1040); yield* fincanla(1130); yield* kos(2090); },
+    function* () { yield* dur(tepki()); yield* dal(2430); yield* kos(3430); },
+    function* () { yield* bul(0); yield* kos(4640); },
+    function* () { yield* kos(5090); },
+    function* () { // askılı tepsiler: kaçırırsa aşağıdan yeniden girer
+      while (oyunda() && m.y > 180) { if (m.x > 5290) yield* git(5230); yield* giris(); yield* suz(5696); if (B.icinde) { while (oyunda() && B.icinde) yield BOS; yield* suz(6100); } yield* dur(tepki()); }
+      yield* kos(6570);
+    },
+    function* () { while (oyunda() && m.y > 200) { yield* dur(tepki() * 0.5); yield* gir(); } yield* git(7315); yield { ...SAG, zipla: true }; while (oyunda() && !m.yerde) yield { ...BOS, zipla: true, sag: m.x < 7362 }; yield* fincanla(7396); yield* kos(8220); },
+    function* () { // fırlarken havada şapka at, karşı rafın üstündeyken çık
+      yield* giris(); for (let u = 0, s = 0.08 + tepki(); u < s && oyunda(); u += 1 / 120) yield SAG; yield { ...SAG, sapka: true }; yield SAG;
+      for (let g = tepki() * 0.6; oyunda() && !m.yerde && d.s.durum !== 'basta'; ) { const hazir = d.s.durum === 'yerde' || d.s.x > 9250 || m.y > 560; if (hazir && (g -= 1 / 120) <= 0) { yield { ...SAG, sapka: true }; break; } yield SAG; }
+      while (oyunda() && !m.yerde) yield SAG; yield* kos(9350);
+    },
+    function* () { yield* engel(9700); yield* gir(); for (const x of [10630, 10800]) yield* engel(x); yield* gir(); yield* kos(11352 + sasma(0.7)); if (m.yerde) yield* zipla(); yield* kos(11615); yield* dal(11760); yield* kos(12650); },
+    function* () { yield* bul(1); },
+  ];
+  while (d.durum !== 'bitti') { if (!oyunda()) { yield BOS; continue; } const n = d.bayrak; yield* adim[n](); while (oyunda() && !m.yerde) yield SAG; if (oyunda() && d.bayrak === n) { yield { ...SAG }; } }
+}
+const oyna5 = (d: Dunya) => bardakla(d);
+
+const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4, oyna5];
 export const oyna = (d: Dunya, bolum = 1) => (BOTLAR[bolum] ?? oyna1)(d);

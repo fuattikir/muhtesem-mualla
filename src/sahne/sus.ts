@@ -76,7 +76,7 @@ export class Suslar {
     const ayX = this.tema.ay ?? 0, ayGor = !this.tema.ay ? 0 : merkez === undefined ? sinirla(1.6 - Math.abs(orta - ayX) / 900, 0, 1) : 1, deniz = merkez === undefined ? 1 : sinirla(1 - Math.abs(orta - merkez) / 1250, 0, 1), d2 = deniz * deniz * (3 - 2 * deniz);
     const ax = (sabitEn / 2 + (ayX - orta) * 0.1) * oran + kx, ay = ky + (104 + (this.tema.ayResim ? (1 - ayGor * ayGor * (3 - 2 * ayGor)) * (orta < ayX ? 190 : -230) : // güneş doğar ve yükselir, batmaz
       (1 - d2) * -210) + Math.sin(t * 0.55) * 2.5) * oran;
-    if (this.tema.kule) { o.tepe.setVisible(false); o.sehir.setVisible(false); }
+    if (this.tema.kule || this.tema.ufuksuz) { o.tepe.setVisible(false); o.sehir.setVisible(false); }
     o.tepe.setAlpha(1 - d2); // molada ipek tepeler yerini denize bırakır
     this.ay.setPosition(ax, ay).setScale(PX * 0.82 * oran).setAngle(Math.sin(t * 0.55) * 1.6).setVisible(!!ayX && d2 > 0.01);
     this.ayIp.forEach((r, n) => r.setPosition(ax + (n ? 1 : -1) * 34 * oran, ay - 44 * oran).setScale(oran).setVisible(!!ayX && !this.tema.ayResim && d2 > 0.01));

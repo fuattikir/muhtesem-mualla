@@ -3,6 +3,7 @@ import { BOLUM1 } from './bolum1';
 import { BOLUM2 } from './bolum2';
 import { BOLUM3 } from './bolum3';
 import { BOLUM4 } from './bolum4';
+import { BOLUM5 } from './bolum5';
 
 /** Gösterinin tamamı 13 numaradır; burada yalnızca oynanabilenler durur. */
 export const NUMARA_SAYISI = 13;
@@ -14,6 +15,7 @@ export const NUMARALAR: Record<number, Numara> = {
   2: { bolum: BOLUM2, ad: 'Bitmeyen Mendil', giris: 'Yok oldu sanılan her şey buraya düşmüş. Bunlarla bir gösteri kurulur.', son: 'Artık kendi gösterisi var. Şimdi numaraları toplama zamanı.' },
   3: { bolum: BOLUM3, ad: 'Güvercinler', giris: 'Her gösteride bir güvercin kayboldu, yerine benzeri çıktı. Seyirci anlamadı. Güvercinler anladı.', son: 'Paşa artık gösteride. Şapkadan vazgeçmedi, yalnızca bekliyor.' },
   4: { bolum: BOLUM4, ad: 'İskambil Kulesi', giris: 'Siyah kart bekler, kırmızı kart beklemez. Sırtını dönen ise şapkaya yüzünü döner.', son: 'Kule yıkıldı, hanımı kaldı. Son kartını cebine koydu, kumpanyaya katıldı.' },
+  5: { bolum: BOLUM5, ad: 'Üç Bardak', giris: 'Birine giren öbüründen çıkar. Hızlı giren, hızlı çıkar. Yıldızı gözünden ayırma.', son: 'Son bardağın altından bir eldiven çıktı. İçi boştu. Mualla onu orada bırakamadı.' },
 };
 export const oynanir = (no: number) => no in NUMARALAR;
 export const numara = (no: number) => NUMARALAR[no] ?? NUMARALAR[1];

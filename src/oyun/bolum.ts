@@ -1,4 +1,4 @@
-export type Tur = 'zemin' | 'sandik' | 'yumusak' | 'kart' | 'siginak' | 'hareketli' | 'direk' | 'kat' | 'iskambil';
+export type Tur = 'zemin' | 'sandik' | 'yumusak' | 'kart' | 'siginak' | 'hareketli' | 'direk' | 'kat' | 'iskambil' | 'bardak';
 
 export interface Yer { x: number; y: number; en: number; boy: number; tur: Tur }
 /** Mendilden yol: kayak aşağı kaydırır, köprü ağırlıkla esner, yay zıplatır. Soldan sağa (x, y) → (x2, y2). */
@@ -16,6 +16,10 @@ export interface Simit { x: number; y: number; hedef: { x: number; y: number } }
 export interface Kart { x: number; y: number; en: number; tur: 'siyah' | 'kirmizi' | 'kapali' | 'dagit'; takim?: string; /** Yarış takımı: kart açıldıktan bu kadar saniye sonra, üstünde kim olursa olsun kapanır. */ yaris?: number }
 /** Dikey bölüm. sol/sag: iç sınırlar; kacisY'ye basınca Eldiven alttan gelir; tepe'den astar'ı delip dip'e düşülür. */
 export interface KuleSahnesi { sol: number; sag: number; kartlar: Kart[]; kacisY: number; tepe: number; astar: number; dip: number; pullar: [number, number][]; engeller: [number, number][]; /** Karo Kızı'nın durduğu yerler. */ karo: [number, number][] }
+/** Ağzı (x, y): yatıkta ağız düzlemi ve taban, dikte ağzın ortası ve kenarı. Giren, listedeki `es` numaralı bardaktan çıkar. fincan: yalnızca şapka sığar. capraz: yalnızca çıkılır, sağ yukarı fırlatır. gezer: iki yer arasında kayar. */
+export interface Bardak { x: number; y: number; yon: 'sag' | 'sol' | 'yukari' | 'capraz'; es: number; tur?: 'fincan'; renk: number; boy?: number; gezer?: { x: number; y: number; dur: number } }
+/** Üç bardaktan yıldızın altında olanı bulma. cikis: bilince çıkılacak bardak; verilmezse bölüm biter. */
+export interface BulKarayi { x: [number, number, number]; y: number; ara: number; takas: number; hiz: number; cikis?: number }
 export interface Havuz { x: number; en: number; golge: number }
 export interface Gecis { ad: string; kenar: number; hedef: number; y: number; hedefY: number; arac: 'zipla' | 'sapka' }
 
@@ -28,6 +32,12 @@ export interface Bolum {
   simitler?: Simit[];
   ucuslar?: UcusSahnesi[];
   kule?: KuleSahnesi;
+  bardaklar?: Bardak[];
+  bulKarayi?: BulKarayi[];
+  /** Kaçış bu x'ten sonra biter, Eldiven çekilir. */
+  kacisSonu?: number;
+  /** Kameranın göstereceği en az yükseklik; eş bardaklar birlikte görünsün diye. */
+  gorus?: number;
   /** Bunun altına düşen lambaya döner; verilmezse olağan sınır. */
   dusme?: number;
   havuzlar: Havuz[];
@@ -37,7 +47,7 @@ export interface Bolum {
   harfler: { harf: string; x: number; y: number; postaci?: boolean; /** Yalnızca kuleden düşerken görünür. */ dususte?: boolean }[];
   kacis: number;
   /** Kaçışta Eldiven'in hızı ve en çok ne kadar geride kalabileceği. */
-  kovala?: { hiz: number; enUzak: number; yetis: number; ucar?: boolean; geri?: number };
+  kovala?: { hiz: number; enUzak: number; yetis: number; ucar?: boolean; geri?: number; /** Mualla birden uzaklaşınca Eldiven en çok bu kadar geride belirir. */ isinla?: number };
   bitis: number;
   gecisler: Gecis[];
 }

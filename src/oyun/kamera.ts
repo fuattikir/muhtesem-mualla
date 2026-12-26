@@ -17,8 +17,17 @@ export const DIP = 664; // çizilmiş zeminlerin altı; kamera bunun altını g�
 export function izlenen(d: Dunya): { x: number; y: number } | undefined {
   if (d.durum !== 'oyun') return undefined;
   if (d.ucus.aktif) return undefined;
+  // Şapka bir fincandan geçip uzağa gittiyse nereye çıktığı görünür.
+  if (d.b.bardaklar) return d.m.yerde && (d.s.durum === 'yerde' || d.s.durum === 'ucuyor') && Math.abs(d.s.x - d.m.x) > 380 ? d.s : undefined;
   const simit = d.kus.simitler.find((q) => q.durum === 'ucuyor'); if (simit) return simit;
   return d.s.durum === 'kusta' ? d.s : undefined;
+}
+
+/** Yaklaşılan bardağın eşi yukarıdaysa ikisini birlikte gösterecek kadraj. */
+export function esKadraj(d: Dunya): Kadraj | undefined {
+  const { m, bardak: { liste } } = d; let ust = 1e9;
+  for (const q of liste) if (q.b.yon === 'sol' && q.b.tur !== 'fincan' && q.x - m.x > -20 && q.x - m.x < 520 && Math.abs(q.y - m.y) < 130) { const e = liste[q.b.es], y = Math.min(e.b.y, e.b.gezer?.y ?? 1e9); if (Math.abs(e.b.x - q.x) < 420 && y < m.y - 90) ust = Math.min(ust, y - 126); }
+  if (ust > 1e8) return undefined; const gorus = Math.min(560, Math.max(440, (m.y - ust) / 0.75)); return { gorus, ky: Math.min(m.y - 0.75 * gorus, DIP - gorus), genis: true };
 }
 
 export interface Kadraj { gorus: number; ky: number; genis: boolean }
