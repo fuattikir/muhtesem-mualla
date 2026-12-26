@@ -23,6 +23,8 @@ export class Yoldaslar {
   private durak = 0;
   /** Bitiş sahnesi ikisini de kendisi oynatır. */
   elle = false;
+  /** Bitişte korksunlar: Karo Kızı titrer, Paşa çırpınır. */
+  panik = false;
   constructor(s: Phaser.Scene, private d: Dunya, private parca: Parcaciklar, private duraklar: Durak[], pasaDuraklari: PasaDurak[]) {
     this.pasa = s.add.image(0, 0, 'dekor', 'pasa0').setScale(PX * 0.6).setDepth(8.8);
     this.hanim = s.add.image(0, 0, 'kule', 'hanim_dur0').setScale(PX * HANIM).setOrigin(66 / 136, 166 / 172).setDepth(8.6);
@@ -35,7 +37,7 @@ export class Yoldaslar {
   sevindir() { this.h.sevin = 0; }
 
   ciz(t: number, dt: number) {
-    if (this.elle) return; const { d, h } = this, m = d.m, kaciyor = d.e.durum === 'kovala' || d.e.durum === 'oyalanir';
+    if (this.elle) return; const { d, h } = this, m = d.m, kaciyor = this.panik || d.e.durum === 'kovala' || d.e.durum === 'oyalanir'; this.paso.panik = this.panik;
     const k = this.hedef(); if (k !== this.durak && d.durum === 'oyun') { this.durak = k; const { x, y, gecit } = this.duraklar[k]; Object.assign(h, { x0: h.x, y0: h.y, x1: x, y1: y, u: 0, sure: gecit ? 1.5 : sinirla(Math.hypot(x - h.x, y - h.y) / 900, 0.7, 1.3) }); if (Math.abs(h.x - m.x) < 700) calar.cal('kartAtildi', 0.8, 0.5); }
     const once = h.u; h.u = Math.min(1, h.u + dt / h.sure); const e = yum(h.u); h.x = ara(h.x0, h.x1, e); h.y = ara(h.y0, h.y1, e) - Math.sin(Math.PI * h.u) * 90;
     // Bir bardağa dalıp eşinden çıkar: kuralı oyuncuya gösterir.

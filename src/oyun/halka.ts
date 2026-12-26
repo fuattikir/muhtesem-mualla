@@ -24,6 +24,9 @@ export class Halkalar {
   /** Bırakılınca ne kadar iyi savruldu: 0-1. */
   savrulma = 0;
   private kayma = { x: 0, y: 0 };
+  /** Az erken basıldı: öne savrulunca kendiliğinden bırakılır. */
+  private niyet = 0;
+  private basiliYon = 0;
   constructor(private d: Dunya, halkalar: Halka[] = [], dolunaylar: Dolunay[] = []) {
     this.halkalar = halkalar.map((h) => ({ h, x: h.x, y: h.y, ip: h.ip, a: 0, w: 0, kilitli: !!h.kilit, acildi: 9, u: 0, hiz: 0, bekle: 0, t: 9 }));
     this.dolunaylar = dolunaylar.map((q) => ({ d: q, a: 0, bekle: 0, t: 9 }));
@@ -71,7 +74,7 @@ export class Halkalar {
   }
 
   tut(k: Tutunma, sapkadan = false) {
-    const { m } = this.d, once = { x: m.x, y: m.y }; this.el = k; k.t = 0; this.seri++;
+    const { m } = this.d, once = { x: m.x, y: m.y }; this.el = k; k.t = 0; this.niyet = 0; this.seri++;
     if (k.tur === 'halka') {
       const q = this.halkalar[k.no], yon = sign(m.vx) || m.yon; q.t = 0;
       if (!sapkadan) q.a = asin(sinirla((m.x - q.x) / q.ip, -0.7, 0.7));
@@ -84,7 +87,7 @@ export class Halkalar {
 
   /** Bir adım sallanır. Zıpla bırakır. */
   sallan(g: Girdi, zipla: boolean) {
-    const k = this.el!, m = this.d.m, yon = (g.sag ? 1 : 0) - (g.sol ? 1 : 0), sonum = Math.exp(-ADIM * 16); k.t += ADIM; if (yon) m.yon = yon; this.kayma.x *= sonum; this.kayma.y *= sonum;
+    const k = this.el!, m = this.d.m, yon = (g.sag ? 1 : 0) - (g.sol ? 1 : 0), sonum = Math.exp(-ADIM * 11); k.t += ADIM; if (yon) m.yon = yon; this.kayma.x *= sonum; this.kayma.y *= sonum;
     if (k.tur === 'dolunay') { const q = this.dolunaylar[k.no], f = q.a + k.fi, v = q.d.hiz * q.d.r; this.yerlestir(-sin(f) * v, cos(f) * v); if (zipla && k.t > HALKA.enAz) this.birak(); return; }
     const q = this.halkalar[k.no];
     if (q.h.tel && q.u < 1) { // telde kayar: hızlanır, gövde geride kalır; sonunda öne savrulur
@@ -97,19 +100,23 @@ export class Halkalar {
     const hedef = q.kilitli ? 0.14 : yon === s ? HALKA.buyuk : yon ? max(HALKA.olagan, genlik) : HALKA.olagan;
     q.w += (-(HALKA.g / q.ip) * sin(q.a) + s * HALKA.guc * (hedef - genlik)) * ADIM; q.a += q.w * ADIM;
     const v = q.w * (q.ip + HALKA.aski * 0.5); this.yerlestir(v * cos(q.a), -v * sin(q.a));
-    if (zipla && k.t > HALKA.enAz) this.birak();
+    this.basiliYon = yon; const on = q.a * yon;
+    if (zipla && k.t > HALKA.enAz) { if (yon && q.w * yon > 0 && on < HALKA.onde && on > -0.6 && !q.kilitli) this.niyet = HALKA.niyet; else return this.birak(); }
+    if (this.niyet > 0) { this.niyet -= ADIM; if (on > HALKA.onde || this.niyet <= 0 || !yon) this.birak(); }
   }
+  /** Bırakmak için en güzel an mı? Halka bunu ışıldayarak gösterir. */
+  get iyiAn() { const k = this.el; if (!k) return false; if (k.tur === 'halka') { const q = this.halkalar[k.no]; return !q.kilitli && !(q.h.tel && q.u < 1) && q.a * this.d.m.yon > HALKA.onde; } const o = this.dolunaylar[k.no].d, y = this.yer(k); return y.y < o.y - o.r * 0.36 && (y.x - o.x) * sign(o.hiz) < o.r * 0.18; }
 
   /** Halkanın hızıyla fırlar. Öne savrulurken bırakan daha uzağa gider. */
   birak() {
-    const k = this.el; if (!k) return; const m = this.d.m; this.el = undefined;
+    const k = this.el; if (!k) return; const m = this.d.m, e = this.d.e; if (e.durum === 'kovala' && this.sabitX! - e.x < HALKA.kilPayi) this.d.duyur('kilPayi'); this.el = undefined;
     if (k.tur === 'dolunay') { const q = this.dolunaylar[k.no], f = q.a + k.fi, s = sign(q.d.hiz); q.bekle = HALKA.bekle; q.t = 0; m.vx = -sin(f) * s * DOLUNAY.savur; m.vy = cos(f) * s * DOLUNAY.savur - DOLUNAY.zip; this.savrulma = 1; }
     else {
       const q = this.halkalar[k.no], tel = !!q.h.tel && q.u < 1; q.bekle = HALKA.bekle; q.t = 0;
       if (tel) { m.vy = -HALKA.zip; this.savrulma = 1; q.w = -2; } else {
         // Tepede hız sıfıra iner ama bırakmak için en güzel an odur: baktığı yöne savrulmuşken en az, alttan geçiş hızının bir payıyla fırlar.
-        const alt = Math.sqrt(q.w * q.w + 2 * (HALKA.g / q.ip) * (1 - cos(q.a))), onde = q.a * m.yon > HALKA.onde, w = onde ? m.yon * max(q.w * m.yon, alt * HALKA.tepePayi) : q.w, v = w * (q.ip + HALKA.aski * 0.5);
-        this.savrulma = onde ? 1 : 0; m.vx = sinirla(v * cos(q.a) * HALKA.itme, -HALKA.enHiz, HALKA.enHiz); m.vy = -v * sin(q.a) * 0.9 - HALKA.zip; q.w *= -0.35;
+        const alt = Math.sqrt(q.w * q.w + 2 * (HALKA.g / q.ip) * (1 - cos(q.a))), onde = q.a * m.yon > HALKA.onde, w = onde ? m.yon * max(q.w * m.yon, alt * HALKA.tepePayi) : q.w, ters = this.basiliYon && !onde && w * this.basiliYon < 0, v = ters ? 0 : w * (q.ip + HALKA.aski * 0.5); // ileri giderken geri salınımda basan geriye fırlamaz
+        this.savrulma = onde ? 1 : 0; m.vx = sinirla(v * cos(q.a) * HALKA.itme, -HALKA.enHiz, HALKA.enHiz); m.vy = -v * sin(q.a) * 0.9 - HALKA.zip; if (ters) m.vx = this.basiliYon * 150; q.w *= -0.35;
       }
       if (m.vx) m.yon = sign(m.vx);
     }
@@ -123,7 +130,7 @@ export class Halkalar {
   /** Uçan şapka halkaya ya da dolunaya değerse takılır. */
   sapka() {
     const s = this.d.s; if (s.durum !== 'ucuyor' || s.sure < 0.05) return;
-    for (const [i, q] of this.halkalar.entries()) { if (this.el?.tur === 'halka' && this.el.no === i) continue; const o = q.ip - HALKA.r, cx = q.x + o * sin(q.a), cy = q.y + o * cos(q.a); if (hypot(s.x - cx, s.y - 9 - cy) < HALKA.r + HALKA.sapkaPay) { q.w += s.vx * 0.0022; return this.tak({ tur: 'halka', no: i, fi: 0, t: 0 }); } }
+    for (const [i, q] of this.halkalar.entries()) { if (this.el?.tur === 'halka' && this.el.no === i) continue; const o = q.ip - HALKA.r, cx = q.x + o * sin(q.a), cy = q.y + o * cos(q.a); if (hypot(s.x - cx, s.y - 9 - cy) < HALKA.r + (q.kilitli ? HALKA.kilitPayi : HALKA.sapkaPay)) { q.w += s.vx * 0.0022; return this.tak({ tur: 'halka', no: i, fi: 0, t: 0 }); } }
     for (const [i, q] of this.dolunaylar.entries()) { if (this.el?.tur === 'dolunay' && this.el.no === i) continue; const u = hypot(s.x - q.d.x, s.y - 9 - q.d.y); if (abs(u - q.d.r) < 22) return this.tak({ tur: 'dolunay', no: i, fi: atan2(s.y - 9 - q.d.y, s.x - q.d.x) - q.a, t: 0 }); }
   }
   private tak(k: Tutunma) { const s = this.d.s; this.sapkada = k; Object.assign(s, { durum: 'halkada', vx: 0, vy: 0, sure: 0 }); this.sapkaTasi(); if (k.tur === 'halka') this.halkalar[k.no].t = 0; this.d.duyur('sapkaTakildi'); }

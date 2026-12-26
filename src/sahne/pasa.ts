@@ -16,6 +16,7 @@ export class PasaGezer {
   y = 0;
   /** Durağa vardıktan sonra geçen süre; yoldayken eksi. */
   varis = -1;
+  panik = false;
   private no = 0;
   /** Mualla'nın son bastığı yükseklik. */
   private yerY = 0;
@@ -34,7 +35,7 @@ export class PasaGezer {
   private uc(x: number, y: number) { const u = Math.hypot(x - this.x, y - this.y); Object.assign(this.yol, { x0: this.x, y0: this.y, x1: x, y1: y, u: 0, sure: sinirla(u / 640, 0.4, 1.1) }); this.varis = -1; if (Math.abs(this.x - this.d.m.x) < 520) calar.cal('kanat', 1.15, 0.35); }
 
   ciz(t: number, dt: number) {
-    const { d, g } = this, { m, s } = d, kaciyor = d.e.durum === 'kovala' || d.e.durum === 'oyalanir', n = this.sirada();
+    const { d, g } = this, { m, s } = d, kaciyor = this.panik || d.e.durum === 'kovala' || d.e.durum === 'oyalanir', n = this.sirada();
     // Şapka yakında yerdeyse önce onu dener.
     const sapka = s.durum === 'yerde' && !kaciyor && Math.abs(s.x - this.x) < 300 && Math.abs(s.y - this.y) < 170 && Math.abs(s.x - m.x) > 60;
     if (sapka && !this.hirsiz && this.yol.u >= 1) { this.hirsiz = true; this.uc(s.x - 26, s.y - AYAK); } else if (this.hirsiz && s.durum !== 'yerde') { this.hirsiz = false; this.irkil(); this.no = n; this.uc(this.durak.x, this.durak.y - AYAK); }

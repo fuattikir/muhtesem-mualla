@@ -245,4 +245,7 @@ export function* halkala(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5
 const oyna6 = (d: Dunya) => halkala(d);
 
 const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4, oyna5, oyna6];
-export const oyna = (d: Dunya, bolum = 1) => (BOTLAR[bolum] ?? oyna1)(d);
+/** Orta halli bir oyuncu: geç tepki verir, yerini şaşırır, bazen yanlış anda bırakır. */
+const ORTA: Beceri = { tepki: [0.16, 0.5], sapma: 28, erken: 0.1, harfler: true }, INSANLAR: Record<number, typeof tirman> = { 4: tirman, 5: bardakla, 6: halkala };
+/** insan: 0 dışında bir tohum verilirse kusursuz değil, orta halli oyuncu oynar. */
+export const oyna = (d: Dunya, bolum = 1, insan = 0) => { let s = insan * 7919; return insan && INSANLAR[bolum] ? INSANLAR[bolum](d, ORTA, () => (s = (s * 16807) % 2147483647) / 2147483647) : (BOTLAR[bolum] ?? oyna1)(d); };
