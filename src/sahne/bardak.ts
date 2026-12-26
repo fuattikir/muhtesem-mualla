@@ -91,7 +91,7 @@ export class BardakCizim {
     for (const q of this.sekerler) { if (d.e.durum === 'kovala' && q.t < 0 && q.x < d.e.x + 34 && q.x > d.e.x - 160 && m.x > q.x + 50) { q.t = 0; calar.cal('kartDustu', 0.7, 0.8); for (let i = 0; i < 12; i++) this.p.at('toz', q.x + (Math.random() - 0.5) * 70, q.y - 10 - Math.random() * 24, { vx: (Math.random() - 0.5) * 260, vy: -90 - Math.random() * 170, ag: 620, omur: 0.8, olcek: 2.1, don: 300, derinlik: 8.5 }); } if (q.t >= 0) q.t += dt; const e = q.t < 0 ? 1 : Math.max(0.14, 1 - q.t * 9); q.g.setScale(PX * (1 + (1 - e) * 0.24), PX * e); }
     if (d.durum !== 'bitti') this.yoldas.ciz(t, dt);
     // Molada Paşa fincanda yıkanırken yakalanır.
-    const P = this.yoldas.paso, ban = d.durum !== 'bitti' && P.durak.is === 'banyo' && P.varis >= 0; this.banyo.setVisible(ban).setPosition(4810, 201 + Math.sin(t * 2.6)).setAngle(Math.sin(t * 2.6) * 1.6); if (ban && Math.random() < dt * 4) this.p.at('toz', 4790 + Math.random() * 50, 150, { vy: -26, omur: 0.8, olcek: 0.9, derinlik: 8.9 });
+    const P = this.yoldas.paso, ban = d.durum !== 'bitti' && P.durak.is === 'banyo' && P.varis >= 0; this.banyo.setVisible(true).setFrame(ban ? 'pasaBanyo' : 'bosBanyo').setPosition(4810, 201 + (ban ? Math.sin(t * 2.6) : 0)).setAngle(ban ? Math.sin(t * 2.6) * 1.6 : 0).setDepth(ban ? 8.7 : 3); if (ban && Math.random() < dt * 4) this.p.at('toz', 4790 + Math.random() * 50, 150, { vy: -26, omur: 0.8, olcek: 0.9, derinlik: 8.9 });
   }
 
   private masaCiz(x: { q: OyunDurum; g: Cam[]; yildiz: Resim }, t: number, dt: number, gor: (x: number, pay?: number) => boolean) {
