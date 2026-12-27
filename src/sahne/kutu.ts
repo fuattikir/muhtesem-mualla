@@ -17,6 +17,11 @@ const serili = (f: (t: number) => Poz) => (t: number): Poz => { const p = f(t); 
 const BEL = 27, Z0 = 440, TAVAN = -400;
 /** Bitişte zamanın dönüm noktaları (saniye). */
 const Z = { savrul: 0.65, iner: 1.05, durur: 1.75, kavrar: 2.55, kaldirir: 2.75, tasir: 3.15, koyar: 3.95, bacaga: 4.25, tutar: 4.75, getirir: 5.6, oksar: 6.05, sapkaya: 6.8, yoklar: 7.35, silker: 8.7, birakir: 9.9, coker: 10.1, yurur: 10.5, dokunur: 11.35, irkilir: 11.95, kapaga: 12.2, vurur: 12.85, acar: 13.3, dalar: 14.15, girer: 14.65, kosar: 14.45, yakalar: 15.25, perde: 17.2 };
+/** İki pencere arasındaki duvarda asılı duranlar: resim, pencereden uzaklık, yükseklik, büyüklük. */
+const DUVAR9: [string, number, number, number][][] = [
+  [['alet2', 178, 26, 0.86], ['asili0', 338, 18, 0.95]], [['raf9', 260, 40, 0.92]], [['alet3', 180, 14, 0.86], ['asili2', 336, 22, 0.95]], [['asili3', 184, 34, 0.92], ['alet4', 344, 22, 0.86]],
+  [['alet1', 176, 30, 0.86], ['asili1', 338, 24, 0.95]], [['raf9', 260, 46, 0.88]], [['asili0', 182, 18, 0.9], ['alet3', 340, 26, 0.86]],
+];
 /** Bitişin başı: yol biter, Mualla kayarak durur, arkasına döner, korkudan ikiye ayrılır. */
 const ON = 1.7;
 /** Serçe parmaktaki söküğün, Eldiven'in duruş noktasına uzaklığı. */
@@ -27,7 +32,7 @@ const BX = 13510, SX = 13776, UX = 13700, HX = 13872, KX = 14040;
 export class KutuCizim {
   readonly ust: Kukla;
   private duvar: Phaser.GameObjects.TileSprite;
-  private pencereler: { g: Resim; h: Resim; x: number }[]; private asililar: { g: Resim; x: number; y: number; k: number; faz: number }[];
+  private pencereler: { g: Resim; h: Resim; x: number }[]; private asililar: Resim[][];
   private sabit: { g: Resim | Phaser.GameObjects.TileSprite | Phaser.GameObjects.Rectangle; x: number; en: number }[] = [];
   private testereler: { g: Resim; ip: Phaser.GameObjects.Rectangle[]; isir: number }[];
   private asmalar: { ip: Phaser.GameObjects.Rectangle; ip2: Phaser.GameObjects.Rectangle; g: Resim; sal: number; v: number; in_: number }[];
@@ -49,11 +54,10 @@ export class KutuCizim {
     const I = d.ikiye!, B = d.b, im = (ad: string, z: number, doku = 'kutu') => s.add.image(0, 0, doku, ad).setScale(PX).setDepth(z), kat = (ad: string, x: number, y: number, w: number, h: number, z: number, k: number) => { const g = s.add.tileSprite(x, y, w, h, ad).setOrigin(0, 0).setDepth(z).setTileScale(k); this.sabit.push({ g, x, en: w }); return g; }, cubuk = (x: number, y: number, w: number, h: number, r: number, z: number) => { const g = s.add.rectangle(x, y, w, h, r).setOrigin(0, 0).setDepth(z); this.sabit.push({ g, x, en: w }); return g; }, koy = (g: Resim, x: number, en: number) => { this.sabit.push({ g, x, en }); return g; };
     this.duvar = s.add.tileSprite(0, 0, 10, 10, 'duvar9').setOrigin(0, 0).setScrollFactor(0).setDepth(-27.6).setTileScale(0.5);
     this.pencereler = Array.from({ length: 5 }, (_, i) => ({ x: i * 520, g: s.add.image(0, 0, 'pencere9').setScrollFactor(0).setDepth(-27).setOrigin(0.5, 0), h: s.add.image(0, 0, 'huzme9').setScrollFactor(0).setDepth(-20).setOrigin(0.3, 0).setAlpha(0.7) }));
-    const ESYA: [string, number, number][] = [['alet2', 44, 0.8], ['yarim0', 150, 0.95], ['alet1', 62, 0.8], ['raf9', 170, 0.9], ['alet3', 48, 0.8], ['yarim2', 72, 0.9], ['alet4', 40, 0.8], ['yarim3', 176, 0.9], ['alet2', 70, 0.8], ['yarim1', 150, 0.95], ['alet3', 56, 0.8], ['raf9', 150, 0.85]];
-    this.asililar = Array.from({ length: 72 }, (_, i) => { const [ad, y, k] = ESYA[i % ESYA.length]; return { g: im(ad, -21).setOrigin(0.5, 0).setTint(0x86aaae).setAlpha(0.62), x: i * 176 + ((i * 61) % 60), y, k, faz: i * 1.3 }; });
+    this.asililar = this.pencereler.map(() => [0, 1].map(() => im('raf9', -26.8).setOrigin(0.5, 0).setScrollFactor(0)));
     for (const y of B.yerler) this.blok(y, kat, cubuk, im, koy);
     // Çukurların dibi karanlıktır
-    for (const q of ISLER9) if (q.tur === 'cukur') koy(im('ucurum', 1.2, 'tren').setOrigin(0, 0).setPosition(q.x - 1, Z0 - 6).setDisplaySize(q.x2 - q.x + 2, 330), q.x, q.x2 - q.x);
+    for (const q of ISLER9) if (q.tur === 'cukur') koy(im('ucurum9', 1.2).setOrigin(0, 0).setPosition(q.x - 1, Z0 - 30).setDisplaySize(q.x2 - q.x + 2, 360), q.x, q.x2 - q.x);
     // Levhalar: kimin geçeceğini gösterir
     for (const y of B.yerler) if (y.tur === 'duvar' && y.en < 200) { const alt = y.y + y.boy, zem = B.yerler.filter((q) => q.tur === 'zemin' && y.x + 20 > q.x && y.x + 20 < q.x + q.en).map((q) => q.y).filter((v) => v > alt - 4).sort((a, b) => a - b)[0]; if (zem !== undefined && Math.abs(zem - alt - 40) < 3) koy(im('levBacak', 2.7).setPosition(y.x + y.en / 2, alt - 62), y.x, y.en); }
     for (const q of I.s.testereler) koy(im('levIki', 2.7).setPosition(q.x, q.y - 102), q.x - 40, 80);
@@ -65,9 +69,9 @@ export class KutuCizim {
     this.tahtalar = I.tahtalar.map((q) => ({ g: im('tahta9', 3.3).setOrigin(98 / 196, 6 / 24).setPosition(q.x, q.y), d: koy(im('destek9', 3.2).setOrigin(0.5, 42 / 46).setPosition(q.x, q.y + 20), q.x - 30, 60) as Resim }));
     this.kutu = { sol: im('kutuSol', 1.6).setOrigin(0.5, 106 / 112), sag: im('kutuSag', 1.6).setOrigin(0.5, 106 / 112), ks: im('kapak9', 1.7).setOrigin(3 / 112, 0.5), kg: im('kapak9', 1.7).setOrigin(109 / 112, 0.5), t: im('testere0', 8).setOrigin(0.44, 0.6).setVisible(false) };
     // Mola: tutkal kaynar, mengene bekler, çay hazırdır
-    for (const [ad, x, y, k, z] of [['raf9', 7150, 300, 1, 1.2], ['kasa_250x146', 7420, Z0 + 4, 0.6, 1.3], ['mengene9', 7420, 354, 1, 1.4], ['yarim3', 7000, Z0 + 2, 1.05, 1.3], ['yarim1', 7600, Z0 + 2, 1, 1.3]] as const) koy(im(ad, z).setOrigin(0.5, 1).setScale(PX * k).setPosition(x, y).setTint(ad.startsWith('yarim') || ad === 'raf9' ? 0xa3b8b4 : 0xffffff), x - 120, 240);
+    for (const [ad, x, y, k, z] of [['mengene9', 7440, 358, 1, 1.4], ['asili3', 7010, Z0 + 2, 1.05, 1.3], ['asili1', 7620, Z0 + 2, 1, 1.3]] as const) koy(im(ad, z).setOrigin(0.5, 1).setScale(PX * k).setPosition(x, y).setTint(ad.startsWith('asili') ? 0x9db6b4 : 0xffffff), x - 120, 240);
     this.kapanik = { k: im('kapan9', 2.7).setOrigin(0.96, 6 / 22).setPosition(KX + 66, Z0 - 3), dip: s.add.ellipse(KX, Z0 - 1, 136, 17, 0x0d2038).setDepth(2.5).setAlpha(0), isik: s.add.ellipse(KX, Z0 - 1, 124, 13, 0x7fd8ff).setDepth(2.55).setAlpha(0) };
-    koy(im('cay', 1.6, 'dekor').setOrigin(0.5, 1).setScale(PX * 0.6).setPosition(7374, 356), 7350, 50); koy(im('tutkal9', 1.5).setOrigin(0.5, 1).setPosition(7240, Z0 + 2), 7200, 80);
+    koy(im('cay', 1.6, 'dekor').setOrigin(0.5, 1).setScale(PX * 0.6).setPosition(7378, 358), 7350, 50); koy(im('tutkal9', 1.5).setOrigin(0.5, 1).setPosition(7240, Z0 + 2), 7200, 80);
     this.ust = new Kukla(s, 'kuklaUst', 9.2);
     this.yoldas = new Yoldaslar(s, d, p, [{ x: 7320, y: Z0, yuz: 'gul' }], [[640, Z0], [1130, Z0], [1560, 282], [2100, 282], [2490, 282], [2780, Z0], [3180, Z0], [3820, 294], [4110, Z0], [5000, Z0], [5730, 350], [6660, Z0], [7240, 398], [7720, Z0], [8160, Z0], [8400, Z0], [8800, 142], [9420, 142], [9640, Z0], [10160, 310], [10500, Z0], [10950, Z0], [11700, Z0], [12200, 344], [12900, Z0], [13220, Z0]].map(([x, y], i) => ({ x, y, is: i % 3 ? 'kon' as const : 'bak' as const })));
   }
@@ -107,8 +111,12 @@ export class KutuCizim {
     // Duvar, pencereler, asılı aletler; kaçışta ikindi kararır
     const g = sinirla((m.x - kacis + 900) / 900, 0, 1), renk = (a: number, b: number) => { const k = (s: number) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * g) << s; return k(16) | k(8) | k(0); };
     this.duvar.setScale(oran).setSize(sabitEn + 4, GORUS + 40).setPosition(-2, -2).setTint(renk(0xffffff, 0x9a86b8)); this.duvar.tilePositionX = kx * 0.34 * 2; this.duvar.tilePositionY = ky * 0.2 * 2;
-    for (const w of this.pencereler) { const cev = 5 * 520, x = ((((w.x - kx * 0.4) % cev) + cev) % cev) - 260; w.g.setVisible(x < sabitEn + 200).setPosition(x * oran, (46 - ky * 0.16) * oran).setScale(0.44 * oran).setTint(renk(0xffffff, 0xd98f86)); w.h.setVisible(x < sabitEn + 200).setPosition((x - 10) * oran, (60 - ky * 0.16) * oran).setScale(1.05 * oran).setAlpha(0.62 - 0.3 * g); }
-    for (const w of this.asililar) { const x = (w.x - kx * 0.62) * 1 + kx, v = x > kx - 160 && x < kx + en + 160; w.g.setVisible(v); if (v) w.g.setPosition(x, ky * 0.52 + w.y + 34).setScale(PX * w.k).setAngle(1.6 * Math.sin(t * 0.8 + w.faz)).setTint(renk(0x86aaae, 0x73629a)); }
+    // Pencere de asılılar da aynı duvardadır: hiçbiri ötekinin önünden kaymaz, tezgâh hizasına inmez
+    this.pencereler.forEach((w, i) => {
+      const cev = 5 * 520, yol = w.x - kx * 0.4, tur = Math.floor(yol / cev), x = yol - tur * cev - 260, y = 40 - ky * 0.06, v = x < sabitEn + 420, sus = DUVAR9[(i - 5 * tur) % DUVAR9.length];
+      w.g.setVisible(v).setPosition(x * oran, y * oran).setScale(0.44 * oran).setTint(renk(0xffffff, 0xd98f86)); w.h.setVisible(v).setPosition((x + 22) * oran, (y + 62) * oran).setScale(0.95 * oran).setAlpha(0.5 - 0.25 * g);
+      this.asililar[i].forEach((r, k) => { const q = sus[k]; r.setVisible(v && !!q); if (q) r.setFrame(q[0]).setPosition((x + q[1]) * oran, (y + q[2]) * oran).setScale(PX * q[3] * oran).setAngle(q[0] === 'raf9' ? 0 : 1.6 * Math.sin(t * 0.8 + i * 1.3 + k)).setTint(renk(0x8fb0b2, 0x73629a)).setAlpha(0.72); });
+    });
     for (const q of this.sabit) q.g.setVisible(q.x + q.en > kx - 60 && q.x < kx + en + 60);
     // Kovalarken önüne çıkan kasaları ezip geçer
     for (const k of this.kasalar) { if (!k.kirik && e.durum === 'kovala' && d.durum === 'oyun' && e.x > k.y.x + k.y.en * 0.3 && m.x > k.y.x + k.y.en + 30) { k.kirik = true; calar.cal('kirildi', 0.9); for (let i = 0; i < 13; i++) p.at('kirik9', k.y.x + k.y.en * Math.random(), k.y.y + k.y.boy * Math.random(), { vx: 60 + (Math.random() - 0.3) * 420, vy: -160 - Math.random() * 300, ag: 900, omur: 0.9, don: (Math.random() - 0.5) * 900, olcek: 0.8 + Math.random() * 0.7, derinlik: 11.5 }); p.duman(k.y.x + k.y.en / 2, k.y.y + k.y.boy * 0.6, 7, 0.8); } if (k.kirik) k.g.setVisible(false); }
@@ -200,6 +208,6 @@ export class KutuCizim {
     const mPoz: Poze = !S.birlesti ? (q < 0.9 ? ['fKos', (k) => KOS(k * 22, 1), 0.05] : q > Z.tutar && q < Z.getirir ? ['fCirpin', (k) => KOS(k * 26, 0.8), 0.05] : ['fTitrer', BACAK_KORKU, 0.1]) : q < Z.yurur ? ['fSakin', (k) => ({ ...DUR(k), yuz: { ...YUZ.korku, ag: 0, sasi: 0.35 }, bas: q < Z.sapkaya ? -4 : 3 }), 0.2] : inn < 1 ? ['fIner', (k) => ({ ...HAVA(140, k, false), yuz: { ...YUZ.korku, ag: 0, sasi: 0.25 } }), 0.08] : yuru < 1 ? ['fYurur', (k) => ({ ...KOS(k * 9, 0.5), yuz: { ...YUZ.korku, ag: 0, sasi: 0.2 } }), 0.12] : q < Z.irkilir ? ['fDokun', DOKUN, 0.25] : q < Z.kosar ? ['fSasar', (k) => ({ ...DUR(k), yuz: { ...YUZ.korku, ag: 0, sasi: q > Z.acar ? 0.7 : 0.35 }, bas: -8 }), 0.16] : q < Z.yakalar - 0.36 ? ['fKosar', (k) => ({ ...KOS(k * 17, 1), yuz: YUZ.gayret }), 0.06] : q < Z.yakalar ? ['fAtlar', (k) => ({ ...HAVA(-60, k, false), yuz: YUZ.gayret }), 0.06] : ['fTutar', (k) => ({ ...DOKUN(k), yuz: k < 0.9 ? YUZ.gayret : YUZ.kurnaz, govde: -7 + 2 * Math.sin(k * 9) * Math.exp(-k * 1.5), bas: k < 0.9 ? 4 : -3 }), 0.12];
     const gor = ara(ara(ara(430, 350, e(0.2, 1.6)), 315, yakin0), 400, e(Z.irkilir, Z.vurur)); const giy = e(Z.kosar + 0.3, Z.kosar + 0.52); if (gecti(Z.kosar + 0.5)) { calar.cal('sapkaDondu'); for (const k of [-1, 0, 1]) p.at('yildiz', mx + k * 10, my - 78, { vx: k * 60, vy: -50, omur: 0.4, olcek: 0.4, don: 200 }); } const yakin = e(Z.yoklar - 0.4, Z.coker), gen = e(Z.irkilir, Z.vurur);
     return { m: { x: S.birlesti ? mx : lx, y: S.birlesti ? my : ly, vy: 0 }, poz: mPoz, parca: S.birlesti ? undefined : 'alt' as const, sapka: q < Z.kosar + 0.52 ? { x: ara(sx, mx + 2, giy), y: ara(sy, my - 62, giy) - 46 * Math.sin(Math.PI * giy), a: sa + 180 * giy + (q > Z.birakir ? 0 : 0) } : undefined, ex, ey, el: q > 0.7, kapa, aci: (ariyor ? 6 * Math.sin(t * 6) : 0) + (coker ? 9 * e(Z.coker, Z.coker + 0.8) * (1 - e(Z.irkilir - 0.14, Z.irkilir)) + 11 * Math.sin(Math.PI * e(Z.kapaga, Z.vurur)) - 9 * Math.sin(Math.PI * e(Z.acar + 0.42, Z.dalar)) : 0) + (q > Z.sapkaya && q < Z.yoklar ? -8 * Math.sin(Math.PI * e(Z.sapkaya, Z.yoklar)) : 0), z: icte ? 1.75 : q > Z.kavrar - 0.1 && q < Z.getirir + 0.15 ? 8.8 : 11, olcek: 0.92, perde: ON + Z.perde,
-      kam: { x: ara(ara(UX + 6, HX - 50, yakin), HX + 70, gen), gorus: gor, ky: Z0 - 0.76 * gor } };
+      kam: { x: ara(ara(UX + 6, HX - 160, yakin), HX + 70, gen), gorus: gor, ky: Z0 - 0.76 * gor } };
   }
 }

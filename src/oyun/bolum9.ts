@@ -37,7 +37,8 @@ gecit(3290, 3410); alcak(3450, 3570); sandik(3700, 146, 250);
 // 8 Bant: üst yarı bıçkıya gidiyor, bacaklar yetişmeli
 gecit(4180, 4310, Z, { bant: 0 }); bantlar.push({ x: 4440, x2: 6830, y: 236, hiz: 178, buton: { x: 6560, y: Z } });
 sandik(4560, 56); cukur(4760, 4910); zemin(4910, 5440); alcak(5040, 5200); sandik(5310, 104, 66); cukur(5440, 5590); zemin(5590, 5860, 350); is('basamak', 5590, 5630); zemin(5860, 7900); alcak(5960, 6090); sandik(6190, 60); sandik(6250, 126, 70);
-// 9 Mola: 6860-7760
+// 9 Mola: 6860-7760; Karo Kızı'nın çay sandığına da basılır
+sandik(7345, 84, 150);
 // 10 Çukurun üstündeki ip
 cukur(7900, 8060); zemin(8060, 8690); ipKapi(7985, 262, 8260);
 // 11 Tahterevalli: üst yarı ağır, bacaklar hafif; dama uçulur
