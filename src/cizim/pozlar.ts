@@ -66,5 +66,16 @@ export const KAP = (vy: number, t: number): Poz => ({ ...HAVA(vy, t, false), men
 export const BACAK_DUR = (t: number): Poz => { const v = max(0, sin(t * 10)), k = t % 3.4 > 2.6 ? sin(((t % 3.4) - 2.6) * 3.9) : 0; return { ...T, zip: -2 * abs(sin(t * 5)), govde: 3 * sin(t * 2.5), pon: 4 * sin(t * 5), lB: bck(-20, 66, -22, 138), lF: bck(26 + 34 * k, 64 - 20 * k, 36 + 60 * k, 137 - 10 * v - 34 * k, -20 * v - 30 * k) }; };
 /** Korkan bacaklar: dizler birbirine vurur. */
 export const BACAK_KORKU = (t: number): Poz => { const s = sin(t * 40); return { ...T, zip: abs(s), govde: 1.5 * s, cok: 8, pon: 6 * s, lB: bck(2 + 9 * s, 68, -30, 138), lF: bck(4 - 9 * s, 68, 34, 138) }; };
+/** Suda: t son kulaçtan beri geçen süre, k sürekli zaman, h yatay hız (0-1). Kollar önde birleşir, iki yana açılıp iter, sonra salınır. */
+export const YUZ_SU = (t: number, k: number, h: number, az: boolean): Poz => {
+  const s = sin(k * 5), c = cos(k * 3.4), uzan: Poz = { ...T, yuz: YUZ.gayret, govde: 8 + 20 * h, bas: -12 - 6 * h, k: [-70, 26], k2: [-54, 28], bag: [-104, 10], kuyruk: 24, aB: kol(-6, -64, 58, -118, 18, 1), aF: kol(62, -52, 92, -112, 26, 1), lB: bck(-54, 40, -74, 84, 56), lF: bck(56, 26, 18, 84, 34) };
+  const iter: Poz = { ...T, yuz: YUZ.gayret, govde: 12 + 24 * h, bas: -4, k: [-104, -14], k2: [-92, -20], bag: [-120, -16], kuyruk: -16, aB: kol(-68, 14, -100, 56, -140, 1), aF: kol(74, 12, 62, 70, 150, 1), lB: bck(-26, 80, -66, 146, 42), lF: bck(10, 84, -16, 152, 44) };
+  const sal: Poz = { ...T, yuz: az ? { ...YUZ.korku, dar: 1, ag: 0.5 } : YUZ.kurnaz, govde: 5 + 18 * h, bas: 4 * c + (az ? 5 * sin(k * 30) : 0), k: [-26 + 8 * s, 30 + 6 * c], k2: [-8 + 8 * s, 34 + 6 * c], bag: [-60 + 10 * s, 20 * c], kuyruk: 30 + 10 * s, kb: 12 * c, aB: kol(-66, -4, -106, -12 + 12 * s, -78, 1), aF: kol(76, -4, 114, -20 - 12 * s, 78, 1), lB: bck(-26, 64, -46 + 14 * s, 124, 30), lF: bck(32, 58, 26 - 14 * s, 120, 18) };
+  return t < 0.09 ? karistir(sal, uzan, yumusa(t / 0.09)) : t < 0.24 ? karistir(uzan, iter, geri((t - 0.09) / 0.15)) : karistir(iter, sal, yumusa((t - 0.24) / 0.34));
+};
+/** Manikanın içine çekilir: kulakları ve kolları ağza doğru uzar. */
+export const EMIL = (t: number): Poz => { const s = sin(t * 46); return { ...T, yuz: YUZ.korku, govde: -16, bas: 10 + 2 * s, k: [46 + 5 * s, 20], k2: [58 + 5 * s, 16], bag: [70, 10], kuyruk: -60, aB: kol(20, -40, 66, -74 + 5 * s, 40, 1), aF: kol(66, -40, 124, -52 - 5 * s, 70, 1), lB: bck(-20, 66, 20, 128, -20), lF: bck(40, 50, 78, 104, -30) }; };
+/** Kabarcığın içinde top gibi büzülür. */
+export const TOP = (t: number): Poz => { const s = sin(t * 9); return { ...T, yuz: YUZ.sevinc, govde: 6, bas: 14, k: [-88 + 6 * s, 30], k2: [-70 + 6 * s, 34], bag: [-90, 30], kuyruk: 40, aB: kol(-40, 20, 34, 52, 100, 0), aF: kol(66, 24, 44, 66, 160, 0), lB: bck(48, 6, 22, 58, 10), lF: bck(72, -6, 58, 48, -6) }; };
 /** Eğilip bir elini usulca uzatır. */
 export const DOKUN = (t: number): Poz => { const s = sin(t * 2); return { ...DUR(t), yuz: { ...YUZ.korku, ag: 0, sasi: 0.15, mutlu: 0 }, govde: 5, bas: -6 + 1.5 * s, k: [-58 + 3 * s, -20], k2: [-40 + 3 * s, -24], aF: kol(58, -14, 112, -40 + 2 * s, 78, 1), aB: kol(-50, 46, -14, 84, 165, 0) }; };

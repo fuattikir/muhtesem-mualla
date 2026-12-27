@@ -360,8 +360,65 @@ export function* bolunen(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5
 }
 const oyna9 = (d: Dunya) => bolunen(d);
 
-const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4, oyna5, oyna6, oyna7, oyna8, oyna9];
+/** 10. bölüm: sırayla bir yere yüzer, şapkayı ızgaradan, musluğa ya da ağdan atar, içinden çıkar. Yandığı lambadan sürdürür. */
+interface Durak { b: number; tur: 'git' | 'at' | 'yuz' | 'kos'; x: number; y?: number; /** Şapka buraya varınca çıkılır. */ cik?: (d: Dunya) => boolean; /** Musluk: çıkılmaz, suyun yükselmesi beklenir. */ bekle?: (d: Dunya) => boolean; harf?: number; pay?: number }
+export const DURAKLAR10: Durak[] = [
+  { b: 0, tur: 'git', x: 590, y: 440 }, { b: 0, tur: 'yuz', x: 660, y: 270 }, { b: 0, tur: 'yuz', x: 1105, y: 290, harf: 0 }, { b: 0, tur: 'yuz', x: 1400, y: 370 },
+  { b: 1, tur: 'git', x: 1790, y: 380 }, { b: 1, tur: 'at', x: 1800, cik: (d) => d.s.durum === 'yerde' && d.s.y < 170 },
+  { b: 2, tur: 'yuz', x: 2260, y: 130 }, { b: 2, tur: 'at', x: 2260, bekle: (d) => d.derin!.sular[2].ust < -60 }, { b: 2, tur: 'yuz', x: 2285, y: -72, harf: 1 }, { b: 2, tur: 'yuz', x: 2720, y: -90 },
+  { b: 3, tur: 'git', x: 3240, y: -90 }, { b: 3, tur: 'yuz', x: 3800, y: 20 }, { b: 3, tur: 'yuz', x: 3806, y: -470, harf: 2 }, { b: 3, tur: 'yuz', x: 3940, y: -470, pay: 40 }, { b: 3, tur: 'yuz', x: 4040, y: -450 }, { b: 3, tur: 'yuz', x: 4610, y: -150, pay: 40 },
+  { b: 4, tur: 'yuz', x: 4610, y: 330 }, { b: 4, tur: 'yuz', x: 4458, y: 370, harf: 3 }, { b: 4, tur: 'yuz', x: 5060, y: 370 }, { b: 4, tur: 'yuz', x: 5440, y: 150 }, { b: 4, tur: 'yuz', x: 5550, y: 150 }, { b: 4, tur: 'yuz', x: 5680, y: 320 }, { b: 4, tur: 'at', x: 5690, cik: (d) => d.s.x > 5840 }, { b: 4, tur: 'yuz', x: 5960, y: 130 }, { b: 4, tur: 'yuz', x: 6130, y: 60 },
+  { b: 5, tur: 'git', x: 6700, y: 60 }, { b: 5, tur: 'yuz', x: 6845, y: 294 }, { b: 5, tur: 'yuz', x: 7272, y: -1, harf: 4 }, { b: 5, tur: 'yuz', x: 7500, y: -2 }, { b: 5, tur: 'at', x: 7500, bekle: (d) => d.derin!.sular[6].ust < 112 }, { b: 5, tur: 'yuz', x: 7900, y: 40 },
+];
+export function* dalan(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5): Oyna {
+  const m = d.m, N = d.derin!, tepki = () => b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]), sasma = () => (r() - 0.5) * 2 * b.sapma; let i = 0, son = -1, tut = 0, pay = sasma() * 0.5, takili = 0, atildi = -1, harfT = 0, basili = false, engelNo = -1;
+  const bekle = function* (sn: number, g = BOS): Oyna { for (let q = sn; q > 0; q -= 1 / 120) yield g; };
+  while (d.durum !== 'bitti') {
+    if (d.durum !== 'oyun') { yield BOS; son = -1; continue; }
+    if (son < 0) { i = DURAKLAR10.findIndex((q) => q.b >= d.bayrak); if (i < 0) i = DURAKLAR10.length; while (i < DURAKLAR10.length && DURAKLAR10[i].x < m.x - 40 && DURAKLAR10[i].tur !== 'at') i++; son = 0; tut = 0; engelNo = -1; yield* bekle(tepki()); continue; }
+    tut -= 1 / 120; const q = DURAKLAR10[i];
+    if (N.kilitli) { yield BOS; continue; }
+    // Nefesi azalınca şapkadaki havayı hatırlar
+    if (N.suda && N.basi && N.nefes < 0.3 && d.s.durum === 'basta' && b.tepki[0] > 0 && d.sapkaHazir) { yield* bekle(tepki()); if (d.durum !== 'oyun' || !d.sapkaHazir) continue; yield { ...BOS, sapka: true }; yield* bekle(0.15 + tepki()); if (d.durum === 'oyun' && (d.s.durum as string) !== 'basta') yield { ...BOS, sapka: true }; yield BOS; continue; }
+    if (q && (q.harf === undefined || (b.harfler && !d.harfler[q.harf]))) {
+      if (q.tur === 'at') {
+        if (d.s.durum === 'basta' && d.sapkaHazir) { if (m.yon < 0) { yield SAG; continue; } if (N.suda && m.y > (q.y ?? m.y) + 20) { yield { ...BOS, zipla: true }; continue; } yield* bekle(tepki() * 0.5); yield { ...BOS, sapka: true }; atildi = d.t; yield BOS; continue; }
+        if (q.bekle) { if (q.bekle(d) || d.t - atildi > 5) { i++; continue; } yield { ...BOS, zipla: N.suda && m.y > (N.su(m.x, m.y - 28)?.ust ?? 0) + 40 }; continue; }
+        if (q.cik!(d)) { yield* bekle(tepki() * 0.4); if (q.cik!(d)) { yield { ...BOS, sapka: true }; yield BOS; i++; } continue; }
+        if (d.s.durum === 'yerde' && d.t - atildi > 2) { yield { ...BOS, sapka: true }; yield BOS; i = Math.max(0, i - 1); } else yield { ...BOS, zipla: N.suda && m.y > 340 && q.b === 4 }; continue;
+      }
+      const y = q.y ?? m.y, dx = q.x - m.x, dy = m.y - y, var_ = Math.abs(dx) < (q.pay ?? 14) + b.sapma * 0.2 && (q.tur === 'git' || Math.abs(dy) < 34 || (m.yerde && dy < 0)); if (q.harf !== undefined ? d.harfler[q.harf] || (harfT += 1 / 120) > 10 : var_ || (dx < -30 && Math.abs(dy) < 60)) { i++; harfT = 0; if (b.tepki[0] > 0 && r() < 0.3) yield* bekle(tepki() * 0.5, SAG); continue; }
+      const g: Girdi = { ...BOS, sag: dx > 7, sol: dx < -7 };
+      if (N.ucus) { yield { ...g, zipla: dy > 0 }; continue; }
+      if (N.suda) { const duvar = Math.abs(m.vx) < 5 && Math.abs(dx) > 20, siz = dy > 6 + pay * 0.2 || (duvar && dy > -40 && q.tur !== 'git' && takili > 0.1); takili = duvar ? takili + 1 / 120 : 0; g.zipla = siz && !(dy < 60 && N.kulacT < 0.3 && N.kulacT > 0.02 && r() < 0.5 && false); if (takili > 1.2) { g.sol = takili % 1 < 0.4; g.sag = !g.sol; g.zipla = true; } yield g; continue; }
+      if (m.yerde && q.harf !== undefined && Math.abs(dx) < 26 && d.b.harfler[q.harf].y < m.y - 76) tut = m.y - 172 < d.b.harfler[q.harf].y ? 0.45 : 0;
+      else if (m.yerde) { const kalk = d.tasiyan && d.yerler.find((w) => w === d.tasiyan), kenar = kalk ? (dx > 0 ? kalk.x + kalk.en - m.x : m.x - kalk.x) : 99; if (dy > 8 && (Math.abs(dx) < 90 || kenar < 14 + Math.abs(pay) * 0.3)) { if (kenar > 14 && Math.abs(dx) > 60) { yield g; continue; } tut = 0.42; } else if (q.tur !== 'git' && kenar < 10 && m.x > 6800 && dy > -60) tut = 0.4; }
+      const z: boolean = tut > 0 && !(m.yerde && basili); basili = z; yield { ...g, zipla: z }; continue;
+    }
+    if (q) { i++; continue; }
+    // Kaçış: koşar, sandığı ve çukuru atlar, su dolu çukurda duvarın altından dalar, ağdan şapkayla geçer
+    // İlk kez gördüğü her engelde bir an duraksar
+    const gorulen = [8380, 8700, 8980, 9440, 9660, 10120, 10380, 10700].filter((x) => x < m.x).length; if (gorulen > engelNo) { if (engelNo >= 0 && b.tepki[0] > 0 && r() < 0.45) yield* bekle(tepki(), N.suda ? { ...BOS, zipla: false } : BOS); engelNo = gorulen; continue; }
+    const g: Girdi = { ...BOS, sag: true };
+    if (N.ucus?.m.dev) { const h = d.b.harfler[5], al = b.harfler && !d.harfler[5] && m.y > h.y; yield { ...BOS, sag: al ? m.x < h.x - 12 : m.y < -900, sol: !al && m.y > -900 && m.x > 11336 }; continue; }
+    if (N.suda) { g.zipla = m.x > 9705 + 18 ? true : m.y > 322 + pay * 0.2 || (m.x < 9500); yield g; continue; }
+    if (m.yerde && m.x > 10300 - 190 + pay && m.x < 10290) {
+      if (d.s.durum === 'basta') { if (m.x > 10300 - 60) { yield { ...BOS, sol: true }; continue; } yield* bekle(tepki() * 0.35, m.x < 10190 ? SAG : BOS); if (d.durum !== 'oyun' || m.x > 10275) continue; yield { ...BOS, sapka: true }; yield BOS; continue; }
+      if (d.s.x > 10370 && (d.s.durum === 'yerde' || d.s.vy > 100)) { yield* bekle(tepki() * 0.35); yield { ...BOS, sapka: true }; yield SAG; continue; }
+      if (d.s.durum === 'yerde') { yield { ...BOS, sapka: true }; yield BOS; continue; } yield BOS; continue;
+    }
+    if (m.yerde) {
+      const engel = d.yerler.find((w) => (w.tur === 'sandik' || w.tur === 'zemin') && w.x > m.x - 4 && w.x - m.x < 40 + pay * 0.6 && w.y < m.y - 6 && w.y > m.y - 100), kalk = d.tasiyan, kenar = kalk ? kalk.x + kalk.en - m.x : 99, karsi = kalk && d.yerler.some((w) => w.tur === 'zemin' && Math.abs(w.x - kalk.x - kalk.en) < 3);
+      if (engel || (kalk?.tur === 'zemin' && !karsi && kenar < 16 + pay * 0.4)) { tut = 0.4; pay = sasma() * 0.5; }
+      takili = Math.abs(m.vx) < 5 ? takili + 1 / 120 : 0; if (takili > 0.3) { tut = 0.4; takili = 0; }
+    }
+    yield { ...g, zipla: tut > 0 };
+  }
+}
+const oyna10 = (d: Dunya) => dalan(d);
+
+const BOTLAR = [oyna1, oyna1, oyna2, oyna3, oyna4, oyna5, oyna6, oyna7, oyna8, oyna9, oyna10];
 /** Orta halli bir oyuncu: geç tepki verir, yerini şaşırır, bazen yanlış anda bırakır. */
-const ORTA: Beceri = { tepki: [0.16, 0.5], sapma: 28, erken: 0.1, harfler: true }, INSANLAR: Record<number, typeof tirman> = { 4: tirman, 5: bardakla, 6: halkala, 7: aynala, 8: trenle, 9: bolunen };
+const ORTA: Beceri = { tepki: [0.16, 0.5], sapma: 28, erken: 0.1, harfler: true }, INSANLAR: Record<number, typeof tirman> = { 4: tirman, 5: bardakla, 6: halkala, 7: aynala, 8: trenle, 9: bolunen, 10: dalan };
 /** insan: 0 dışında bir tohum verilirse kusursuz değil, orta halli oyuncu oynar. */
 export const oyna = (d: Dunya, bolum = 1, insan = 0) => { let s = insan * 7919; return insan && INSANLAR[bolum] ? INSANLAR[bolum](d, ORTA, () => (s = (s * 16807) % 2147483647) / 2147483647) : (BOTLAR[bolum] ?? oyna1)(d); };

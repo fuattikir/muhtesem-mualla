@@ -3,7 +3,7 @@ import bilgi from './parcalar.json';
 /** muzik: müziğin çarpanı, kacis: kovalamaca katmanının ayrıca çarpanı; ses: efektlerin çarpanı; ara: aynı efektin iki çalışı arasındaki en kısa süre. */
 export interface Denge { muzik?: number; kacis?: number; ses?: Record<string, number>; ara?: Record<string, number> }
 type Dongu = { kaynak: AudioBufferSourceNode; ses: GainNode };
-const DUZEY: Record<string, number> = { zipla: 0.35, halka: 0.46, tuttu: 0.34, birakti: 0.34, savruldu: 0.4, telBitti: 0.5, perdeAcildi: 0.5, kalkti: 0.5, tikir: 0.42, yel: 0.2, kirildi: 0.4, dusecek: 0.6, kapiGeliyor: 0.28, makasGeliyor: 0.36, eveGirdi: 0.5, evdenCikti: 0.45, terlik: 0.5, kutuyaGirdi: 0.5, testere9: 0.42, kutudanCikti: 0.6, kesildi: 0.52, bolundu: 0.5, birlesti: 0.52, sigmadi: 0.5, yapisik: 0.4, asildi: 0.45, ustIndi: 0.34, kapiAcildi: 0.42, kapiKapandi: 0.5, bantDurdu: 0.6, firladi: 0.62, kalpAti: 0.8, nazik9: 0.7, kimi9: 0.85, dalis9: 0.9, iplik9: 0.5, duduk9: 0.6, kolTutuk: 0.4, elAdim: 0.6, tokat: 0.6, bariyereCarpti: 0.5, fren: 0.34, makasDondu: 0.6, kancaAldi: 0.6, sokuldu: 0.5, rayBitti: 0.5, asili: 0.62, kondu: 0.7, tunel: 0.45, piyanoTus: 0.6, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sekti: 0.5, yaySekti: 0.7, kayma: 0.34, firca: 0.5, sok: 0.7, kanat: 0.6, kusKapti: 0.6, kusUrktu: 0.6, pasaKapti: 0.85, pasaUrktu: 0.85, simit: 0.6, kart: 0.55, kartlar: 0.6, susam: 0.32, bindi: 0.8, atladi: 0.6, carpti: 0.85, hamle: 0.75, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
+const DUZEY: Record<string, number> = { kulac: 0.3, sicradi: 0.36, sapkaYuzdu: 0.5, nefesAldi: 0.45, nefesAz: 0.6, muslukDondu: 0.55, hickirdi: 0.38, manikaCekti: 0.5, hapsirdi: 0.62, horladi: 0.3, devCekti: 0.7, devHapsirdi: 0.8, kabarcikPatladi: 0.4, tipaCikti: 0.62, selKopurur: 0.32, kapakKapandi: 0.55, kapakDayandi: 0.55, kapakPatladi: 0.62, afis10: 0.6, kilicGirdi: 0.7, zipla: 0.35, halka: 0.46, tuttu: 0.34, birakti: 0.34, savruldu: 0.4, telBitti: 0.5, perdeAcildi: 0.5, kalkti: 0.5, tikir: 0.42, yel: 0.2, kirildi: 0.4, dusecek: 0.6, kapiGeliyor: 0.28, makasGeliyor: 0.36, eveGirdi: 0.5, evdenCikti: 0.45, terlik: 0.5, kutuyaGirdi: 0.5, testere9: 0.42, kutudanCikti: 0.6, kesildi: 0.52, bolundu: 0.5, birlesti: 0.52, sigmadi: 0.5, yapisik: 0.4, asildi: 0.45, ustIndi: 0.34, kapiAcildi: 0.42, kapiKapandi: 0.5, bantDurdu: 0.6, firladi: 0.62, kalpAti: 0.8, nazik9: 0.7, kimi9: 0.85, dalis9: 0.9, iplik9: 0.5, duduk9: 0.6, kolTutuk: 0.4, elAdim: 0.6, tokat: 0.6, bariyereCarpti: 0.5, fren: 0.34, makasDondu: 0.6, kancaAldi: 0.6, sokuldu: 0.5, rayBitti: 0.5, asili: 0.62, kondu: 0.7, tunel: 0.45, piyanoTus: 0.6, indi: 0.4, at: 0.6, cik: 0.8, golge: 0.8, alkis: 0.19, yakalandi: 0.8, bitis: 0.9, sekti: 0.5, yaySekti: 0.7, kayma: 0.34, firca: 0.5, sok: 0.7, kanat: 0.6, kusKapti: 0.6, kusUrktu: 0.6, pasaKapti: 0.85, pasaUrktu: 0.85, simit: 0.6, kart: 0.55, kartlar: 0.6, susam: 0.32, bindi: 0.8, atladi: 0.6, carpti: 0.85, hamle: 0.75, sapkaSekti: 0.4, adim: 0.16, elIndi: 0.95, elBuldu: 0.9 };
 
 /** Ses çalar. Katmanlı müzikte üç parça aynı anda akar, yalnızca düzeyleri değişir. */
 class Calar {
@@ -99,6 +99,12 @@ class Calar {
     void this.muzikSuresi; this.tempo = kacis > 0.5 && hizlan ? 1.08 : 1; for (const d of this.donguler.values()) this.kaydir(d.kaynak.playbackRate, this.tempo, 0.4);
   }
 
+  /** Bir katmanı kendi girişinden yeniden başlatır: kovalamaca döngünün ortasından girmez. */
+  bastan(ne: string, gecikme = 0) {
+    const ad = this.istenen.find((a) => a.startsWith(ne)), d = ad ? this.donguler.get(ad) : undefined; if (!ad || !d || !this.ctx) return;
+    const k = this.ctx.createBufferSource(), t = this.ctx.currentTime + gecikme; k.buffer = this.depo.get(ad)!; k.loop = true; k.loopStart = bilgi.pay; k.loopEnd = bilgi.pay + (bilgi.sure as Record<string, number>)[ad];
+    k.connect(d.ses); k.start(t, bilgi.pay); d.kaynak.stop(t); d.kaynak = k;
+  }
   private duzey(ne: string, v: number) { const ad = this.istenen.find((a) => a.startsWith(ne)) ?? ne, d = this.donguler.get(ad); if (d && Math.abs((this.katmanlar.get(ad) ?? -1) - v) > 0.001) { this.katmanlar.set(ad, v); this.kaydir(d.ses.gain, v, 0.9); } }
   private katmanlar = new Map<string, number>();
   private kaydir(p: AudioParam, v: number, sn: number) { p.setTargetAtTime(v, this.ctx!.currentTime, sn / 3); }

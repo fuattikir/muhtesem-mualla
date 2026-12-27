@@ -41,6 +41,22 @@ export interface Kapi { x: number; en: number; ust: number; alt: number }
 export interface Bant { x: number; x2: number; y: number; hiz: number; buton: { x: number; y: number } }
 /** kutu: Mualla'nın girip ikiye ayrıldığı yıldızlı kutu. */
 export interface KutuSahnesi { kutu: { x: number; y: number }; testereler: Testere[]; asmalar: Asma[]; kapilar: Kapi[]; bantlar: Bant[]; /** Ortası (x, y): üst yarı sağ ucuna düşünce sol uçtaki bacaklar havaya fırlar. */ tahtalar: { x: number; y: number }[]; /** Yolun sonu: Mualla buraya varınca bitiş başlar. */ son: number }
+/** Su dolu yer. ust: yüzeyi; çok yukarıdaysa baştan aşağı sudur. */
+export interface Su { x: number; x2: number; ust: number; alt: number }
+/** Tepesine şapka konunca suyun düzeyini değiştirir. gelgit: hıçkıran musluk; şapka hıçkırığını bir süre tutar. */
+export interface Musluk { x: number; y: number; su: number; duzey?: [number, number]; gelgit?: boolean }
+/** Uyuyan havalandırma borusu; ağzı (x, y). Değeni içine çeker, hapşırıp aci (derece, 90 yukarı) yönüne fırlatır. bitis: bu yüksekliğe varınca uçuş biter. */
+export interface Manika { x: number; y: number; aci: number; hiz: number; sure: number; dev?: boolean; bitis?: number }
+/** Suyla inip çıkan eşya. */
+export interface Yuzen { x: number; en: number; su: number; ust: number; alt: number; tur: 'simit' | 'fici' | 'sira' }
+/** Üstündeki kabarcıklar nefes verir. */
+export interface Kaynak { x: number; y: number; ust: number; tur: 'istiridye' | 'caydanlik' }
+/** Gezen balon balığı; çarpanın nefesini alır. */
+export interface Balon { x: number; y: number; dx: number; dy: number; hiz: number }
+/** Kaçışta Mualla geçince arkasından kapanan kapı; seli `tut` saniye tutar. */
+export interface Kapak { x: number; tut: number }
+/** nisanlar: suda atılan şapkanın yöneldiği ızgaralar; dipler: [x, x2, y] buranın altına düşen lambaya döner; tipa: Mualla buraya varınca selX'ten sel boşalır; iplik: izlenen kırmızı ipliğin yolu. */
+export interface DerinSahnesi { sular: Su[]; musluklar: Musluk[]; manikalar: Manika[]; yuzenler: Yuzen[]; kaynaklar: Kaynak[]; balonlar: Balon[]; kapaklar: Kapak[]; nisanlar: [number, number][]; dipler: [number, number, number][]; /** Açık denizde bundan yukarı yüzülmez. */ tavanlar: [number, number, number][]; gelgit?: { su: number; duzey: [number, number]; akar: number; durur: number }; tipa: number; tipaY: number; selX: number; iplik: [number, number][] }
 /** Basılınca dağılan, aynada karşılığı olmayan basamak. */
 export interface Yalanci { x: number; y: number; en: number }
 export interface Havuz { x: number; en: number; golge: number; /** Bu halkanın üstüne düşer; Eldiven onu ayırınca ışık söner. */ halka?: number }
@@ -61,6 +77,7 @@ export interface Bolum {
   odalar?: Oda[];
   tren?: TrenSahnesi;
   ikiye?: KutuSahnesi;
+  derin?: DerinSahnesi;
   yalancilar?: Yalanci[];
   /** Bu x'ten sonrası aynanın içidir: ekran ters döner. */
   tersten?: [number, number];
