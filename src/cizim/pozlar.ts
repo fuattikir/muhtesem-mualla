@@ -62,3 +62,9 @@ export const BAGLA = (t: number): Poz => { const s = sin(t * 34), d = DUR(t); re
 export const DUS_ACIK = (t: number): Poz => ({ ...HAVA(400, t, false), mendil: false, yuz: YUZ.korku });
 export const DUR_ACIK = (t: number): Poz => ({ ...DUR(t), mendil: false, k: [-14 + 4 * sin(t * 5), -10], k2: [4 + 4 * sin(t * 5), -8] });
 export const KAP = (vy: number, t: number): Poz => ({ ...HAVA(vy, t, false), mendil: false, yuz: YUZ.sevinc });
+/** Yalnız kalan bacaklar: bekler, ayağıyla tempo tutar, arada bir tekme atar. */
+export const BACAK_DUR = (t: number): Poz => { const v = max(0, sin(t * 10)), k = t % 3.4 > 2.6 ? sin(((t % 3.4) - 2.6) * 3.9) : 0; return { ...T, zip: -2 * abs(sin(t * 5)), govde: 3 * sin(t * 2.5), pon: 4 * sin(t * 5), lB: bck(-20, 66, -22, 138), lF: bck(26 + 34 * k, 64 - 20 * k, 36 + 60 * k, 137 - 10 * v - 34 * k, -20 * v - 30 * k) }; };
+/** Korkan bacaklar: dizler birbirine vurur. */
+export const BACAK_KORKU = (t: number): Poz => { const s = sin(t * 40); return { ...T, zip: abs(s), govde: 1.5 * s, cok: 8, pon: 6 * s, lB: bck(2 + 9 * s, 68, -30, 138), lF: bck(4 - 9 * s, 68, 34, 138) }; };
+/** Eğilip bir elini usulca uzatır. */
+export const DOKUN = (t: number): Poz => { const s = sin(t * 2); return { ...DUR(t), yuz: { ...YUZ.korku, ag: 0, sasi: 0.15, mutlu: 0 }, govde: 5, bas: -6 + 1.5 * s, k: [-58 + 3 * s, -20], k2: [-40 + 3 * s, -24], aF: kol(58, -14, 112, -40 + 2 * s, 78, 1), aB: kol(-50, 46, -14, 84, 165, 0) }; };

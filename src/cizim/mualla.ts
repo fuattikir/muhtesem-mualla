@@ -4,7 +4,7 @@ export interface Kol { e: Nokta; h: Nokta; r: number; o: number }
 export interface Bacak { k: Nokta; a: Nokta; r: number }
 /** ac: göz açıklığı, sol: yakın gözün ayrıca açıklığı, kapak: göz kapağının ağırlığı, sasi: şaşkınlık, mutlu: gülen göz, b1/b2: kaş uçları, ag: ağız açıklığı, dar: ağız darlığı */
 export interface Yuz { ac: number; sol: number; kapak: number; sasi: number; mutlu: number; b1: Nokta; b2: Nokta; yay: number; ag: number; dar: number }
-export interface Poz { govde: number; zip: number; cok: number; bas: number; k: Nokta; k2: Nokta; bag: Nokta; kuyruk: number; kb: number; pon: number; bak: Nokta; aB: Kol; aF: Kol; lB: Bacak; lF: Bacak; yuz: Yuz; mendil: boolean; yarim?: boolean; /** Ön kol başın arkasından geçer: yukarı asılırken yüzü kapatmaz. */ arka?: boolean; once?: (f: Firca) => void }
+export interface Poz { govde: number; zip: number; cok: number; bas: number; k: Nokta; k2: Nokta; bag: Nokta; kuyruk: number; kb: number; pon: number; bak: Nokta; aB: Kol; aF: Kol; lB: Bacak; lF: Bacak; yuz: Yuz; mendil: boolean; yarim?: boolean; /** İkiye bölünmüşken yalnız üst yarı ya da yalnız bacaklar çizilir. */ parca?: 'ust' | 'alt'; /** Ön kol başın arkasından geçer: yukarı asılırken yüzü kapatmaz. */ arka?: boolean; once?: (f: Firca) => void }
 
 export const BAS_BOY = 1.12;
 const P = (f: Firca, d: string, r: string, k = 5) => f.yol(d, r, C.navy, k);
@@ -74,18 +74,23 @@ export function basCiz(f: Firca, p: Poz, x = 6, y = -134) {
     if (p.mendil) { P(f, 'M-22,-120 C-50,-116 -66,-100 -60,-86 C-44,-86 -26,-100 -18,-112Z M-22,-122 C-34,-146 -28,-164 -14,-166 C-4,-152 -6,-132 -12,-118Z', C.rose, 4.5); f.elips(-19, -119, 10, 10, C.rose, C.navy, 4.5); }
   });
 }
+/** Kesik yerin yıldızlı astarı: içi boş bir sahne kostümü gibi durur. */
+function astar(f: Firca, y: number, rx: number, ry: number) { f.elips(0, y, rx, ry, C.navyL, C.navy, 5); f.elips(0, y, rx * 0.8, ry * 0.62, C.saf, C.safD, 2.4); for (const [a, b] of [[-14, 0], [0, 2], [14, -1]]) f.elips(a, y + b, 3, 1.8, C.milk); }
 /** Mualla'nın tamamı. Orta nokta kalçadır; ayak tabanı y=179'dadır. */
 export function muallaCiz(f: Firca, p: Poz) {
   const om: Nokta[] = [[-28, -108], [30, -108]], kal: Nokta[] = [[-15, 2], [15, 2]], c = p.cok;
   const kol = (i: number, a: Kol) => { const s = om[i], h: Nokta = [s[0] + a.h[0], s[1] + a.h[1]]; f.cokgen(serit(egri(s, [s[0] + a.e[0], s[1] + a.e[1]], h), (t) => 13 + 4 * t, 14), i ? C.saf : C.safD, C.navy, 5); el(f, h[0], h[1], a.r, a.o); };
   const bacak = (i: number, b: Bacak) => { const s = kal[i], y: Nokta = [s[0] + b.a[0], s[1] + b.a[1] - c], d: Nokta = [s[0] + b.k[0] + (i ? 1 : -1) * c * 0.55, s[1] + b.k[1] - c * 0.45]; f.cokgen(serit(egri(s, d, y), (t) => 27 - 11 * t, 14), i ? C.rose : C.roseD, C.navy, 5); f.grup(y[0], y[1] + 6, 1.12, b.r, () => ayakkabi(f)); };
-  kol(0, p.aB); if (p.arka) kol(1, p.aF);
+  const ustu = p.parca !== 'alt', alti = p.parca !== 'ust';
+  if (ustu) { kol(0, p.aB); if (p.arka) kol(1, p.aF); }
   if (!p.yarim) {
-    for (const [a, boy, w, r] of [[-141, 158, 19, C.safD], [-152, 160, 20, C.saf]] as const) f.cokgen(serit(kivrim(-25, -14, a + p.kuyruk, p.kb, boy), (t) => w * (1 - t ** 2.1) + 0.6, 16), r, C.navy, 5);
-    f.grup(-64 + p.pon * 0.4, 12 - p.pon, 1.2, p.pon * 2, () => { P(f, 'M-15,4 C-24,-2 -19,-15 -10,-13 C-7,-23 8,-22 9,-13 C19,-14 22,-1 14,4 C17,14 4,20 -2,14 C-10,20 -21,13 -15,4Z', C.milk, 4.5); f.tara('M-13,6 C-6,12 6,11 13,4 C16,13 4,19 -2,13 C-9,18 -17,14 -13,6Z', C.milkD); });
-    bacak(0, p.lB); bacak(1, p.lF);
+    if (ustu) for (const [a, boy, w, r] of [[-141, 158, 19, C.safD], [-152, 160, 20, C.saf]] as const) f.cokgen(serit(kivrim(-25, -14, a + p.kuyruk, p.kb, boy), (t) => w * (1 - t ** 2.1) + 0.6, 16), r, C.navy, 5);
+    if (alti) f.grup(-64 + p.pon * 0.4, 12 - p.pon, 1.2, p.pon * 2, () => { P(f, 'M-15,4 C-24,-2 -19,-15 -10,-13 C-7,-23 8,-22 9,-13 C19,-14 22,-1 14,4 C17,14 4,20 -2,14 C-10,20 -21,13 -15,4Z', C.milk, 4.5); f.tara('M-13,6 C-6,12 6,11 13,4 C16,13 4,19 -2,13 C-9,18 -17,14 -13,6Z', C.milkD); });
+    if (alti) { bacak(0, p.lB); bacak(1, p.lF); }
   }
-  P(f, 'M-35,-34 L35,-34 C42,-14 44,4 42,18 C22,30 -22,30 -42,18 C-44,4 -42,-14 -35,-34Z', C.rose);
+  if (!ustu) { P(f, 'M-38,-30 L38,-30 C44,-10 45,6 42,18 C22,30 -22,30 -42,18 C-45,6 -44,-10 -38,-30Z', C.rose); f.tara('M14,-26 L37,-28 C43,-10 44,6 41,17 C30,24 14,26 4,26 C18,12 20,-8 14,-26Z', C.roseD); P(f, 'M-40,-32 L40,-32 L41,-18 L-41,-18Z', C.navyL, 4); f.elips(8, -25, 6, 5, C.saf, C.navy, 3); astar(f, -32, 39, 12); p.once?.(f); return; }
+  if (!alti) astar(f, 4, 40, 13);
+  if (alti) P(f, 'M-35,-34 L35,-34 C42,-14 44,4 42,18 C22,30 -22,30 -42,18 C-44,4 -42,-14 -35,-34Z', C.rose);
   P(f, 'M-40,-118 C-28,-132 32,-132 42,-118 C41,-92 31,-68 27,-54 C32,-36 48,-18 54,0 C36,6 18,-4 10,-26 L0,-26 C-10,-2 -34,6 -56,-2 C-48,-20 -33,-38 -29,-56 C-35,-72 -40,-94 -40,-118Z', C.saf);
   f.tara('M-36,-114 C-36,-92 -31,-74 -25,-56 C-29,-40 -43,-20 -50,-4 C-38,-1 -26,-6 -18,-14 C-12,-36 -14,-70 -22,-123Z', C.safD);
   P(f, 'M-2,-128 L32,-128 L13,-52Z', C.milk, 4); P(f, 'M-10,-128 L14,-50 L2,-42 L-22,-110Z', C.rose, 4); P(f, 'M38,-126 L15,-50 L25,-58 L42,-106Z', C.rose, 4); f.elips(7, -36, 4.5, 4.5, C.navy);

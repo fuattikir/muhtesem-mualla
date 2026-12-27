@@ -32,6 +32,15 @@ export interface Vagon { x: number; en: number; tur: 'yolcu' | 'yuk' | 'tente' |
 export interface TrenOlay { x: number; tur: 'kapi' | 'bariyer' | 'makas'; uzak: number }
 /** kancalar: kanca pedalı olan vagonlar; gelisler: Eldiven'in geldiği yerler; tunel: tünele girilen yer; son: ray buradan sonra biter. */
 export interface TrenSahnesi { vagonlar: Vagon[]; olaylar: TrenOlay[]; hizlar: [number, number][]; kancalar: number[]; gelisler: number[]; tunel: number; son: number }
+/** Göğüs hizasında testere: bütün Mualla'yı ikiye böler, bacaklar altından geçer. y: bıçağın ortası. gezer: bu kadar sağa sola gider. bant: üst yarıyı bu banda savurur. son: bölümü bitirir. */
+export interface Testere { x: number; y: number; yari: number; gezer?: number; hiz?: number; bant?: number }
+/** Üst yarının asıldığı ip; asılıyken `kapi` numaralı kapı açık durur. */
+export interface Asma { x: number; y: number; kapi: number }
+export interface Kapi { x: number; en: number; ust: number; alt: number }
+/** Üst yarıyı x'ten x2'deki büyük bıçkıya taşıyan bant; bacaklar düğmeye basınca durur. */
+export interface Bant { x: number; x2: number; y: number; hiz: number; buton: { x: number; y: number } }
+/** kutu: Mualla'nın girip ikiye ayrıldığı yıldızlı kutu. */
+export interface KutuSahnesi { kutu: { x: number; y: number }; testereler: Testere[]; asmalar: Asma[]; kapilar: Kapi[]; bantlar: Bant[]; /** Ortası (x, y): üst yarı sağ ucuna düşünce sol uçtaki bacaklar havaya fırlar. */ tahtalar: { x: number; y: number }[]; /** Yolun sonu: Mualla buraya varınca bitiş başlar. */ son: number }
 /** Basılınca dağılan, aynada karşılığı olmayan basamak. */
 export interface Yalanci { x: number; y: number; en: number }
 export interface Havuz { x: number; en: number; golge: number; /** Bu halkanın üstüne düşer; Eldiven onu ayırınca ışık söner. */ halka?: number }
@@ -51,6 +60,7 @@ export interface Bolum {
   halkalar?: Halka[];
   odalar?: Oda[];
   tren?: TrenSahnesi;
+  ikiye?: KutuSahnesi;
   yalancilar?: Yalanci[];
   /** Bu x'ten sonrası aynanın içidir: ekran ters döner. */
   tersten?: [number, number];

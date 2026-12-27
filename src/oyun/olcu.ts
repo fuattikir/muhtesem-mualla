@@ -51,3 +51,7 @@ export const TREN = { cati: 440, taban: 526, aralik: 96, uzun: 205, kapi: 150, k
 
 export const DUSME_SINIRI = 720;
 export const SURE = { yakalandi: 1.7, dustu: 0.9 };
+
+/** İkiye bölünen Mualla. bacak, ust: yarıların boyu; kosu, zipla: yalnız bacakların hızı ve zıplama yüksekliği; aski: tutulan ipten belin altına; tampon: erken çağırınca beklenen süre; temas: altında durunca birleşme süresi; kapiBekle: ip bırakılınca kapının açık kaldığı süre; elHiz: Eldiven'in yalnız kalan üst yarıya uzanışı, elSasar: önce ne kadar şaşırdığı; savrulma: banda uçuş; tahta: tahterevallinin yarım boyu, firlat*: bacakları fırlatışı; kutu*: yıldızlı kutudaki sahne. */
+export const IKIYE = { bacak: 30, ust: 36, kosu: 226, zipla: 172, aski: 58, tampon: 0.4, temas: 0.32, kapiBekle: 0.9, elHiz: 112, elSasar: 0.7, savrulma: 0.62, kurtulus: 0.55, tahta: 88, firlatY: 1040, firlatX: 400, kutu: 3.4, kutuKisa: 1.5, kutuYari: 46, kutuAra: 96 };
+export const V0_BACAK = Math.sqrt(2 * G * IKIYE.zipla);

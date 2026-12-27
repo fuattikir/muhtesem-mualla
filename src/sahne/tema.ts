@@ -120,4 +120,9 @@ export const TEMA: Record<number, Tema> = {
     gok: 'gokAltin8', zemin: ['zemin'], sacak: ['', 0], zeminDibi: 0xe3bda6, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0xffffff, yakin: 0xffffff, ip: 0xe2ae4a,
     deniz: { doku: ['bulut6b', 'bulut6a'], merkez: 1e7 }, vapur: false, muzik: 'bolum8', ufuksuz: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
   },
+  9: {
+    denge: { muzik: 1.15, kacis: 1.12, ara: { kanat: 1.1, hamle: 0.9 }, ses: { zipla: 0.85, indi: 0.9, adim: 0.7, kanat: 0.5, bayrak: 0.8, harf: 0.85, at: 0.9, sapkaKondu: 0.8, sapkaDondu: 0.7, elIndi: 0.8, kovala: 0.9, kesildi: 1.3, bolundu: 1.2, birlesti: 1.2, kirildi: 0.8 } },
+    gok: 'gokKahve', zemin: ['zemin'], sacak: ['', 0], zeminDibi: 0x38201c, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0xffffff, yakin: 0xffffff, ip: 0xe9d2a4,
+    deniz: { doku: ['bulut6b', 'bulut6a'], merkez: 1e7 }, vapur: false, muzik: 'bolum9', ufuksuz: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
+  },
 };

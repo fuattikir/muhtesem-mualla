@@ -50,7 +50,7 @@ export class Kukla {
   inis(hiz: number) { this.y.cok.v += Math.min(760, hiz) * 3.5; this.y.pon.v -= hiz * 0.5; this.y.k.v -= hiz * 0.7; this.y.k2.v -= hiz * 0.6; this.y.bag.v -= hiz * 0.5; }
   sars(v: number) { this.y.pon.v += v; this.y.k.v += v * 1.4; this.y.k2.v += v * 1.2; this.y.bag.v += v; }
 
-  guncelle(dt: number, durum: string, uret: (t: number) => Poz, o: { gecis?: number; yon?: number; bak?: Nokta; cokebilir?: boolean; uzat?: number; uzatPay?: number } = {}) {
+  guncelle(dt: number, durum: string, uret: (t: number) => Poz, o: { gecis?: number; yon?: number; bak?: Nokta; cokebilir?: boolean; uzat?: number; uzatPay?: number; parca?: 'ust' | 'alt' } = {}) {
     dt = Math.min(dt, 0.05);
     if (durum !== this.durum) { this.eski = this.son; this.durum = durum; this.t = 0; this.w = this.eski ? 0 : 1; this.gecis = o.gecis ?? 0.1; } else this.t += dt;
     let p = uret(this.t);
@@ -67,7 +67,7 @@ export class Kukla {
     if (o.uzatPay) { const u = o.uzatPay, y0 = 138 + (o.uzat ?? 0); q.lB = karistir(q.lB, { k: [-30, 40], a: [-30, y0], r: 6 }, u); q.lF = karistir(q.lF, { k: [30, 40], a: [30, y0], r: 6 }, u); }
     // Çömelince kollar ağırlıkla aşağı savrulur.
     if (cok > 4) { q.aB = { ...q.aB, h: [q.aB.h[0] - cok * 0.25, q.aB.h[1] + cok * 0.5] }; q.aF = { ...q.aF, h: [q.aF.h[0] + cok * 0.25, q.aF.h[1] + cok * 0.5] }; }
-    this.sapka = sapkaYeri(q);
+    q.parca = o.parca; this.sapka = sapkaYeri(q);
     if (!this.resim.visible) return;
     this.f.basla(CP); kareCiz(this.f, q); ekranKarti(this.s).ciz(this.doku, this.f, KENAR * CP);
   }
