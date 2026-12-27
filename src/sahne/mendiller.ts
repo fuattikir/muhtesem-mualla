@@ -14,7 +14,7 @@ export class Mendiller {
     const im = (ad: string, ox: number, oy: number, derinlik: number) => s.add.image(0, 0, 'dekor', ad).setOrigin(ox, oy).setScale(PX).setDepth(derinlik);
     const zeminUstu = (x: number, y: number) => Math.min(DIP + 30, ...d.b.yerler.filter((q: Yer) => q.tur === 'zemin' && x > q.x - 4 && x < q.x + q.en + 4 && q.y >= y - 2).map((q) => q.y));
     d.yollar.forEach((k, sira) => {
-      if (d.halka.var && k.tur === 'yay') return; // cambaz ağını HalkaCizim çizer
+      if (d.kilic || (d.halka.var && k.tur === 'yay')) return; // cambaz ağını HalkaCizim, dikilen ipleri KilicCizim çizer
       const n = Math.max(2, Math.round((k.x2 - k.x) / ARA)), renk = (i: number) => (k.tur === 'yay' ? 0 : 1 + ((i + sira * 2) % 5)); // zıplatan mendil hep safrandır, uzaktan tanınır
       const yaylar: Phaser.GameObjects.Image[] = [], oklar = k.tur === 'yay' ? [0, 1].map(() => im('yukariOk', 0.5, 0.5, 5)) : [];
       this.seritler.push({

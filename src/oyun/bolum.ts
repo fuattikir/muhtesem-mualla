@@ -57,6 +57,17 @@ export interface Balon { x: number; y: number; dx: number; dy: number; hiz: numb
 export interface Kapak { x: number; tut: number }
 /** nisanlar: suda atılan şapkanın yöneldiği ızgaralar; dipler: [x, x2, y] buranın altına düşen lambaya döner; tipa: Mualla buraya varınca selX'ten sel boşalır; iplik: izlenen kırmızı ipliğin yolu. */
 export interface DerinSahnesi { sular: Su[]; musluklar: Musluk[]; manikalar: Manika[]; yuzenler: Yuzen[]; kaynaklar: Kaynak[]; balonlar: Balon[]; kapaklar: Kapak[]; nisanlar: [number, number][]; dipler: [number, number, number][]; /** Açık denizde bundan yukarı yüzülmez. */ tavanlar: [number, number, number][]; gelgit?: { su: number; duzey: [number, number]; akar: number; durur: number }; tipa: number; tipaY: number; selX: number; iplik: [number, number][] }
+/** Dansçı kılıç; vuruşlar müziğinkidir (saniyede iki). dik: (x, y) noktasına yukarıdan saplanır, saplıyken duvardır. kos: yatay durur, (x, y) geri dururken sol ucu; vuruşta `hamle` kadar atılır, üstündekini taşır. vur: döngünün kaçıncı vuruşunda, kal: kaç vuruş kalır. */
+export interface Kilic { tur: 'dik' | 'kos'; x: number; y: number; vur: number; kal: number; dongu: number; hamle: number; renk: number }
+/** Sarkan yama: şapka konunca Eldiven diker, `ip` noktasından yamaya gerilen iplik köprü olur. (x, y): dikilince üstünün ortası. */
+export interface Yama { x: number; y: number; en: number; ip: [number, number] }
+/** Eldiven'in iğnesi: parcalar, iki kumaş arasındaki boşluklar; tepe: yayın yüksekliği. */
+export interface IgneYolu { y: number; tepe: number; parcalar: [number, number][] }
+/** n: adımın vuruş sayısı, kılıçlar sondan bir önceki vuruşta saplanır. dik: yukarıdan inenlerin sandık içindeki yeri, istenirse vuruştan kaç vuruş önce indiği (eksi); yan: [yön (1 soldan), tabandan yükseklik, uzunluk, saplı kalır mı]. */
+export interface DansAdimi { n: number; dik?: (number | [number, number])[]; yan?: [1 | -1, number, number, boolean?][] }
+export interface KilicSandigi { x: number; en: number; ust: number; alt: number; /** Girilen kapının eşiği. */ kapiAlt: number; /** Kapaktaki deliğin ortası. */ delik: number; dans: DansAdimi[] }
+/** sokulme: Mualla buraya varınca astar sokukX'ten sökülmeye başlar. */
+export interface KilicSahnesi { kiliclar: Kilic[]; yamalar: Yama[]; igne: IgneYolu; sokulme: number; sokukX: number; sandik: KilicSandigi }
 /** Basılınca dağılan, aynada karşılığı olmayan basamak. */
 export interface Yalanci { x: number; y: number; en: number }
 export interface Havuz { x: number; en: number; golge: number; /** Bu halkanın üstüne düşer; Eldiven onu ayırınca ışık söner. */ halka?: number }
@@ -78,6 +89,7 @@ export interface Bolum {
   tren?: TrenSahnesi;
   ikiye?: KutuSahnesi;
   derin?: DerinSahnesi;
+  kilic?: KilicSahnesi;
   yalancilar?: Yalanci[];
   /** Bu x'ten sonrası aynanın içidir: ekran ters döner. */
   tersten?: [number, number];
