@@ -1,7 +1,9 @@
 import type * as Phaser from 'phaser';
+import { gecisiBirak } from './gecis';
 import { defter } from './kayit';
 import { KUMPANYA, numara, NUMARA_SAYISI, oynanir } from './oyun/bolumler';
 import type { Kumanda } from './sahne/girdi';
+import type { Resimlik } from './resimlik';
 import { el } from './sahne/ortak';
 import { calar } from './ses/calar';
 
@@ -9,7 +11,7 @@ type Yer = 'giris' | 'acilis' | 'oyun' | 'bitis' | 'program';
 const AZ_HAREKET = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Giriş ekranı, duraklatma penceresi ve bölüm sonu arasındaki geçişleri yönetir. */
-export function menuKur(oyun: Phaser.Game, kumanda: Kumanda) {
+export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik) {
   const giris = el('giris'), basla = el<HTMLButtonElement>('basla'), bastan = el<HTMLButtonElement>('bastan'), durdur = el<HTMLButtonElement>('durdur');
   const pencere = el<HTMLDialogElement>('duraklat'), muzik = el<HTMLInputElement>('muzik'), efekt = el<HTMLInputElement>('efekt');
   const dik = matchMedia('(orientation: portrait) and (pointer: coarse)');
@@ -73,7 +75,7 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda) {
   el('ayarlar').addEventListener('click', () => { void calar.ac(); ac(); });
 
   function anaEkran() {
-    el('bitis').hidden = true; kumanda.goster({ hareket: false, sapka: false }); calar.muzik('giris');
+    gecisiBirak(); el('bitis').hidden = true; kumanda.goster({ hareket: false, sapka: false }); calar.muzik('giris');
     for (const s of ['Oyun', 'Acilis']) oyun.scene.stop(s);
     oyun.scene.start('Acilis'); gec('giris'); girisiYaz(); giris.classList.remove('gidiyor'); giris.classList.add('geliyor'); giris.hidden = false;
   }
@@ -102,7 +104,7 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda) {
     setTimeout(() => { giris.hidden = true; gec(y); oyun.events.emit(olay); }, AZ_HAREKET.matches ? 220 : 820);
   };
   basla.addEventListener('click', () => (defter.devamVar ? sahneyiAc('devam', 'oyun') : sahneyiAc('basla', 'acilis')));
-  onayli(bastan, 'İlerleme silinsin mi?', () => true, () => { defter.bastan(1); sahneyiAc('basla', 'acilis'); });
+  onayli(bastan, 'İlerleme silinsin mi?', () => true, () => { resimlik.indir(1); defter.bastan(1); sahneyiAc('basla', 'acilis'); });
 
   // --- Bölüm sonu ---
   oyun.events.on('oyunbasladi', () => gec('oyun'));
@@ -112,7 +114,7 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda) {
   el('siradaki').addEventListener('click', () => { if (oynanir(defter.veri.ilerleme.bolum) && defter.veri.ilerleme.bolum > Number(el('bitis').dataset.no)) bitistenCik('siradaki'); else { el('bitis').hidden = true; anaEkran(); programAc(); } });
 
   // --- Gösteri programı: hazır numaralar oynanır, gerisi yakında ---
-  function programAc() { programiYaz((no) => { if (defter.veri.ilerleme.bolum !== no) defter.bastan(no); el('program').hidden = true; giris.hidden = false; sahneyiAc('devam', 'oyun'); }); giris.hidden = true; el('program').hidden = false; }
+  function programAc() { programiYaz((no) => { resimlik.indir(no); if (defter.veri.ilerleme.bolum !== no) defter.bastan(no); el('program').hidden = true; giris.hidden = false; sahneyiAc('devam', 'oyun'); }); giris.hidden = true; el('program').hidden = false; }
   el('programAc').addEventListener('click', () => { void calar.ac(); programAc(); });
   el('programGeri').addEventListener('click', () => { el('program').hidden = true; giris.hidden = false; girisiYaz(); });
   el('bitisAna').addEventListener('click', anaEkran);

@@ -45,7 +45,7 @@ export class VapurCizim {
     for (const [x, x2, y, y2, ad, taban, k] of ODALAR) { const g = kat(ad, x, y, x2 - x, y2 - y, -12, 0.5 * k); const boy = ({ duvarA10: 256, duvarC10: 460, duvarK10: 280 } as Record<string, number>)[ad] ?? 320; g.tilePositionY = ((((y - taban) / k) % boy) + boy) % boy * 2; g.setTint(ad === 'duvarK10' ? (x > 7000 ? 0xb9c4cc : 0xe8d9c8) : ad === 'duvarS10' ? 0xd5e6e4 : 0xffffff); }
     const pr = s.add.image(1664, 384, 'burun10').setOrigin(1, 1).setScale(1 / 2.4).setDepth(-3); koy(pr, 1090, 580); koy(im('yarik10', -2).setPosition(1606, 322).setScale(PX * 1.08, PX), 1530, 160);
     for (const y of B.yerler) this.blok(y, kat, cubuk, im, koy);
-    koy(im('ucurum9', 1.2, 'kutu').setOrigin(0, 0).setPosition(8759, 16).setDisplaySize(122, 420), 8759, 122); cubuk(8760, 420, 120, 400, 0x04050e, 1.2); // koridordaki boşluğun dibi karanlıktır
+    koy(im('ucurum9', 1.2).setOrigin(0, 0).setPosition(8759, 16).setDisplaySize(122, 420), 8759, 122); cubuk(8760, 420, 120, 400, 0x04050e, 1.2); // koridordaki boşluğun dibi karanlıktır
     // Eşya: lomboz, küpeşte, filika, yosun, sütun
     const sus: [string, number, number, number, number, number?, number?][] = [
       ['yosun0', 90, 442, 1, 0.8], ['mercan10', 260, 441, 1, 0.9], ['sutunK10', 420, 444, 0.4, 1], ['yosun1', 560, 442, 1, 1.1], ['amfora10', 716, 292, 1, 0.8, 0, 14], ['yosun2', 846, 292, 1, 0.8], ['yosun1', 1352, 382, 1, 0.7], ['capa10', 1456, 384, 0.4, 0.9, 0, -12], ['yosun0', 330, 486, 11.4, 1.3], ['amfora10', 1990, 382, 1, 0.8, 0, -60], 

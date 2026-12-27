@@ -1,6 +1,8 @@
 import * as Phaser from 'phaser';
 import { afisYaz } from '../afis';
 import { araYazi } from '../arayazi';
+import { numarayaGec } from '../gecis';
+import type { Resimlik } from '../resimlik';
 import { numara, oynanir } from '../oyun/bolumler';
 import { ISLER9 } from '../oyun/bolum9';
 import { oyna } from '../oyun/bot';
@@ -148,6 +150,7 @@ export class Oyun extends Phaser.Scene {
     this.makara = this.ilan = this.sarkan = undefined; this.son = { vardi: -1, cekis: 0, tirman: 0, perde: 1.5 }; this.ilanYeni = this.kayiyordu = this.tutVurgu = false; this.sekme = 0; this.okunuyor = this.yaziyor = false; this.egik = 0;
     this.d = new Dunya(B, kayit); this.t = 0; this.yol = 0; this.kapanis = 0; this.sarsinti = 0; this.giris = kayit.bayrak ? 0 : BAGLAMA; this.bitisGosterildi = false; this.yerY = this.d.m.y; this.gorus = TABAN; this.kadraj = { gorus: TABAN, ky: 0, genis: false };
     this.halkaBirakma = this.halkaIyi = 0; this.takildi = 0; this.harfler = []; this.postacilar = []; this.gosterge = []; this.lambalar = []; this.isiklar = []; this.pasaVy = 0; this.donus = undefined; this.kovalaGiris = this.pasaUctu = false; this.cikisSayisi = kayit.bayrak ? 2 : 0;
+    const resimlik = this.registry.get('resimlik') as Resimlik; resimlik.birak(this.no); this.time.delayedCall(3000, () => resimlik.indir(this.no + 1)); // sıradaki bölüm oynarken arkada iner
     this.arka = new Arka(this); this.p = new Parcaciklar(this);
     // Ad "atlas:resim" biçimindeyse o atlastan, değilse ortak dekordan gelir.
     const im = (x: number, y: number, k: string, ox = 0, oy = 0) => { const [a, r] = k.includes(':') ? k.split(':') : ['dekor', k]; return this.add.image(x, y, a, r).setOrigin(ox, oy).setScale(PX); };
@@ -202,7 +205,7 @@ export class Oyun extends Phaser.Scene {
 
     this.yerles(); this.scale.on('resize', this.yerles, this);
     const k = this.registry.get('kumanda') as Kumanda; k.birak(); k.goster({ hareket: true, sapka: true });
-    const bastan = () => this.scene.restart({ no: this.no, yazisiz: true }), sirada = () => this.scene.restart({ no: this.no + 1 }), lamba = () => { this.d.sonBayrak(); this.t = 0; }; this.game.events.on('bolumbastan', bastan); this.game.events.on('siradaki', sirada); this.game.events.on('sonlamba', lamba);
+    const bastan = () => this.scene.restart({ no: this.no, yazisiz: true }), sirada = () => void numarayaGec(this.game, this.no + 1, { no: this.no + 1 }), lamba = () => { this.d.sonBayrak(); this.t = 0; }; this.game.events.on('bolumbastan', bastan); this.game.events.on('siradaki', sirada); this.game.events.on('sonlamba', lamba);
     this.harfler.forEach((h, i) => { if (this.d.harfler[i]) { h.setVisible(false); this.postacilar[i]?.gizle(); this.gosterge[i].setFrame(`harf_${B.harfler[i].harf}`); } });
     for (let i = 0; i < this.d.bayrak; i++) this.lambaYak(i);
     this.events.once('shutdown', () => { this.scale.off('resize', this.yerles, this); this.game.events.off('bolumbastan', bastan); this.game.events.off('siradaki', sirada); this.game.events.off('sonlamba', lamba); });

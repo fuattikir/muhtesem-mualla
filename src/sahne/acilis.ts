@@ -1,5 +1,7 @@
 import * as Phaser from 'phaser';
 import { defter } from '../kayit';
+import { numarayaGec } from '../gecis';
+import { oynanir } from '../oyun/bolumler';
 import { ASILI, DUR_ACIK, KAP } from '../cizim/pozlar';
 import type { Kumanda } from './girdi';
 import { ElKukla, Kukla } from './kukla';
@@ -183,6 +185,6 @@ export class Acilis extends Phaser.Scene {
     if (this.bitti) return; this.bitti = true; this.bekliyor = this.asili = false; if (!devam) defter.acilisGoruldu();
     el('gec').hidden = true; calar.muzik(null);
     // Sahne masadaki deliğin üstüne kapanır.
-    void this.git(this, 0.5, { irisK: 0 }, 'Cubic.easeIn').then(() => this.scene.start('Oyun', { devam }));
+    void this.git(this, 0.5, { irisK: 0 }, 'Cubic.easeIn').then(() => numarayaGec(this.game, devam && oynanir(defter.veri.ilerleme.bolum) ? defter.veri.ilerleme.bolum : 1, { devam }));
   }
 }

@@ -1,0 +1,33 @@
+import type * as Phaser from 'phaser';
+import type { Resimlik } from './resimlik';
+import { el } from './sahne/ortak';
+
+const bekle = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const kare = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
+let sefer = 0;
+
+/** Bekleyen geçişi iptal eder: oyuncu bu arada ana ekrana döndü. */
+export function gecisiBirak() { sefer++; el('hazirlik').hidden = true; }
+
+/**
+ * Bölümü açar. Resimleri hazırsa beklemeden geçer; değilse sahneyi kapatır, eski bölümün resimlerini bırakır,
+ * yenileri gelince açar. Böylece iki bölümün resimleri aynı anda bellekte durmaz.
+ */
+export async function numarayaGec(oyun: Phaser.Game, no: number, veri: object) {
+  const bu = ++sefer, r = oyun.registry.get('resimlik') as Resimlik, y = oyun.scene.getScene('Yukle').scene, k = el('hazirlik'), yazi = el('hazirlikYazi'), dene = el<HTMLButtonElement>('hazirlikDene');
+  if (!r.hazirMi(no)) {
+    r.indir(no); yazi.textContent = ''; dene.hidden = true; k.classList.remove('gidiyor'); k.hidden = false; await bekle(200); if (bu !== sefer) return;
+    y.stop('Oyun'); y.stop('Acilis'); while (['Oyun', 'Acilis'].some((s) => oyun.scene.isActive(s))) await kare(); if (bu !== sefer) return;
+    r.birak(no); const t0 = performance.now(), ilerle = (p: number) => { if (bu === sefer && performance.now() - t0 > 350) yazi.textContent = `Sahne kuruluyor %${Math.round(p * 100)}`; };
+    for (;;) {
+      const s = setTimeout(() => { if (bu === sefer && !yazi.textContent) yazi.textContent = 'Sahne kuruluyor'; }, 500);
+      try { if (!(await r.hazirla(no, ilerle)) || bu !== sefer) return; break; } catch {
+        if (bu !== sefer) return; yazi.textContent = 'Bağlantı koptu, sahne yarım kaldı.'; dene.hidden = false;
+        await new Promise<void>((tamam) => { const t = () => { dene.removeEventListener('click', t); removeEventListener('online', t); tamam(); }; dene.addEventListener('click', t); addEventListener('online', t); });
+        if (bu !== sefer) return; dene.hidden = true; yazi.textContent = 'Sahne kuruluyor';
+      } finally { clearTimeout(s); }
+    }
+    oyun.events.once('oyunbasladi', () => { k.classList.add('gidiyor'); setTimeout(() => { if (bu === sefer) k.hidden = true; }, 260); });
+  } else { y.stop('Oyun'); y.stop('Acilis'); }
+  y.launch('Oyun', veri);
+}

@@ -26,7 +26,7 @@ export class PasaGezer {
   private kup: Resim;
   private kupT = -1;
   private hirsiz = false;
-  constructor(s: Phaser.Scene, private d: Dunya, private p: Parcaciklar, readonly g: Resim, private duraklar: PasaDurak[], /** Dikey bölümde sıra yüksekliğe göredir. */ private dikey = false) { this.kup = s.add.image(0, 0, 'bardak', 'kup1').setScale(PX * 0.5).setOrigin(0.5, 1).setDepth(8.5).setVisible(false); this.basaAl(); }
+  constructor(s: Phaser.Scene, private d: Dunya, private p: Parcaciklar, readonly g: Resim, private duraklar: PasaDurak[], /** Dikey bölümde sıra yüksekliğe göredir. */ private dikey = false) { this.kup = s.add.image(0, 0, 'ekip', 'kup1').setScale(PX * 0.5).setOrigin(0.5, 1).setDepth(8.5).setVisible(false); this.basaAl(); }
   get durak() { return this.duraklar[this.no]; }
   /** Bölüm başında ve lambaya dönünce doğrudan sıradaki durağa konar. */
   basaAl() { this.yerY = this.d.m.y; this.no = 0; this.no = this.sirada(); this.x = this.durak.x; this.y = this.durak.y - AYAK; this.yol.u = 1; this.varis = 0; this.kupT = -1; this.irkildi = 9; this.hirsiz = false; }

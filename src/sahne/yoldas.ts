@@ -27,8 +27,8 @@ export class Yoldaslar {
   panik = false;
   constructor(s: Phaser.Scene, private d: Dunya, private parca: Parcaciklar, private duraklar: Durak[], pasaDuraklari: PasaDurak[]) {
     this.pasa = s.add.image(0, 0, 'dekor', 'pasa0').setScale(PX * 0.6).setDepth(8.8);
-    this.hanim = s.add.image(0, 0, 'kule', 'hanim_dur0').setScale(PX * HANIM).setOrigin(66 / 136, 166 / 172).setDepth(8.6);
-    this.sirt = s.add.image(0, 0, 'kule', 'isk_sirt').setScale(PX).setDepth(8.6).setVisible(false);
+    this.hanim = s.add.image(0, 0, 'ekip', 'hanim_dur0').setScale(PX * HANIM).setOrigin(66 / 136, 166 / 172).setDepth(8.6);
+    this.sirt = s.add.image(0, 0, 'ekip', 'isk_sirt').setScale(PX).setDepth(8.6).setVisible(false);
     this.paso = new PasaGezer(s, d, parca, this.pasa, pasaDuraklari); this.basaAl();
   }
   /** Bölüm başında ve lambaya dönünce yerlerini alırlar. */
