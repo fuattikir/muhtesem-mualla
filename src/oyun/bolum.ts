@@ -68,6 +68,19 @@ export interface DansAdimi { n: number; dik?: (number | [number, number])[]; yan
 export interface KilicSandigi { x: number; en: number; ust: number; alt: number; /** Girilen kapının eşiği. */ kapiAlt: number; /** Kapaktaki deliğin ortası. */ delik: number; dans: DansAdimi[] }
 /** sokulme: Mualla buraya varınca astar sokukX'ten sökülmeye başlar. */
 export interface KilicSahnesi { kiliclar: Kilic[]; yamalar: Yama[]; igne: IgneYolu; sokulme: number; sokukX: number; sandik: KilicSandigi }
+/** Kaybolmuş eşya: yalnızca ışıktayken vardır, üstüne o zaman basılır. (x, y): üstünün sol ucu. sahne: her şey kaybolana kadar hep oradadır. */
+export interface Kayip { x: number; y: number; en: number; ad: string; sahne?: boolean; /** Kaybolunca ışıkla da geri gelmez; ancak büyük lamba yanınca. */ kopuk?: boolean }
+/** Teneke nöbetçi: ışık değince uyanıp kemerin altını keser, karanlıkta uyur. x: ortası, y: bastığı yer. */
+export interface Nobetci { x: number; y: number }
+/** Yakınına atılan şapkanın takılıp kaldığı askı; (x, y) şapkanın yeri. asili: yukarıdan sarkan kanca. */
+export interface Aski { x: number; y: number; asili?: boolean }
+/** Sallanan lamba: (x, y) asıldığı yer, aci: en çok ne kadar savrulduğu (radyan), sure: bir gidiş gelişi, r: ışığının yarıçapı. */
+export interface Sarkac { x: number; y: number; ip: number; aci: number; sure: number; r: number }
+/** Işığa gelen pervaneler: Mualla `kap`a varınca şapkayı kaparlar, yol boyunca önünde uçururlar. */
+export interface PervaneYolu { kap: number; yol: [number, number][] }
+/** Şapkanın dibi. giris: içeride bu kadar yürüyünce karşılaşılır; hedefler: karanlıkta geri getirilecekler (Karo Kızı, Paşa); lamba: büyük ışığın yeri. */
+export interface DipSahnesi { x: number; x2: number; y: number; giris: number; sihirbaz: number; hedefler: { x: number; y: number }[]; lamba: { x: number; y: number } }
+export interface IsikSahnesi { kayiplar: Kayip[]; nobetciler: Nobetci[]; askilar: Aski[]; sarkaclar: Sarkac[]; pervane: PervaneYolu; dip: DipSahnesi; /** Gölge oyunu perdesinin iki ucu. */ perde: [number, number] }
 /** Basılınca dağılan, aynada karşılığı olmayan basamak. */
 export interface Yalanci { x: number; y: number; en: number }
 export interface Havuz { x: number; en: number; golge: number; /** Bu halkanın üstüne düşer; Eldiven onu ayırınca ışık söner. */ halka?: number }
@@ -90,6 +103,7 @@ export interface Bolum {
   ikiye?: KutuSahnesi;
   derin?: DerinSahnesi;
   kilic?: KilicSahnesi;
+  isik?: IsikSahnesi;
   yalancilar?: Yalanci[];
   /** Bu x'ten sonrası aynanın içidir: ekran ters döner. */
   tersten?: [number, number];

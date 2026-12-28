@@ -48,6 +48,8 @@ export class Kunye {
     const yeni = metin !== this.metin || this.acik <= 0; this.metin = metin; this.hedef = hedef; if (!yeni) return;
     this.yer = { ...hedef }; this.acik = Math.max(0.01, this.acik * 0.4); this.yazi.setText(metin); this.en = this.yazi.width + 54; this.boya(simge);
   }
+  /** Solmadan, hemen kapanır: iş yapıldı, yazı kahramanı örtmesin. */
+  kapat() { this.metin = ''; this.acik = 0; this.kutu.setVisible(false); }
   /** Ucu hangi yana bakıyor: hedef ekranın tepesine yakınsa künye altına asılır. */
   private boya(simge: Simge) {
     const e = this.en, x = -e / 2, b = 30, y = this.ters ? 11 : -11 - b, sol = x + 21, orta = y + b / 2, govde = (g: Phaser.GameObjects.Graphics, p: number) => { g.fillRoundedRect(x - p, y - p, e + 2 * p, b + 2 * p, 7 + p); const u = this.ters ? -1 : 1, t = this.ters ? y : y + b; g.fillTriangle(-9 - p, t - u, 9 + p, t - u, 0, t + u * (11 + p * 1.5)); };

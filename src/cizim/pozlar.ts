@@ -62,6 +62,8 @@ export const BAGLA = (t: number): Poz => { const s = sin(t * 34), d = DUR(t); re
 export const DUS_ACIK = (t: number): Poz => ({ ...HAVA(400, t, false), mendil: false, yuz: YUZ.korku });
 export const DUR_ACIK = (t: number): Poz => ({ ...DUR(t), mendil: false, k: [-14 + 4 * sin(t * 5), -10], k2: [4 + 4 * sin(t * 5), -8] });
 export const KAP = (vy: number, t: number): Poz => ({ ...HAVA(vy, t, false), mendil: false, yuz: YUZ.sevinc });
+/** Karanlıkta parmak ucunda: sırtı kambur, elleri önde, dizleri yüksek. f: adım evresi. */
+export const SINSI = (f: number): Poz => { const s = sin(2 * f), y = abs(sin(f)), bk = (q: number): Bacak => { const i = cos(q), k = max(0, -sin(q)); return { k: [40 * i + 14 + 22 * k, 60 - 30 * k], a: [62 * i, 130 - 62 * k], r: 26 * k - 6 }; }; return { ...T, yuz: { ...YUZ.gayret, kapak: 0.15 }, govde: 13, cok: 12, zip: -4 * y, bas: -8 + 3 * s, k: [-18 + 7 * s, -6], k2: [-2 + 7 * s, -10], bag: [-70, -20 + 8 * s], kuyruk: 14, pon: 4 * s, aB: kol(-8, -8, 48 + 5 * s, -30, 18, 0), aF: kol(70, -14, 96 - 5 * s, -42, 30, 0), lB: bk(f), lF: bk(f + Math.PI) }; };
 /** Yalnız kalan bacaklar: bekler, ayağıyla tempo tutar, arada bir tekme atar. */
 export const BACAK_DUR = (t: number): Poz => { const v = max(0, sin(t * 10)), k = t % 3.4 > 2.6 ? sin(((t % 3.4) - 2.6) * 3.9) : 0; return { ...T, zip: -2 * abs(sin(t * 5)), govde: 3 * sin(t * 2.5), pon: 4 * sin(t * 5), lB: bck(-20, 66, -22, 138), lF: bck(26 + 34 * k, 64 - 20 * k, 36 + 60 * k, 137 - 10 * v - 34 * k, -20 * v - 30 * k) }; };
 /** Korkan bacaklar: dizler birbirine vurur. */

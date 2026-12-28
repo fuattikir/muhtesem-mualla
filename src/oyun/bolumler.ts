@@ -10,6 +10,7 @@ import { BOLUM8 } from './bolum8';
 import { BOLUM9 } from './bolum9';
 import { BOLUM10 } from './bolum10';
 import { BOLUM11 } from './bolum11';
+import { BOLUM12 } from './bolum12';
 
 /** Gösterinin tamamı 13 numaradır; burada yalnızca oynanabilenler durur. */
 export const NUMARA_SAYISI = 13;
@@ -28,6 +29,7 @@ export const NUMARALAR: Record<number, Numara> = {
   9: { bolum: BOLUM9, ad: 'İkiye Bölünen Kutu', giris: 'Üst yarın ağırdır, bacakların hafif. Şapkadan yalnız üst yarın çıkar, bacakların kendi yolunu bulur.', son: 'Eldiven onu yakaladı ama kulağından çekmedi. Kenara koydu, şapkada başka birini aradı.' },
   10: { bolum: BOLUM10, ad: 'Kayıp Vapur', giris: 'İpliğin ucu suyun dibinde uyuyan bir vapura iniyor. Mualla suda nefes alamaz. Neyse ki şapkanın içi hava dolu.', son: 'Afişteki sihirbazın tek eli çıplaktı. Eldiven o eli hemen tanıdı.' },
   11: { bolum: BOLUM11, ad: 'Kılıç Sandığı', giris: 'Şapka dikişlerinden sökülüyor. Eldiven yukarıdan dikmeye çalışıyor ama göremiyor. Şapkanı nereye atarsan orayı diker.', son: 'Kılıçlar yırtığı toplu iğne gibi tuttu. Uzun sürmez. Dipte tek bir ışık yanıyor.' },
+  12: { bolum: BOLUM12, ad: 'Büyük Kayboluş', giris: 'Şapkanın dibi. Işık nereye değerse, kaybolan oraya geri gelir. Bu gece ışık senin şapkanda.', son: 'Yok etmeyi biliyordu, geri getirmeyi hiç öğrenememişti. Mualla ona gösterdi.' },
 };
 export const oynanir = (no: number) => no in NUMARALAR;
 export const numara = (no: number) => NUMARALAR[no] ?? NUMARALAR[1];

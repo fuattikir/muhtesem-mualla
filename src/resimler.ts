@@ -1,5 +1,5 @@
 /** Kare kare bölünmüş resimler: yanlarında aynı adlı .json durur. */
-export const ATLASLAR = new Set(['dekor', 'ekip', 'kule', 'bardak', 'halka', 'ayna', 'tren', 'kutu', 'vapur', 'kilic']);
+export const ATLASLAR = new Set(['dekor', 'ekip', 'kule', 'bardak', 'halka', 'ayna', 'tren', 'kutu', 'vapur', 'kilic', 'dip']);
 
 /** Her bölümde ve açılışta kullanılanlar. */
 export const ORTAK = ['dekor', 'arkaplan', 'istanbul', 'tepeler', 'perde', 'gokGece', 'gokKacis', 'kararti', 'doku'];
@@ -17,6 +17,7 @@ export const BOLUM_RESIMLERI: Record<number, string[]> = {
   9: ['ekip', 'kutu', 'gokKahve', 'duvar9', 'pencere9', 'huzme9', 'tezgah9', 'tezDip9', 'kereste9', 'bant9', 'foto8', 'bulut6a', 'bulut6b'],
   10: ['ekip', 'vapur', 'gokDeniz', 'denizA', 'denizB', 'burun10', 'sac10', 'sacK10', 'sacDip10', 'kum10', 'guv10', 'dem10', 'yuzey10', 'duvarS10', 'duvarA10', 'duvarM10', 'duvarK10', 'duvarC10', 'afisSon10', 'foto8', 'bulut6a', 'bulut6b'],
   11: ['ekip', 'kilic', 'gokAstar', 'astarA', 'astarB', 'kap11', 'kapU11', 'biye11', 'sandik11', 'sokuk11', 'isikDip', 'bulut6a', 'bulut6b'],
+  12: ['ekip', 'dip', 'gokDip12', 'kayip12A', 'kayip12B', 'tahta12', 'kenar12', 'saten12', 'perde12', 'isikDip', 'bulut6a', 'bulut6b'],
 };
 
 export const bolumResimleri = (no: number) => [...ORTAK, ...(BOLUM_RESIMLERI[no] ?? [])];
