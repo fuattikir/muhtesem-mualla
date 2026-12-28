@@ -2,6 +2,7 @@ import { Aynalar } from './ayna';
 import { Bardaklar, govdeler } from './bardak';
 import type { Bolum, Havuz, Yer, Yol } from './bolum';
 import { Derin } from './derin';
+import { Pullar } from './pullar';
 import { Halkalar } from './halka';
 import { Ikiye } from './ikiye';
 import { Kiliclar } from './kilic';
@@ -20,7 +21,7 @@ export type Olay =
   | 'bardagaGirdi' | 'bardaktanCikti' | 'sapkaGecti' | 'yildizGirdi' | 'bardakKaydi' | 'bildi' | 'bilemedi'
   | 'kalkti' | 'kapiGeliyor' | 'bariyerGeliyor' | 'makasGeliyor' | 'eveGirdi' | 'evdenCikti' | 'terlik' | 'tokat' | 'bariyereCarpti' | 'frenledi' | 'makasDondu' | 'kolTutuk' | 'kancaAldi' | 'sokuldu' | 'kirildi' | 'rayBitti'
   | 'kutuyaGirdi' | 'kutudanCikti' | 'bolundu' | 'birlesti' | 'kesildi' | 'sigmadi' | 'yapisik' | 'asildi' | 'ustIndi' | 'kapiAcildi' | 'kapiKapandi' | 'bantDurdu' | 'firladi'
-  | 'kulac' | 'sicradi' | 'nefesAz' | 'nefesAldi' | 'nefesBitti' | 'sapkaYuzdu' | 'muslukDondu' | 'hickirdi' | 'manikaCekti' | 'hapsirdi' | 'hapsucuk' | 'devCekti' | 'devHapsirdi' | 'kabarcikPatladi' | 'balonDegdi' | 'tipaCikti' | 'kapakKapandi' | 'kapakDayandi' | 'kapakPatladi' | 'selAldi'
+  | 'pul' | 'kasaFirlatti' | 'kasaKirildi' | 'kulac' | 'sicradi' | 'nefesAz' | 'nefesAldi' | 'nefesBitti' | 'sapkaYuzdu' | 'muslukDondu' | 'hickirdi' | 'manikaCekti' | 'hapsirdi' | 'hapsucuk' | 'devCekti' | 'devHapsirdi' | 'kabarcikPatladi' | 'balonDegdi' | 'tipaCikti' | 'kapakKapandi' | 'kapakDayandi' | 'kapakPatladi' | 'selAldi'
   | 'kilicSaplandi' | 'kilicCikti' | 'kilicHamle' | 'batti' | 'yamayaKondu' | 'dikildi' | 'igneyeBindi' | 'sokulme' | 'sokukAldi' | 'sandikKapandi' | 'dansAdimi' | 'sandikBitti'
   | 'kapida' | 'yanlisKapi' | 'dolapKapandi' | 'dolapAcildi'
   | 'kilPayi' | 'tuttu' | 'birakti' | 'savruldu' | 'telBitti' | 'sapkaTakildi' | 'ayrildi' | 'perdeAcildi'
@@ -89,6 +90,7 @@ export class Dunya {
   readonly tren?: Tren;
   readonly ikiye?: Ikiye;
   readonly derin?: Derin;
+  readonly pullar?: Pullar;
   readonly kilic?: Kiliclar;
   /** Kaçışta Eldiven'in ayırdığı geçmiş halkalar; t: ne kadardır ayırıyor. */
   perdeler: { x: number; y: number; t: number }[] = [];
@@ -100,7 +102,7 @@ export class Dunya {
     this.ucus = new Ucus(this, b.ucuslar);
     this.kus = new Kuslar(this, b.kuslar, b.pasa, b.simitler);
     this.makara = this.yerler.find((y) => y.tur === 'hareketli');
-    if (b.kule) this.kule = new Kule(this, b.kule); if (b.odalar) this.ayna = new Aynalar(this, b.odalar); if (b.tren) this.tren = new Tren(this, b.tren); if (b.ikiye) this.ikiye = new Ikiye(this, b.ikiye); if (b.derin) this.derin = new Derin(this, b.derin); if (b.kilic) this.kilic = new Kiliclar(this, b.kilic);
+    if (b.kule) this.kule = new Kule(this, b.kule); if (b.odalar) this.ayna = new Aynalar(this, b.odalar); if (b.tren) this.tren = new Tren(this, b.tren); if (b.ikiye) this.ikiye = new Ikiye(this, b.ikiye); if (b.pullar) this.pullar = new Pullar(this, b.pullar); if (b.derin) this.derin = new Derin(this, b.derin); if (b.kilic) this.kilic = new Kiliclar(this, b.kilic);
     this.harfler = b.harfler.map((_, i) => baslangic.harfler[i] === true);
     this.bayrak = b.bayraklar[baslangic.bayrak] ? baslangic.bayrak : 0;
     this.yerlestir();
@@ -169,7 +171,7 @@ export class Dunya {
     Object.assign(this.m, { x: b.x, y: b.y, vx: 0, vy: 0, yon: 1, yerde: true, atis: 9, cikis: 9 });
     Object.assign(this.s, { durum: 'basta', vx: 0, vy: 0, sure: 0 });
     Object.assign(this.e, { durum: 'yok', t: 0, havuz: -1, bekle: 0.8, tuttu: false });
-    this.havadaAtti = false; this.hos = HOSGORU; this.tampon = this.sapkaTampon = 0; this.tasiyan = this.sapkaTasiyan = undefined; this.yol = this.sapkaYol = undefined; this.yayPay = 0; this.ucus.sifirla(); this.kus.sifirla(); this.kule?.sifirla(); this.bardak.sifirla(); this.halka.sifirla(); this.ayna?.sifirla(); this.tren?.sifirla(); this.ikiye?.sifirla(); this.derin?.sifirla(); this.kilic?.sifirla(); this.perdeler = (this.b.perdeler ?? []).map((q) => ({ ...q, t: q.x < b.x ? 9 : 0 }));
+    this.havadaAtti = false; this.hos = HOSGORU; this.tampon = this.sapkaTampon = 0; this.tasiyan = this.sapkaTasiyan = undefined; this.yol = this.sapkaYol = undefined; this.yayPay = 0; this.ucus.sifirla(); this.kus.sifirla(); this.kule?.sifirla(); this.bardak.sifirla(); this.halka.sifirla(); this.ayna?.sifirla(); this.tren?.sifirla(); this.ikiye?.sifirla(); this.derin?.sifirla(); this.kilic?.sifirla(); this.pullar?.sifirla(); this.perdeler = (this.b.perdeler ?? []).map((q) => ({ ...q, t: q.x < b.x ? 9 : 0 }));
   }
 
   /** Oyuncu isteyince son lambadan yeniden başlatır. */
@@ -230,7 +232,7 @@ export class Dunya {
     for (const y of this.yerler) if (kati(y) && this.kesisir(m.x, m.y, y)) {
       m.x = m.x < y.x + y.en / 2 ? y.x - YARI : y.x + y.en + YARI; m.vx = 0;
     }
-    if (m.x < YARI - 200) m.x = YARI - 200;
+    const sol = (this.b.sol ?? 0) + YARI - 200; if (m.x < sol) m.x = sol;
 
     const once = m.y, havada = !m.yerde, hiz = m.vy;
     m.y += m.vy * ADIM; m.yerde = false;
@@ -290,7 +292,7 @@ export class Dunya {
     if (this.halka.sapkada && (s.durum === 'halkada' || s.durum === 'elde')) { const irkil = s.durum === 'elde'; m.cikis = 0; this.halka.sapkadanCik(); s.durum = 'basta'; this.olaylar.push('cik'); if (irkil) this.elIrkil(); return; }
     if (this.ikiye?.kesik) { this.ikiye.sapkadan(s.x, s.y); s.durum = 'basta'; if (this.e.durum === 'oyalanir') this.elIrkil(); return; }
     this.halka.dusur(); const elde = s.durum === 'elde', kusta = s.durum === 'kusta', yer = this.derin?.cikis(s.x, s.y) ?? this.bosYer(s.x, s.y);
-    m.x = yer.x; m.y = yer.y; m.vy = -FIRLA_HIZI; m.vx = 0; m.yerde = false; m.cikis = 0;
+    m.x = yer.x; m.y = yer.y; m.vy = -FIRLA_HIZI * (this.kilic?.gergin(s.x, s.y) ?? 1); m.vx = this.derin?.cikisHizi ?? 0; m.yerde = false; m.cikis = 0;
     this.kesilir = false; this.hos = 0; this.tampon = 0; this.tasiyan = this.yol = undefined; this.havadaAtti = !kusta; // kuştan çıkınca şapka havada yeniden atılabilir
     s.durum = 'basta'; this.olaylar.push('cik');
     if (elde || this.e.durum === 'oyalanir') this.elIrkil();
@@ -429,7 +431,7 @@ export class Dunya {
   // --- Harfler ve bayraklar ---
 
   private topla() {
-    const { m, s } = this;
+    const { m, s } = this; this.pullar?.ilerle();
     this.b.harfler.forEach((h, i) => {
       if (this.harfler[i] || (h.dususte && !this.kule?.dusuyor)) return;
       const pay = h.postaci ? 18 : 0, degdi = Math.abs(h.x - m.x) < 32 + pay && h.y > m.y - this.boy - 16 - pay && h.y < m.y + 16 + pay, ust = this.ikiye?.ayri && Math.abs(h.x - this.ikiye.u.x) < 32 && Math.abs(h.y - this.ikiye.u.y + 20) < 36;

@@ -22,6 +22,7 @@ export class Suslar {
   private gece: Phaser.GameObjects.Image;
   private kacis: Phaser.GameObjects.Image;
   private gok?: Phaser.GameObjects.Image;
+  /** Verilirse gökyüzü bu renge boyanır (gri çizilmiş gökler için). */ gokRengi?: number;
   private denizDibi?: Phaser.GameObjects.Rectangle;
   private asili: { g: Phaser.GameObjects.Image; ip: Phaser.GameObjects.Rectangle; x: number; boy: number; k: number; hiz: number; faz: number }[] = [];
   private on: { g: Phaser.GameObjects.Image; x: number; ust: number }[] = [];
@@ -67,7 +68,9 @@ export class Suslar {
     const { dt, t, kx, ky, en, gorus, sabitEn, oran, mx } = o, orta = kx + en / 2;
     const { duygu, deniz: { merkez } } = this.tema, i = Math.max(0, duygu.findIndex((q, n) => mx < (duygu[n + 1]?.[0] ?? 1e9))), hedefGece = o.kaciyor ? 0 : o.gece ?? duygu[i][1];
     this.geceP += (hedefGece - this.geceP) * (1 - Math.exp(-dt * 0.9)); this.kacisP += ((o.kaciyor ? 1 : 0) - this.kacisP) * (1 - Math.exp(-dt * (o.kaciyor ? 2.6 : 1.2)));
-    this.gok?.setPosition((sabitEn / 2) * oran, 0).setDisplaySize(Math.max(sabitEn, 900) * oran, 330 * oran);
+    if (this.gokRengi !== undefined) this.gok?.setTint(this.gokRengi);
+    const pay = this.gokRengi === undefined ? 0 : 12; // sarsıntıda üst kenar açılmasın
+    this.gok?.setPosition((sabitEn / 2) * oran, -pay * oran).setDisplaySize(Math.max(sabitEn, 900) * oran, (330 + pay) * oran);
     for (const [g, a] of [[this.gece, this.geceP], [this.kacis, this.kacisP]] as const) g.setPosition((sabitEn / 2) * oran, 0).setDisplaySize(Math.max(sabitEn, 900) * oran, 330 * oran).setAlpha(a).setVisible(a > 0.01);
     const renk = (g: number, k: number) => { const a = Phaser.Display.Color.ValueToColor(g), b = Phaser.Display.Color.ValueToColor(k), c = Phaser.Display.Color.Interpolate.ColorWithColor(a, b, 100, Math.round(this.kacisP * 100)); return Phaser.Display.Color.GetColor(c.r, c.g, c.b); };
     o.sehir.setTint(renk(this.tema.sehir, 0xff7a9a)).setAlpha(this.tema.sehirAlfa); o.tepe.setTint(renk(0xffffff, 0xff6f92));

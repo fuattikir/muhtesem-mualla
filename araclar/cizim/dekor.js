@@ -50,7 +50,7 @@ function mendil(en) {
   for (let i = 0; i <= n; i++) s += `<circle cx="${i * a}" cy="9" r="4.4" fill="${[C.rose, C.milk, C.saf][i % 3]}" stroke="${C.navy}" stroke-width="1.7"/>`;
   return K(s);
 }
-const lamba = (acik) => (acik ? `<path d="M6,2 L-6,-34 H46 L34,2Z" fill="#F6D98A" opacity=".42" transform="translate(0,22)"/>` : '') + K(P('M8,40 C5,18 35,18 32,40Z', acik ? C.saf : C.g2, 1.8) + L('M20,22 V40 M13,24 L11,40 M27,24 L29,40', acik ? C.safD : C.g1, 1.6) + P('M4,40 H36 V46 H4Z', C.navyL, 1.8));
+const lamba = (acik) => (acik ? `<path d="M6,2 L-6,-34 H46 L34,2Z" fill="#F6D98A" opacity=".42" transform="translate(0,22)"/>` : '') + K(P('M8,40 C5,18 35,18 32,40Z', acik ? C.saf : '#B9D6CF', 1.8) + L('M20,22 V40 M13,24 L11,40 M27,24 L29,40', acik ? C.safD : '#6F9A94', 1.6) + P('M4,40 H36 V46 H4Z', C.navyL, 1.8));
 
 // --- Eldivenin kolu (el oyunda canlı çizilir) ---
 const kolK = () => P('M508,-1200 H694 L682,90 H522Z', C.navyL) + F('M636,-1200 H692 L678,88 H626Z', C.navy, cr) + [548, 584].map((x) => L(`M${x},-1200 L${x + 3},86`, '#3A4778', 3)).join('');
@@ -109,7 +109,7 @@ const DEKOR = {
   golge: [130, 16, `<ellipse cx="65" cy="8" rx="64" ry="7" fill="${C.navy}" opacity=".5"/><ellipse cx="65" cy="8" rx="64" ry="7" fill="url(#tehlikeK)"/>`],
   isik: [240, 330, F('M52,0 H188 L240,330 H0Z', 'url(#isikG)')], agiz: [220, 34, F('M0,0 C14,42 206,42 220,0Z', C.saf) + L('M2,0 C16,41 204,41 218,0', C.navy, 3)],
   sapka: [58, 46, K(T(29, 38, 0.27, hat(false)))], sapkaTers: [58, 46, K(T(29, 9, 0.27, hat(true)))],
-  ...Object.fromEntries(['M', 'U', 'A', 'L'].map((h) => [`harf_${h}`, [40, 44, K(yaz(h, 20, 7, 28, C.saf, 3))]])),
+  ...Object.fromEntries(['M', 'U', 'A', 'L'].map((h) => [`harf_${h}`, [40, 44, `<circle cx="20" cy="21" r="19.500" fill="${C.navy}" opacity=".34"/>` + K(yaz(h, 20, 7, 28, C.saf, 3.4))]])),
   ...Object.fromEntries(['M', 'U', 'A', 'L'].map((h) => [`bos_${h}`, [40, 44, `<g opacity=".55">${yaz(h, 20, 7, 28, C.navy, 3, C.milk)}</g>`]])),
   pasa0: [94, 80, pasaCiz(0, 0)], pasa1: [94, 80, pasaCiz(0, -13)], pasa2: [94, 80, pasaCiz(1, 4)], pasa3: [94, 80, pasaCiz(2, 4)],
   duman1: [110, 96, T(15, 14, 1, bulut(0.7))], duman2: [110, 96, T(15, 14, 1, bulut(1))],

@@ -45,4 +45,7 @@ describe('9. bölüm', () => {
   });
   /** Kuralı bilmeyen insan: rastgele durur, yürür, zıplar, şapka düğmesine basar; hiçbir yerde kilitlenip kalmamalı. */
   it('rastgele basan oyuncu ne yaparsa yapsın üst yarısını geri alabilir, dünya kilitlenmez', () => { for (let b = 1; b < BOLUM9.bayraklar.length; b++) for (let s = 1; s <= 3; s++) { const d = baslat(b), r = rasgele(s * 7919 + b * 13); let g: Girdi = BOS, sure = 0; for (let i = 0; i < 20 * 120 && d.durum !== 'bitti'; i++) { if ((sure -= 1 / 120) <= 0) { const v = r(); g = { sol: v < 0.25, sag: v > 0.4, zipla: r() < 0.4, sapka: r() < 0.35 }; sure = 0.1 + r() * 0.5; } d.adim(g); d.al(); expect(Number.isFinite(d.m.x + d.m.y + d.ikiye!.u.x + d.ikiye!.u.y)).toBe(true); } if (d.durum === 'bitti') continue; kos(d, 2.5); if (d.durum === 'oyun' && d.ikiye!.ayri && d.ikiye!.u.hal !== 'bant') { koy(d, BOLUM9.bayraklar[b].x, BOLUM9.bayraklar[b].y); expect(bas(d), `lamba ${b}`).toContain('birlesti'); } } });
+  it('yaylı kasa üstüne basanı ileri fırlatır; bacaklar sandığa çarpmadan yeniden kurulur', () => {
+    for (const x of S.yaylilar) { const d = baslat(1, { kacis: 1e9 }), y = d.yerler.find((q) => q.tur === 'sandik' && q.x === x)!; koy(d, x + 24, y.y - 20); d.m.yerde = false; const o = kos(d, 0.3); expect(o).toContain('kasaFirlatti'); let ust = 1e9; for (let i = 0; i < 90; i++) { d.adim({ ...BOS, sag: true }); ust = Math.min(ust, d.m.y); } expect(ust).toBeLessThan(y.y - 150); expect(d.m.x).toBeGreaterThan(x + 150); expect(d.durum).toBe('oyun'); }
+  });
 });

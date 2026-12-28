@@ -4,14 +4,16 @@ import { ADIM, BOY, EN, KILIC as K } from './olcu';
 
 const YARI = EN / 2, UZAK = -1e6, yaklas = (v: number, h: number, a: number) => (v < h ? Math.min(h, v + a) : Math.max(h, v - a)), sinirla = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), mod = (v: number, n: number) => ((v % n) + n) % n;
 /** e: 0 geride, 1 saplı ya da ileri atılmış. haber: vuruştan önceki hazırlık (0-1). */
-export interface KilicDurum { k: Kilic; yer: Yer; e: number; haber: number; dx: number }
-export interface YamaDurum { y: Yama; hal: 'sarkik' | 'bekler' | 'dikili'; t: number; yer: Yer; ip: YolDurum }
+export interface KilicDurum { k: Kilic; yer: Yer; e: number; haber: number; dx: number; /** Yatay kılıcın atılacağı, kapanın ineceği vuruş; dans etmiyorsa boş. */ bas?: number; t0: number }
+export interface YamaDurum { y: Yama; hal: 'sarkik' | 'bekler' | 'dikili'; t: number; yer: Yer }
 /** Sandığın içinde o an sahnede olan kılıç. */
 export interface SandikKilic { yon: 1 | -1 | 0; x: number; y: number; en: number; kalir: boolean; e: number; haber: number; yer: Yer; adim: number; /** Göründüğü ve saplandığı vuruş. */ dogus: number; vurus: number }
 
-/** Kılıcın verilen vuruşta ne kadar uzandığı. */
-export function uzanis(k: Kilic, vurus: number) {
-  const once = k.tur === 'dik' ? K.batma / K.vurus : 0, p = mod(vurus - k.vur + once, k.dongu), kal = k.kal + once, sn = p * K.vurus;
+/** Müzikle inen kılıcın verilen vuruşta ne kadar uzandığı. */
+export function uzanis(k: Kilic, vurus: number) { return acilim(k, mod(vurus - k.vur + (k.tur === 'dik' ? K.batma / K.vurus : 0), k.dongu)); }
+/** p: hareketin başından beri geçen vuruş. */
+function acilim(k: Kilic, p: number) {
+  const kal = k.kal + (k.tur === 'dik' ? K.batma / K.vurus : 0), sn = p * K.vurus; if (p < 0) return 0;
   if (k.tur === 'dik') return p < kal ? Math.min(1, sn / K.batma) : Math.max(0, 1 - ((p - kal) * K.vurus) / K.cikis);
   const u = p < kal ? Math.min(1, sn / K.hamle) : Math.max(0, 1 - ((p - kal) * K.vurus) / K.donus); return p < kal ? 1 - (1 - u) ** 3 : u * u * (3 - 2 * u);
 }
@@ -28,7 +30,7 @@ export class Kiliclar {
   readonly liste: KilicDurum[]; readonly yamalar: YamaDurum[];
   /** Şapkanın durduğu ve gittiği yama. */
   sapkaYama = -1; private sapkaHedef = -1; private ister = false; private delik = false;
-  igne = { hal: 'bekler' as 'bekler' | 'gider' | 'bitti', x: 0, v: 0, binili: false }; readonly igneYol: YolDurum;
+  igne = { hal: 'bekler' as 'bekler' | 'gider' | 'bitti', x: 0, v: 0, binili: false, takildi: false }; readonly igneYol: YolDurum;
   /** Yeni dikiş söküğü bu kadar saniye daha tutar. */
   tutar = 0;
   sokuk = { hal: 'yok' as 'yok' | 'bekler' | 'gelir' | 'bitti', x: 0, t: 0, v: 0 };
@@ -36,15 +38,15 @@ export class Kiliclar {
 
   constructor(private d: Dunya, readonly s: KilicSahnesi) {
     const yol = (): YolDurum => ({ x: UZAK, y: 0, x2: UZAK + 1, y2: 0, tur: 'kopru', sark: 0, z: 0, vz: 0, u: 0.5 }), yer = (tur: Yer['tur'], en: number, boy: number): Yer => { const y: Yer = { x: UZAK, y: 0, en, boy, tur }; d.yerler.push(y); return y; };
-    this.liste = s.kiliclar.map((k) => ({ k, yer: k.tur === 'dik' ? yer('duvar', K.en, K.boy) : yer('kart', K.kos + K.kosPay + 6, 12), e: 0, haber: 0, dx: 0 }));
-    this.yamalar = s.yamalar.map((y) => { const ip = yol(); d.yollar.push(ip); return { y, hal: 'sarkik' as const, t: 0, yer: yer('kart', y.en, 12), ip }; });
+    this.liste = s.kiliclar.map((k) => ({ k, yer: k.tur === 'dik' ? yer('duvar', K.en, K.boy) : yer('kart', K.kos + K.kosPay + 6, 12), e: 0, haber: 0, dx: 0, t0: 0 }));
+    this.yamalar = s.yamalar.map((y) => ({ y, hal: 'sarkik' as const, t: 0, yer: yer('kart', y.en, 12) }));
     this.igneYol = yol(); d.yollar.push(this.igneYol); this.kapi = yer('duvar', 14, s.sandik.kapiAlt - s.sandik.ust);
     for (const k of this.liste) this.kur(k);
   }
   sifirla() {
-    const x = this.d.b.bayraklar[this.d.bayrak].x, S = this.s; this.sersem = this.tutar = 0; this.battiT = 9; this.sapkaYama = this.sapkaHedef = -1; this.ister = this.delik = false;
+    const x = this.d.b.bayraklar[this.d.bayrak].x, S = this.s; this.sersem = this.tutar = 0; this.battiT = 9; this.sapkaYama = this.sapkaHedef = -1; this.ister = this.delik = false; for (const q of this.liste) q.bas = undefined;
     for (const q of this.yamalar) { q.hal = q.y.x < x ? 'dikili' : 'sarkik'; q.t = 9; this.yamaKur(q); }
-    this.igne = { hal: x > S.igne.parcalar.at(-1)![1] ? 'bitti' : 'bekler', x: S.igne.parcalar[0][0] + 160, v: 0, binili: false }; this.igneKur();
+    this.igne = { hal: x > S.igne.parcalar.at(-1)![1] ? 'bitti' : 'bekler', x: S.igne.parcalar[0][0] + 160, v: 0, binili: false, takildi: false }; this.igneKur();
     this.sokuk = x > S.sokulme ? { hal: x >= S.sandik.x - 160 ? 'bitti' : 'bekler', x: x - K.sokukGeri, t: 0, v: 0 } : { hal: 'yok', x: S.sokukX, t: 0, v: 0 };
     for (const q of this.sandik.kiliclar) this.kaldir(q); this.sandik = { hal: 'acik', adim: 0, bas: 0, t: 0, vurulan: 0, kiliclar: [] }; this.kapi.x = UZAK;
   }
@@ -59,9 +61,9 @@ export class Kiliclar {
 
   /** Hareketten önce. */
   ilerle() {
-    const { d } = this, { m, s } = d; this.saat += ADIM * (1 + this.egim); this.sersem -= ADIM; this.battiT += ADIM;
+    const { d } = this, { m, s } = d; if (s.durum === 'basta') { this.sapkaYama = -1; this.ister = false; } this.saat += ADIM * (1 + this.egim); this.sersem -= ADIM; this.battiT += ADIM;
     for (const q of this.liste) {
-      const once = q.yer.x, e0 = q.e; this.kur(q); q.dx = q.yer.x - once;
+      const once = q.yer.x, e0 = q.e; this.uyan(q); this.kur(q); q.dx = q.yer.x - once;
       if (q.k.tur === 'kos') { if (d.tasiyan === q.yer && m.yerde) m.x += q.dx; if (d.sapkaTasiyan === q.yer && s.durum === 'yerde') s.x += q.dx; if (e0 < 0.02 && q.e >= 0.02) this.duyur('kilicHamle', q.k.x); }
       else if (e0 < 1 && q.e >= 1) { this.duyur('kilicSaplandi', q.k.x); if (this.degiyor(q.k.x, q.k.y - K.boy, q.k.y)) this.batir(q.k.x); } else if (e0 >= 1 && q.e < 1) this.duyur('kilicCikti', q.k.x);
     }
@@ -74,15 +76,30 @@ export class Kiliclar {
   sonra() {
     const { m, yol } = this.d; if (!yol) return;
     if (yol === this.igneYol && m.x > this.igne.x - 12 && this.igneYol.x2 >= this.igne.x) { m.x = this.igne.x - 12; m.vx = Math.min(0, m.vx); } // iğnenin ucunda dengede durur
+    if (yol === this.igneYol && m.x < this.igneYol.x + 12 && !this.s.igne.parcalar.some(([a]) => Math.abs(this.igneYol.x - a) < 6)) { m.x = this.igneYol.x + 12; m.vx = Math.max(0, m.vx); } // kuyruğundaki göz geriye düşürmez
     for (const q of this.liste) if (q.k.tur === 'dik' && q.e >= 1 && Math.abs(m.x - q.k.x) < K.en / 2 + YARI && m.y > q.k.y - K.boy && m.y - BOY < q.k.y + 6) { m.x = q.k.x + (m.x < q.k.x ? -1 : 1) * (K.en / 2 + YARI + 0.01); m.vx = 0; }
   }
 
   // --- Kılıçlar ---
 
+  /** Sırtına binilen kılıç yarım vuruş içinde atılır; kapan, altından geçilince kurulur. */
+  private uyan(q: KilicDurum) {
+    const { k } = q, { m, s, tasiyan, sapkaTasiyan } = this.d, v = this.vurus; if (k.tur === 'dik' && !k.kapan) return;
+    if (q.bas !== undefined) { if (v - q.bas > k.kal + (k.kapan ? 1 : 1.1) && (!k.kapan || Math.abs(m.x - k.x) > 120)) q.bas = undefined; return; }
+    if (k.kapan ? m.x > k.x - K.kapanUzak && m.x < k.x + 20 && m.y > k.y - 150 && m.y < k.y + 4 : (tasiyan === q.yer && m.yerde) || (sapkaTasiyan === q.yer && s.durum === 'yerde')) { q.t0 = v; q.bas = k.kapan ? v + K.kapanVurus : Math.ceil((v + 0.24) * 2) / 2; }
+  }
+  /** Yatay kılıç, üstünde kimse yokken sn saniye sonra ne kadar ileride olur? */
+  ileride(q: KilicDurum, sn: number) { return q.bas === undefined ? 0 : acilim(q.k, this.vurus + sn / K.vurus - q.bas); }
+  /** Gerilmiş yama davul gibidir: üstündeki şapkadan çıkanı daha yükseğe fırlatır. */
+  gergin(x: number, y: number) { return this.yamalar.some((q) => q.hal === 'dikili' && Math.abs(q.y.x - x) < q.y.en / 2 && Math.abs(q.y.y - y) < 14) ? K.yay : 1; }
+
   private kur(q: KilicDurum) {
-    const { k, yer } = q, once = K.batma / K.vurus, p = mod(this.vurus - k.vur + (k.tur === 'dik' ? once : 0), k.dongu); q.e = uzanis(k, this.vurus);
-    if (k.tur === 'dik') { q.haber = sinirla((p - (k.dongu - 1.1)) / 1.1, 0, 1); const a = q.e >= 1; yer.x = a ? k.x - K.en / 2 : UZAK; yer.y = k.y - K.boy; return; }
-    q.haber = sinirla((p - (k.dongu - 1)) / 1, 0, 1); yer.x = k.x - K.kosPay + k.hamle * q.e; yer.y = k.y;
+    const { k, yer } = q, once = K.batma / K.vurus;
+    if (q.bas !== undefined || k.kapan || k.tur === 'kos') {
+      const p = q.bas === undefined ? -1 : this.vurus - q.bas, dik = k.tur === 'dik'; q.e = q.bas === undefined ? 0 : acilim(k, p + (dik ? once : 0)); q.haber = q.bas === undefined || p >= 0 ? 0 : sinirla((this.vurus - q.t0) / (q.bas - q.t0), 0, 1);
+      if (dik) { yer.x = q.e >= 1 ? k.x - K.en / 2 : UZAK; yer.y = k.y - K.boy; } else { yer.x = k.x - K.kosPay + k.hamle * q.e; yer.y = k.y; } return;
+    }
+    const p = mod(this.vurus - k.vur + once, k.dongu); q.e = uzanis(k, this.vurus); q.haber = sinirla((p - (k.dongu - 1.1)) / 1.1, 0, 1); yer.x = q.e >= 1 ? k.x - K.en / 2 : UZAK; yer.y = k.y - K.boy;
   }
   private degiyor(x: number, ust: number, alt: number) { const { m } = this.d; return Math.abs(m.x - x) < K.en / 2 + YARI - 2 && m.y > ust && m.y - BOY < alt; }
   /** Uç değince incitmez, geri sıçratır. */
@@ -93,14 +110,13 @@ export class Kiliclar {
   // --- Yamalar: şapka nereye konarsa Eldiven orayı diker ---
 
   private yamaKur(q: YamaDurum) {
-    const a = q.hal === 'dikili', { y } = q; q.yer.x = a ? y.x - y.en / 2 : UZAK; q.yer.y = y.y; const x2 = y.x - y.en / 2 + 4;
-    Object.assign(q.ip, a ? { x: y.ip[0], y: y.ip[1] + (y.y < y.ip[1] - 20 ? 4 : 0), x2, y2: y.y - 1, sark: 5 } : { x: UZAK, x2: UZAK + 1 }); if (a) { q.ip.z = -16; q.ip.vz = 0; }
+    const a = q.hal === 'dikili', { y } = q; q.yer.x = a ? y.x - y.en / 2 : UZAK; q.yer.y = y.y;
   }
   /** Atılan şapka öndeki sarkık yamaya, sandıkta da kapaktaki deliğe nişan alır. */
   nisan() {
     const { m } = this.d, D = this.s.sandik; this.sapkaYama = this.sapkaHedef = -1; this.delik = false;
     if (this.sandik.hal !== 'acik') { this.delik = Math.abs(m.x - D.delik) < 90 && m.y < D.ust + 150 && m.y > D.ust + 20; return; }
-    let en = 1e9; this.yamalar.forEach((q, i) => { const dx = (q.y.x - m.x) * m.yon; if (q.hal !== 'dikili' && dx > 40 && dx < K.nisan && Math.abs(q.y.y - m.y) < 240 && dx < en) { en = dx; this.sapkaHedef = i; } });
+    let en = 1e9; this.yamalar.forEach((q, i) => { const dx = (q.y.x - m.x) * m.yon; if (dx > (q.hal === 'dikili' ? 70 : 40) && dx < K.nisan && Math.abs(q.y.y - m.y) < 240 && dx < en) { en = dx; this.sapkaHedef = i; } });
   }
   sapkaIlerle(): boolean {
     const { d } = this, { s } = d;
@@ -108,9 +124,9 @@ export class Kiliclar {
     if (s.durum !== 'ucuyor') return false; const D = this.s.sandik, H = this.sapkaHedef >= 0 ? this.yamalar[this.sapkaHedef].y : undefined; if (!H && !this.delik) return false;
     const [hx, hy] = H ? [H.x, H.y] : [D.delik, D.ust - 34], dx = hx - s.x, dy = hy - s.y, l = Math.hypot(dx, dy);
     if (!H) { s.vx = yaklas(s.vx, sinirla(dx * 14, -420, 420), 9000 * ADIM); s.vy = Math.abs(dx) > 14 && s.y < D.ust + 60 ? 0 : -430; s.x += s.vx * ADIM; s.y += s.vy * ADIM; if (s.y < D.ust - 24) { this.delik = false; s.vx = -120; s.vy = -130; } return true; }
-    if (l < 14) { Object.assign(s, { durum: 'yerde', x: hx, y: hy, vx: 0, vy: 0, sure: 0 }); const q = this.yamalar[this.sapkaHedef]; this.sapkaYama = this.sapkaHedef; this.sapkaHedef = -1; q.hal = 'bekler'; q.t = 0; this.tutar = K.dikisTutar; d.duyur('yamayaKondu'); // Eldiven uzanır uzanmaz sökük duraklar
+    if (l < 14) { Object.assign(s, { durum: 'yerde', x: hx, y: hy, vx: 0, vy: 0, sure: 0 }); const q = this.yamalar[this.sapkaHedef]; this.sapkaYama = this.sapkaHedef; this.sapkaHedef = -1; if (q.hal === 'dikili') { this.sapkaYama = -1; d.sapkaTasiyan = q.yer; d.duyur('sapkaKondu'); return true; } q.hal = 'bekler'; q.t = 0; this.tutar = K.dikisTutar; d.duyur('yamayaKondu'); // Eldiven uzanır uzanmaz sökük duraklar
       return true; }
-    const v = K.atis; s.vx = (dx / l) * v; s.vy = (dy / l) * v - 0.4 * v * Math.min(1, l / 260); s.x += s.vx * ADIM; s.y += s.vy * ADIM; if (s.sure > 1.6) d.sapkaDon(); return true;
+    if (this.kaciyor) this.tutar = K.dikisTutar; const v = K.atis; s.vx = (dx / l) * v; s.vy = (dy / l) * v - 0.4 * v * Math.min(1, l / 260); s.x += s.vx * ADIM; s.y += s.vy * ADIM; if (s.sure > 1.6) d.sapkaDon(); return true;
   }
   /** Dikiş bitmeden basılırsa bekler; biter bitmez şapkadan çıkar. */
   bekle() { const q = this.yamalar[this.sapkaYama]; if (!q || (q.hal === 'dikili' && (q.t > 0.12 || !this.ister))) return false; this.ister = true; return true; }
@@ -130,9 +146,11 @@ export class Kiliclar {
   private igneIlerle() {
     const I = this.igne, { parcalar } = this.s.igne, { d } = this, { m } = d; if (I.hal === 'bitti') return; const ustunde = this.ignede;
     if (I.hal === 'bekler') { if (ustunde && m.x > parcalar[0][0] + 24) { I.hal = 'gider'; d.duyur('igneyeBindi'); } this.igneKur(); return; }
-    // Mualla kumaşta geride kaldıysa ucu görünür halde onu bekler
-    const sonraki = parcalar.find(([a]) => m.x < a + 12), kuyrukta = ustunde && m.x - (I.x - K.igneBoy) < 84, dur = !ustunde && sonraki && I.x > sonraki[0] + 165; I.v = yaklas(I.v, dur ? 0 : kuyrukta ? K.igneYavas : K.igneHiz, 1400 * ADIM); // kuyruğa kadar gerileyeni düşürmemek için yavaşlar
-    const dx = I.v * ADIM; I.x += dx; if (ustunde) m.x += dx;
+    // Mualla kumaşta geride kaldıysa ucu görünür halde onu bekler, uzaklaştıysa geri gelir
+    const sonraki = parcalar.find(([a]) => m.x < a + 12), kuyrukta = ustunde && m.x - (I.x - K.igneBoy) < 84, dur = !ustunde && sonraki && I.x > sonraki[0] + 165; if (ustunde) I.v = Math.max(0, I.v); I.v = yaklas(I.v, dur ? (I.x > sonraki[0] + 185 ? -190 : 0) : kuyrukta ? K.igneYavas : K.igneHiz, 1400 * ADIM); // kuyruğa kadar gerileyeni düşürmemek için yavaşlar
+    // Önündeki yama sarkıyorsa ucu kumaşın kenarında durur, Eldiven dikene kadar titrer
+    const sark = this.yamalar.find((q) => q.y.igne && q.hal !== 'dikili' && I.x < q.y.x); I.takildi = false; let dx = I.v * ADIM; if (sark) { const son = sark.y.x - sark.y.en / 2 - 4; if (I.x + dx >= son) { dx = Math.max(0, son - I.x); I.v = 0; I.takildi = true; } }
+    I.x += dx; if (ustunde) m.x += dx;
     if (ustunde !== I.binili) { I.binili = ustunde; if (ustunde) d.duyur('igneyeBindi'); }
     if (I.x - K.igneBoy > parcalar.at(-1)![1]) I.hal = 'bitti'; this.igneKur();
   }

@@ -24,6 +24,8 @@ export class Ikiye {
   sapkaAsma = -1;
   /** Bölünmeden ve birleşmeden beri geçen süre. */
   ayriT = 9; birT = 9;
+  /** Son fırlatan yaylı kasa ve o andan beri geçen süre. */
+  yayT = 9; yayX = 0;
   private tampon = 0; private oto = -1; private temas = 0;
 
   constructor(private d: Dunya, readonly s: KutuSahnesi) {
@@ -79,7 +81,7 @@ export class Ikiye {
 
   /** Hareketten önce: kutu, kapılar, bantlar, üst yarı. */
   ilerle() {
-    const { d, u } = this, { m } = d; this.ayriT += ADIM; this.birT += ADIM; this.tampon -= ADIM; u.t += ADIM;
+    const { d, u } = this, { m } = d; this.ayriT += ADIM; this.birT += ADIM; this.tampon -= ADIM; this.yayT += ADIM; u.t += ADIM;
     if (this.kutuT >= 0) { this.kutuT += ADIM; m.vx = m.vy = 0; if (this.kutuT >= this.kutuSure) this.kutudanCik(); return; }
     if (!this.kesik && m.x > this.s.kutu.x - IKIYE.kutuYari) { this.kutuT = 0; d.sapkaDon(false); m.x = this.s.kutu.x; m.y = this.s.kutu.y; m.vx = m.vy = 0; m.yerde = true; d.duyur('kutuyaGirdi'); return; }
     for (const [i, q] of this.kapilar.entries()) {
@@ -98,7 +100,7 @@ export class Ikiye {
     if (u.hal === 'bant') {
       const q = this.bantlar[u.bant], { b } = q, f = Math.min(1, u.t / IKIYE.savrulma); if (f < 1) { u.x = u.bx + (b.x - u.bx) * f; u.y = u.by + (b.y - u.by) * f - 90 * Math.sin(Math.PI * f); return; }
       if (q.bitti) { if (this.oto >= 0 && (this.oto -= ADIM) <= 0 && this.sigar()) this.birles(); else if (this.oto < 0) this.oto = 0; return; }
-      u.y = b.y; const fark = u.x - d.m.x; u.x += (fark > 300 ? b.hiz * 0.68 : fark < 40 ? b.hiz * 1.12 : b.hiz) * ADIM; if (u.x >= b.x2) d.ikizDustu(); return;
+      u.y = b.y; const fark = u.x - d.m.x; u.x += (fark > 250 ? b.hiz * 0.68 : fark < 130 ? b.hiz * 1.32 : b.hiz) * ADIM; if (u.x >= b.x2) d.ikizDustu(); return;
     }
     u.vy = Math.min(700, u.vy + G * (u.vy < 0 ? 1 : 1.5) * ADIM); u.vx = yaklas(u.vx, 0, (u.yerde ? 900 : 160) * ADIM);
     const x = u.x + u.vx * ADIM; if (this.dolu(x, u.y - 1, IKIYE.ust)) u.vx *= -0.3; else u.x = x;
@@ -116,6 +118,7 @@ export class Ikiye {
   /** Hareketten sonra: testere böler, değince birleşirler, düğme bandı durdurur. */
   sonra() {
     const { d, u } = this, { m } = d; if (d.durum !== 'oyun' || this.kutuT >= 0) return;
+    if (m.yerde && d.tasiyan?.tur === 'sandik' && this.s.yaylilar.includes(d.tasiyan.x)) { this.yayT = 0; this.yayX = d.tasiyan.x; d.havalandir(); m.vy = -IKIYE.yayY; m.vx = m.yon * IKIYE.yayX; d.duyur('kasaFirlatti'); }
     if (this.ayri) {
       if (this.tampon > 0 && this.sigar()) return this.birles();
       const q = u.hal === 'bant' ? this.bantlar[u.bant] : undefined;
@@ -127,7 +130,7 @@ export class Ikiye {
     if (this.kesik && m.x > this.s.son && m.yerde) return d.bitir();
     if (!this.kesik || this.birT < 0.12) return;
     for (const q of this.s.testereler) if (this.keser(q, BOY)) {
-      const yon = m.vx < -20 ? -1 : 1; if (d.s.durum !== 'basta') d.sapkaDon(false); this.bol(m.x - 6 * yon, m.y - IKIYE.bacak); u.vx = -110 * yon; u.vy = -230; d.duyur('kesildi');
+      const yon = m.vx < -20 ? -1 : 1; if (d.s.durum !== 'basta') d.sapkaDon(false); this.bol(m.x - 6 * yon, m.y - IKIYE.bacak); u.vx = -110 * yon; u.vy = -230; m.vx = yon * IKIYE.atilis; d.duyur('kesildi');
       if (q.bant !== undefined) Object.assign(u, { hal: 'bant', bant: q.bant, bx: u.x, by: u.y }); return;
     }
   }

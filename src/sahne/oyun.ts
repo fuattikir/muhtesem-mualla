@@ -8,7 +8,7 @@ import { ISLER9 } from '../oyun/bolum9';
 import { oyna } from '../oyun/bot';
 import { BOS, Dunya, yolY, type Girdi, type Olay } from '../oyun/dunya';
 import { DIP, esKadraj, izlenen, kadraj, TABAN, ZEMIN_ORANI, type Kadraj } from '../oyun/kamera';
-import { IKIYE, TREN, ADIM, EL, HALKA, KULE, SURE } from '../oyun/olcu';
+import { TREN, ADIM, EL, HALKA, KULE, SURE } from '../oyun/olcu';
 import { defter } from '../kayit';
 import { SALLAN, ASILI, AT, BAGLA, BIN, CEK, CIK, DUR, DUS_ACIK, FREN, HAVA, KAY, KORKU, KOS, SABIRSIZ, SELAM, SELAM_SAPKA, SEVIN, SUZUL, TIRMAN, YUZ } from '../cizim/pozlar';
 import type { Nokta } from '../cizim/firca';
@@ -30,13 +30,12 @@ import { KuleCizim } from './kule';
 import { Postaci } from './postaci';
 import { UcusCizim } from './ucus';
 import type { Kumanda } from './girdi';
+import { Kunye, Patlak, Teyel, type Simge } from './vurgu';
 import { Arka, calar, GORUS, kur, Parcaciklar, PX, RENK, sinirla } from './ortak';
 
 const BAGLAMA = 1.5; // bölüm başında kulaklarını bağlama süresi
 const KENAR: Record<string, [number, number]> = { sandik: [4, 4], kart: [4, 4], siginak: [16, 4], yumusak: [8, 4], hareketli: [4, 194], direk: [4, 4] };
 
-/** Kameranın bandın ucuna bakıp dönmesi, saniye. */
-const GOZAT = 2.1;
 export class Oyun extends Phaser.Scene {
   d!: Dunya;
   /** Oynanan numara (1-13) ve görünüşü. */
@@ -103,6 +102,12 @@ export class Oyun extends Phaser.Scene {
   private sonSapka = { x: 0, y: 0 };
   private sapkaYerde = false;
   private iz = 0;
+  /** Alınan harf ekranın köşesindeki yerine uçar. */
+  private ucanlar: { g: Phaser.GameObjects.Image; x: number; y: number; t: number; i: number }[] = [];
+  private pullar: Phaser.GameObjects.Image[] = [];
+  private teyel!: Teyel; private patlak!: Patlak; private kunye!: Kunye; private kunyeSimge: Simge = 'sapka';
+  /** Vuruş anı: oyun birkaç kare durur, hareket ağırlık kazanır. */
+  private duraklama = 0;
   private adimKare = 0;
   private kovalaGiris = false;
   private cikisSayisi = 0;
@@ -153,7 +158,7 @@ export class Oyun extends Phaser.Scene {
     this.d = new Dunya(B, kayit); this.t = 0; this.yol = 0; this.kapanis = 0; this.sarsinti = 0; this.giris = kayit.bayrak ? 0 : BAGLAMA; this.bitisGosterildi = false; this.yerY = this.d.m.y; this.gorus = TABAN; this.kadraj = { gorus: TABAN, ky: 0, genis: false };
     this.halkaBirakma = this.halkaIyi = 0; this.takildi = 0; this.harfler = []; this.postacilar = []; this.gosterge = []; this.lambalar = []; this.isiklar = []; this.pasaVy = 0; this.donus = undefined; this.kovalaGiris = this.pasaUctu = false; this.cikisSayisi = kayit.bayrak ? 2 : 0;
     const resimlik = this.registry.get('resimlik') as Resimlik; resimlik.birak(this.no); this.time.delayedCall(3000, () => resimlik.indir(this.no + 1)); // sıradaki bölüm oynarken arkada iner
-    this.arka = new Arka(this); this.p = new Parcaciklar(this);
+    this.arka = new Arka(this); this.p = new Parcaciklar(this); this.teyel = new Teyel(this); this.patlak = new Patlak(this); this.kunye = new Kunye(this); this.duraklama = 0; this.kunyeSimge = 'sapka'; this.ucanlar = [];
     // Ad "atlas:resim" biçimindeyse o atlastan, değilse ortak dekordan gelir.
     const im = (x: number, y: number, k: string, ox = 0, oy = 0) => { const [a, r] = k.includes(':') ? k.split(':') : ['dekor', k]; return this.add.image(x, y, a, r).setOrigin(ox, oy).setScale(PX); };
 
@@ -166,7 +171,7 @@ export class Oyun extends Phaser.Scene {
     this.bardakC = B.bardaklar ? new BardakCizim(this, this.d, this.p) : undefined; if (this.bardakC) this.son.perde = 99;
     this.halkaC = B.halkalar ? new HalkaCizim(this, this.d, this.p) : undefined; if (this.halkaC) this.son.perde = 99;
     this.aynaC = B.odalar ? new AynaCizim(this, this.d, this.p) : undefined; if (this.aynaC) this.son.perde = 99;
-    this.trenC = B.tren ? new TrenCizim(this, this.d, this.p) : undefined; if (this.trenC) this.son.perde = 99; this.kutuC = B.ikiye ? new KutuCizim(this, this.d, this.p) : undefined; if (this.kutuC) this.son.perde = 99; this.vapurC = B.derin ? new VapurCizim(this, this.d, this.p) : undefined; if (this.vapurC) { this.vapurC.afisKur(); this.son.perde = 99; } this.kilicC = B.kilic ? new KilicCizim(this, this.d, this.p) : undefined; this.kuculen = 1; if (this.kilicC) this.son.perde = 99; this.ogrenilen = {}; this.agir = this.gozat = 0; this.sonIs = undefined; this.yavasladi.clear();
+    this.trenC = B.tren ? new TrenCizim(this, this.d, this.p) : undefined; if (this.trenC) this.son.perde = 99; this.kutuC = B.ikiye ? new KutuCizim(this, this.d, this.p) : undefined; if (this.kutuC) this.son.perde = 99; this.vapurC = B.derin ? new VapurCizim(this, this.d, this.p) : undefined; if (this.vapurC) { this.vapurC.afisKur(); this.son.perde = 99; } this.kilicC = B.kilic ? new KilicCizim(this, this.d, this.p) : undefined; this.kuculen = 1; if (this.kilicC) this.son.perde = 99; this.ogrenilen = {}; this.agir = 0; this.sonIs = undefined; this.yavasladi.clear();
     for (const y of B.kule || B.halkalar || B.odalar || B.tren || B.ikiye || B.derin || B.kilic ? [] : B.yerler) {
       if (y.tur === 'zemin') {
         const n = Math.max(1, Math.round(y.en / 128)), w = y.en / n;
@@ -191,6 +196,7 @@ export class Oyun extends Phaser.Scene {
     if (this.tema.mendil) { this.sarkan = new SarkanMendil(this, this.tema.mendil.x, this.tema.mendil.y); this.son.perde = 99; }
     if (this.tema.ilan) this.ilan = im(this.tema.ilan.x, this.tema.ilan.y + 3, 'ilan0', 0.5, 1).setDepth(4);
     B.bayraklar.forEach((b, i) => { if (i) { this.lambalar.push(im(b.x, b.y + 2, 'lamba0', 0.5, 50 / 56).setDepth(4)); this.kuleC?.esya(this.lambalar[i - 1]); } });
+    this.pullar = (B.pullar ?? []).map(([x, y], i) => im(x, y, this.tema.pul![i % this.tema.pul!.length], 0.5, 0.5).setDepth(4.6));
     B.harfler.forEach((h, i) => { const g = im(h.x, h.y, `${h.postaci ? 'posta' : 'harf'}_${h.harf}`, 0.5, 0.5).setDepth(5); this.harfler.push(g); this.postacilar.push(h.postaci ? new Postaci(this, this.p, g, h.x, h.y, i * 1.7) : undefined); });
     this.pasa = im(this.tema.pasa?.x ?? -9999, this.tema.pasa?.y ?? 0, 'pasa0', 0.44, 75 / 80).setScale(PX * 0.62).setDepth(5);
 
@@ -230,11 +236,11 @@ export class Oyun extends Phaser.Scene {
     this.catiYeri = { x: d.m.x, y: d.m.y };
     const kum = this.registry.get('kumanda') as Kumanda; kum.ogreniyor = this.giris <= 0; let g = kum.oku();
     if (this.giris > 0) { const once = this.giris; this.giris -= dt; g = BOS; if (once > BAGLAMA - 0.4 && this.giris <= BAGLAMA - 0.4) { this.mualla.inis(700); this.ezil = { x: 1.3, y: 0.7 }; calar.cal('indi'); for (const y of [-14, -5, 5, 14]) this.p.toz(d.m.x + y, d.m.y, -Math.sign(y)); } if (this.giris <= 0) { this.donus = { x: d.m.x + 40, y: d.m.y, t: 0 }; calar.cal('sapkaDondu', 1, 0.7); } }
-    const oy = this.gozat > 0 ? 0 : this.agir > 0 ? dt * ((this.trenC ? 0.5 : 0.28) + (this.trenC ? 0.5 : 0.72) * Math.max(0, 1 - this.agir / 0.35)) : dt; this.agir -= dt; this.gozat -= dt; if (this.kutuC && this.gozat <= 0 && d.ikiye!.u.hal === 'bant' && d.ikiye!.ayri && d.ikiye!.u.t >= IKIYE.savrulma && !this.yavasladi.has('bant')) { this.yavasladi.add('bant'); this.gozat = GOZAT; calar.cal('golge', 1.1, 0.8); }
+    const oy = (this.duraklama -= dt) > -dt ? 0 : this.agir > 0 ? dt * ((this.trenC ? 0.5 : 0.28) + (this.trenC ? 0.5 : 0.72) * Math.max(0, 1 - this.agir / 0.35)) : dt; this.agir -= dt;
     if (this.bot && this.giris <= 0) { for (this.botPay += Math.min(oy, 0.1); this.botPay > ADIM - 1e-6; this.botPay -= ADIM) { const a = this.bot.next(); d.adim(a.done ? BOS : a.value); } } else d.ilerle(oy, g);
     this.sonYon = (g.sag ? 1 : 0) - (g.sol ? 1 : 0);
     for (const o of d.al()) this.olay(o);
-    (this.registry.get('kumanda') as Kumanda).sapkaHazir(d.sapkaHazir);
+    (this.registry.get('kumanda') as Kumanda).sapkaHazir(d.sapkaHazir, d.s.durum !== 'basta' && d.durum === 'oyun');
     this.muzikle(); this.ciz(dt); this.p.ilerle(dt); this.kameraKoy(dt);
     if (d.durum === 'bitti') this.bitir(dt);
   }
@@ -242,11 +248,12 @@ export class Oyun extends Phaser.Scene {
   private olay(o: Olay) {
     const { m, s, e } = this.d, d3 = this.d.kus.pasa ?? s, sayi = this.d.harfler.filter(Boolean).length;
     if (o === 'bitti') {
+      this.kunye.goster('', 'sapka');
       if (!this.bot) defter.bolumBitti(this.no, this.d.harfler, oynanir(this.no + 1) ? this.no + 1 : this.no); this.game.events.emit('bolumbitti'); (this.registry.get('kumanda') as Kumanda).goster({ hareket: false, sapka: false });
       // Bitiş sahnesini daha önce görmüş olan dokunup geçebilir.
       if (this.sarkan || this.tema.pasaFinali || this.kuleC || this.bardakC || this.halkaC || this.aynaC || this.trenC || this.kutuC || this.vapurC || this.kilicC) { const atla = () => { if (this.kapanis > 0.8) { this.son.perde = Math.min(this.son.perde, this.kapanis); kaldir(); } }, kaldir = () => { removeEventListener('pointerdown', atla); removeEventListener('keydown', atla); }; addEventListener('pointerdown', atla); addEventListener('keydown', atla); this.events.once('shutdown', kaldir); }
     }
-    if (o === 'harf') calar.cal('harf', 2 ** ([0, 2, 4, 5, 7, 12][sayi - 1] / 12)); else if (o === 'bitti') { if (this.ilan || this.tema.pasaFinali || this.kuleC || this.bardakC || this.halkaC || this.aynaC) calar.katman(0, 0); else if (this.trenC || this.kutuC || this.vapurC || this.kilicC) { /* bitiş kendi sesini çalar */ } else { calar.muzik(null); calar.cal('bitis'); } } else if (o === 'susam') { this.susamSayisi = this.t - this.susamT < 0.6 ? this.susamSayisi + 1 : 0; this.susamT = this.t; const n = this.susamSayisi % 15; calar.cal('susam', 2 ** (([0, 2, 4, 7, 9][n % 5] + 12 * Math.floor(n / 5)) / 12)); } else if (o === 'tuttu') { calar.cal('halka', 2 ** (([0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, this.d.halka.seri - 1)] - 5) / 12), 0.8); calar.cal('tuttu'); } else if (o === 'frenledi') calar.cal('fren'); else if (this.trenC && o === 'indi') calar.cal('indi', 1, sinirla((this.d.inisHizi - 240) / 420, 0.3, 1)); else if (this.trenC && o === 'zipla') calar.cal('zipla', 0.94 + Math.random() * 0.12); else if (o === 'sokuldu' && this.d.m.x - this.d.e.x > 420) { /* uzaktaki kopuş duyulmaz */ } else if (o === 'atamaz') calar.cal('sapkaSekti', 0.7, 0.5); else calar.cal(o);
+    if (o === 'harf') calar.cal('harf', 2 ** ([0, 2, 4, 5, 7, 12][sayi - 1] / 12)); else if (o === 'bitti') { if (this.ilan || this.tema.pasaFinali || this.kuleC || this.bardakC || this.halkaC || this.aynaC) calar.katman(0, 0); else if (this.trenC || this.kutuC || this.vapurC || this.kilicC) { /* bitiş kendi sesini çalar */ } else { calar.muzik(null); calar.cal('bitis'); } } else if (o === 'susam' || o === 'pul') { this.susamSayisi = this.t - this.susamT < 0.6 ? this.susamSayisi + 1 : 0; this.susamT = this.t; const n = this.susamSayisi % 15; calar.cal('susam', 2 ** (((o === 'pul' ? this.tema.pulDizi! : [0, 2, 4, 7, 9])[n % 5] + 12 * Math.floor(n / 5)) / 12)); } else if (o === 'tuttu') { calar.cal('halka', 2 ** (([0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, this.d.halka.seri - 1)] - 5) / 12), 0.8); calar.cal('tuttu'); } else if (o === 'frenledi') calar.cal('fren'); else if (this.trenC && o === 'indi') calar.cal('indi', 1, sinirla((this.d.inisHizi - 240) / 420, 0.3, 1)); else if (this.trenC && o === 'zipla') calar.cal('zipla', 0.94 + Math.random() * 0.12); else if (o === 'sokuldu' && this.d.m.x - this.d.e.x > 420) { /* uzaktaki kopuş duyulmaz */ } else if (o === 'atamaz') calar.cal('sapkaSekti', 0.7, 0.5); else calar.cal(o);
     this.kuleC?.olay(o); this.bardakC?.olay(o); this.halkaC?.olay(o); this.aynaC?.olay(o); this.trenC?.olay(o); this.kutuC?.olay(o); this.vapurC?.olay(o); this.kilicC?.olay(o);
     switch (o) {
       case 'katCoktu': this.sarsinti = 0.5; for (let i = 0; i < 9; i++) this.p.toz(e.x + (i - 4) * 34, e.y - 30, Math.sign(4 - i)); break;
@@ -261,7 +268,7 @@ export class Oyun extends Phaser.Scene {
       case 'kilPayi': if (this.kutuC) { this.agir = 0.42; const u = this.d.ikiye!.u; for (let i = 0; i < 7; i++) this.p.at('yildiz', u.x, u.y - 30, { vx: Math.cos(i * 0.9) * 170, vy: Math.sin(i * 0.9) * 130, omur: 0.5, olcek: 0.55, don: 260 }); } this.sarsinti = 0.22; calar.cal('hamle', 1.15, 0.8); break;
       case 'kilicSaplandi': if (this.d.kilic!.dansta) this.sarsinti = Math.max(this.sarsinti, 0.07); break;
       case 'kilicHamle': if (this.d.tasiyan && m.yerde && this.d.kilic!.liste.some((q) => q.yer === this.d.tasiyan && q.dx > 1)) { this.ezil = { x: 0.84, y: 1.12 }; this.mualla.sars(-260); } break;
-      case 'batti': this.sarsinti = 0.2; this.mualla.sars(-300); this.ezil = { x: 1.24, y: 0.8 }; break;
+      case 'batti': this.sarsinti = 0.24; this.duraklama = 0.06; this.patlak.ac(m.x, m.y - 34, 0.8); this.mualla.sars(-300); this.ezil = { x: 1.24, y: 0.8 }; break;
       case 'dikildi': this.ogren('dikis'); this.sarsinti = 0.14; break;
       case 'igneyeBindi': this.mualla.sars(160); break;
       case 'sokulme': this.sarsinti = 1.1; this.mualla.sars(300); break;
@@ -273,9 +280,10 @@ export class Oyun extends Phaser.Scene {
       case 'hapsirdi': this.sarsinti = 0.26; this.mualla.sars(320); break;
       case 'devCekti': this.sarsinti = 1.2; break;
       case 'devHapsirdi': this.sarsinti = 0.8; this.mualla.sars(420); break;
-      case 'balonDegdi': this.sarsinti = 0.18; this.mualla.sars(-280); this.ezil = { x: 1.24, y: 0.8 }; break;
+      case 'balonDegdi': this.sarsinti = 0.22; this.duraklama = 0.06; this.patlak.ac(m.x, m.y - 34, 0.8); this.mualla.sars(-280); this.ezil = { x: 1.24, y: 0.8 }; break;
       case 'tipaCikti': calar.bastan('kacis', 0.5); this.sarsinti = 0.45; break;
       case 'kapakPatladi': this.sarsinti = 0.45; break;
+      case 'kasaKirildi': this.sarsinti = 0.3; break;
       case 'kapakKapandi': case 'kapakDayandi': this.sarsinti = 0.2; break;
       case 'telBitti': this.sarsinti = 0.18; this.mualla.sars(300); break;
       case 'sapkaTakildi': if (this.d.halka.kilitliSapka < 0) this.takildi++; break;
@@ -295,12 +303,13 @@ export class Oyun extends Phaser.Scene {
       case 'simit': this.p.konfeti(m.x + 10, m.y - 70, 8, 0.8); break;
       case 'at': this.agir = Math.min(this.agir, 0.3); this.mualla.sars(-160); this.ezil = { x: 1.1, y: 0.94 }; break;
       case 'eveGirdi': this.sarsinti = 0.18; this.mualla.sars(-300); this.ezil = { x: 0.8, y: 1.2 }; break;
-      case 'kesildi': if (e.durum === 'kovala') this.catiHamle = 0.7; this.sarsinti = 0.2; this.ezil = { x: 1.18, y: 0.84 }; this.mualla.sars(200); break;
+      case 'kesildi': if (e.durum === 'kovala') this.catiHamle = 0.7; this.sarsinti = 0.26; this.duraklama = 0.075; this.patlak.ac(m.x, m.y - 34, 1.15); this.ezil = { x: 1.18, y: 0.84 }; this.mualla.sars(200); break;
       case 'bolundu': this.ogren('bol'); this.ezil = { x: 0.86, y: 1.2 }; break;
       case 'birlesti': this.ogren('cagir'); if (e.durum === 'kovala') this.ogren('kacis'); this.ipucuT = -9; this.ezil = { x: 1.2, y: 0.82 }; this.mualla.sars(260); this.yayS.vy -= 90; break;
       case 'kapiAcildi': this.ogren('ip'); break;
-      case 'bantDurdu': this.ogren('bant'); this.sarsinti = 0.2; break;
-      case 'firladi': this.ogren('tahta'); this.sarsinti = 0.26; this.zipT = 0; this.zipY = m.y; this.ezil = { x: 0.6, y: 1.5 }; break;
+      case 'bantDurdu': this.ogren('bant'); this.sarsinti = 0.4; this.duraklama = 0.08; break;
+      case 'firladi': this.ogren('tahta'); this.sarsinti = 0.3; this.duraklama = 0.07; this.patlak.ac(m.x, m.y, 1.1); this.zipT = 0; this.zipY = m.y; this.ezil = { x: 0.6, y: 1.5 }; break;
+      case 'kasaFirlatti': this.sarsinti = 0.16; this.duraklama = 0.05; this.zipT = 0; this.zipY = m.y; this.ezil = { x: 0.64, y: 1.42 }; this.mualla.sars(280); this.yayS.vy -= 150; this.patlak.ac(m.x, m.y, 0.8); calar.cal('yaySekti'); for (const q of [-1.1, -0.4, 0.4, 1.1]) this.p.at('yildiz', m.x + q * 16, m.y, { vx: q * 170, vy: -150, ag: 300, omur: 0.5, olcek: 0.6, don: 300 }); break;
       case 'terlik': this.sarsinti = 0.1; this.mualla.sars(-280); this.ezil = { x: 1.2, y: 0.82 }; this.yayS.vy -= 130; break;
       case 'evdenCikti': this.cicekT = 2.6; this.ezil = { x: 0.74, y: 1.32 }; this.mualla.sars(260); this.yayS.vy -= 110; break;
       case 'kolTutuk': this.ogrenilen.kanca = 0; this.ezil = { x: 0.9, y: 1.08 }; break; // şapka atılmadan kol açılmaz: ipucu yeniden görünür
@@ -313,12 +322,12 @@ export class Oyun extends Phaser.Scene {
       case 'sokuldu': this.sarsinti = 0.24; break;
       case 'rayBitti': this.sarsinti = 0.3; break;
       case 'kirildi': for (let i = 0; i < 5; i++) this.p.at('kivilcim', e.x + 20, 410, { vx: (Math.random() - 0.3) * 240, vy: -80 - Math.random() * 140, ag: 480, omur: 0.5, don: 300, olcek: 0.7 }); break;
-      case 'cik': this.ogren('cik10'); this.aynaAtis++; if (this.trenC && !this.trenC.salonda) { this.ogren('uzun'); this.ipucuT = -9; } if (this.halkaC && this.d.halka.el) this.halkaC.sicrama(this.catiYeri, m); this.mualla.sars(300); this.donus = { x: this.sonSapka.x, y: this.sonSapka.y, t: this.sapkaYerde ? -0.55 : 0 }; this.yayS.vy -= 130; this.cikisSayisi++; this.ezil = { x: 0.62, y: 1.45 }; this.p.duman(m.x, m.y - 6, 6, 0.55); this.p.konfeti(m.x, m.y - 14, 8); break;
+      case 'cik': this.ogren('cik10'); if (this.kilicC) this.ogren('dikisCik'); this.aynaAtis++; if (this.trenC && !this.trenC.salonda) { this.ogren('uzun'); this.ipucuT = -9; } if (this.halkaC && this.d.halka.el) this.halkaC.sicrama(this.catiYeri, m); this.mualla.sars(300); this.donus = { x: this.sonSapka.x, y: this.sonSapka.y, t: this.sapkaYerde ? -0.55 : 0 }; this.yayS.vy -= 130; this.cikisSayisi++; this.ezil = { x: 0.62, y: 1.45 }; this.p.duman(m.x, m.y - 6, 6, 0.55); this.p.konfeti(m.x, m.y - 14, 10, 1.15); this.patlak.ac(m.x, m.y - 34); this.duraklama = 0.045; this.sarsinti = Math.max(this.sarsinti, 0.09); break;
       case 'sapkaDondu': this.donus = { ...this.sonSapka, t: 0 }; break;
       case 'kovala': this.kovalaGiris = true; this.sarsinti = this.d.kule ? 0.9 : 0.35; break;
       case 'dogdu': this.sekme = 0; this.donus = undefined; this.kovalaGiris = false; break;
       case 'sapkaKondu': this.p.toz(s.x - 10, s.y, 1); this.p.toz(s.x + 10, s.y, -1); break;
-      case 'harf': { if (!this.bot) defter.harf(this.no, this.d.harfler); const i = this.harfler.findIndex((h, j) => this.d.harfler[j] && h.visible); if (i >= 0) { const h = this.harfler[i]; h.setVisible(false); this.p.konfeti(h.x, h.y, 7, 0.8); this.postacilar[i]?.birak(); this.gosterge[i].setFrame(`harf_${this.d.b.harfler[i].harf}`).setData('buyu', 1.8); } break; }
+      case 'harf': { if (!this.bot) defter.harf(this.no, this.d.harfler); const i = this.harfler.findIndex((h, j) => this.d.harfler[j] && h.visible); if (i >= 0) { const h = this.harfler[i]; h.setVisible(false); this.p.konfeti(h.x, h.y, 9, 0.9); this.patlak.ac(h.x, h.y, 0.55); this.duraklama = 0.05; this.postacilar[i]?.birak(); this.ucanlar.push({ g: this.add.image(0, 0, 'dekor', `harf_${this.d.b.harfler[i].harf}`).setScrollFactor(0).setDepth(14), x: h.x - this.kx, y: h.y - this.ky, t: 0, i }); } break; }
       case 'bayrak': { const l = this.lambaYak(this.d.bayrak - 1); if (!this.bot) { defter.lamba(this.no, this.d.bayrak, this.d.harfler); this.kaydedildi(l.x, l.y - 122); } this.p.at('yildiz', l.x, l.y - 34, { vy: -40, omur: 0.6, don: 200 }); break; }
       case 'elIndi': case 'elBuldu': this.sarsinti = 0.2; for (const x of [-34, 0, 34]) this.p.toz(e.x + x, e.y, -Math.sign(x)); break;
       case 'irkildi': this.p.konfeti(e.x, e.y - 40, 6); break;
@@ -458,10 +467,14 @@ export class Oyun extends Phaser.Scene {
     if (uzanir) { ex = Math.min(e.x + 135 * atil - 30 * geril, m.x - 74) + Math.sin(t * 5) * 4; ey = e.y - 18 - 26 * geril + 14 * atil + Math.sin(t * 3.1) * 7; }
     const yassi = !!this.trenC && this.trenC.yassi > 0;
     const av = d.ikiye?.ayri ? d.ikiye.u.x : m.x, cati = !F && (!!this.kutuC || (!!this.trenC && !yapisir && !yassi && !d.tren!.cekinir)) && e.durum === 'kovala' && d.durum === 'oyun' && s.durum === 'basta' && av - e.x < 235, hamleOnce = this.catiHamle; this.catiHamle = cati ? this.catiHamle + dt : 0; const cp = this.catiHamle % 1.7, cg = cati && cp > 0.75 && cp <= 1.15 ? Math.sin(((cp - 0.75) / 0.4) * 1.57) : 0, ca = cati && cp > 1.15 ? Math.sin(Math.PI * Math.min(1, (cp - 1.15) / 0.45)) : 0; if (cati && hamleOnce % 1.7 < 1.15 && cp >= 1.15) { calar.cal('hamle', 0.95, 1); this.sarsinti = Math.max(this.sarsinti, 0.16); }
-    if (cg + ca > 0) { ex = Math.max(e.x - 46 * cg, Math.min(e.x - 46 * cg + 190 * ca, av - 62)); ey = e.y - 60 * cg - 26 * ca; } if (this.kutuC && !F && e.durum === 'kovala' && d.durum === 'oyun') { ey -= this.kutuC.atlar(e.x); if (s.durum === 'basta') ex = Math.min(ex, av - 100); } const vurdu = !F && !alttan && !yassi && !yapisir && cg + ca === 0 && !nazik && !uzanir && !d.ucus.aktif && e.durum === 'kovala' && (e.t * 1.7) % 1 > 0.72 && (e.t * 1.7) % 1 < 0.84;
-    this.eldiven.setVisible(gorunur).setPosition(ex, ey).setScale((yassi ? 0.62 : vurdu ? 1.07 : 1) * (F?.olcek ?? 1), (vurdu ? 0.93 : 1) * (F?.olcek ?? 1)).setAngle(F ? F.aci ?? 0 : yapisir ? -34 : cg + ca > 0 ? 14 * cg - 30 * ca : kaldi ? -32 * kUz + (kq > 1.2 ? Math.sin(t * 7) * 12 : 0) : uzanir ? -9 + 4 * Math.sin(t * 3.1) + 15 * geril - 12 * atil : alttan ? 180 + Math.sin(t * 5.2) * 7 : d.ucus.aktif ? -14 - 12 * d.ucus.hamle + (d.ucus.hazirlik ? Math.sin(t * 38) * 4 : 0) : e.durum === 'kovala' ? ((e.t * 1.7) % 1 < 0.72 ? -7 : 2) : yoklar ? Math.sin(t * 5.5) * 4 : 0)
+    if (this.kutuC) { this.kutuC.tehdit(cg, ca, Math.min(av - 62, e.x + 150), e.y); if (ca > 0 && hamleOnce % 1.7 < 1.4 && cp >= 1.4) { this.sarsinti = 0.26; for (const x of [-46, -20, 20, 46]) this.p.toz(Math.min(av - 62, e.x + 150) + x, e.y, -Math.sign(x)); } }
+    // Marangozhanede iki ayrı hamlesi vardır: biri kavrar, öteki yumruğunu kaldırıp tezgâha indirir
+    const yumruk = !!this.kutuC && cg + ca > 0 && Math.floor(this.catiHamle / 1.7) % 2 === 1, yu = sinirla((cp - 1.15) / 0.13, 0, 1);
+    if (yumruk) { const q = cp > 1.15 ? 1 : cg; ex = e.x + Math.max(0, Math.min(150, av - 74 - e.x)) * q; ey = e.y - 150 * (cp > 1.15 ? 1 - yu * yu : cg) + (yu >= 1 ? 6 : 0); if (yu >= 1 && hamleOnce % 1.7 < 1.28) { calar.cal('elIndi', 0.72, 1.5); this.sarsinti = 0.42; for (let i = 0; i < 9; i++) this.p.at(i % 3 ? 'talas9' : 'kirik9', ex + (i - 4) * 14, e.y - 6, { vx: (i - 4) * 70, vy: -170 - Math.random() * 210, ag: 900, omur: 0.7, don: 500, olcek: 0.9, derinlik: 11.4 }); for (const x of [-60, -34, 34, 60]) this.p.toz(ex + x, e.y, -Math.sign(x)); } }
+    else if (cg + ca > 0) { ex = Math.max(e.x - 46 * cg, Math.min(e.x - 46 * cg + 190 * ca, av - 62)); ey = e.y - 60 * cg - 26 * ca; } if (this.kutuC && !F && e.durum === 'kovala' && d.durum === 'oyun') { ey -= this.kutuC.atlar(e.x); if (s.durum === 'basta') ex = Math.min(ex, av - 100); } const vurdu = !F && !alttan && !yassi && !yapisir && cg + ca === 0 && !nazik && !uzanir && !d.ucus.aktif && e.durum === 'kovala' && (e.t * 1.7) % 1 > 0.72 && (e.t * 1.7) % 1 < 0.84;
+    this.eldiven.setVisible(gorunur).setPosition(ex, ey).setScale((yassi ? 0.62 : vurdu ? 1.07 : 1) * (F?.olcek ?? 1), (vurdu ? 0.93 : 1) * (F?.olcek ?? 1)).setAngle(F ? F.aci ?? 0 : yapisir ? -34 : yumruk ? 8 * cg : cg + ca > 0 ? 14 * cg - 30 * ca : kaldi ? -32 * kUz + (kq > 1.2 ? Math.sin(t * 7) * 12 : 0) : uzanir ? -9 + 4 * Math.sin(t * 3.1) + 15 * geril - 12 * atil : alttan ? 180 + Math.sin(t * 5.2) * 7 : d.ucus.aktif ? -14 - 12 * d.ucus.hamle + (d.ucus.hazirlik ? Math.sin(t * 38) * 4 : 0) : e.durum === 'kovala' ? ((e.t * 1.7) % 1 < 0.72 ? -7 : 2) : yoklar ? Math.sin(t * 5.5) * 4 : 0)
       .setDepth(F?.z ?? (this.aynaC?.tersMi ? -23.5 : nazik ? (d.halka.sapkada ? 3.2 : 8.2) : s.durum === 'elde' || e.durum === 'oyalanir' ? 7.5 : 11)); // aynanın içinde Eldiven yalnızca duvardaki aynalarda görünür // şapkayı yoklarken Mualla önünden geçer
-    this.eldiven.guncelle(dt, d.durum === 'yakalandi' ? 1 : F ? F.kapa : yapisir ? 0.86 : cg + ca > 0 ? (ca > 0.6 ? 0.95 : -0.25) : kaldi ? (kq < 0.85 ? -0.25 : kq < 1.25 ? 0.95 : (i) => (i === 1 ? 0 : 0.9)) : uzanir ? (kapar || atil > 0.55 ? 0.95 : geril > 0 || atil > 0 ? -0.25 : (i) => 0.12 + 0.34 * Math.max(0, Math.sin(t * 6.4 - i * 0.75))) : nazik ? (i) => (i < 2 ? 0.5 + 0.12 * Math.sin(t * 4) : 0.12 + 0.05 * i) : alttan ? (i) => (d.kule!.evre === 'dusus' || (d.kule!.evre === 'tepe' && d.kule!.t > 0.8) || d.kule!.hazirlik ? 1 : d.kule!.hamle > 0.7 ? 0.9 : d.kule!.hamle > 0 ? -0.25 : 0.42 + 0.58 * Math.sin(e.t * 10.4 - i * 0.9)) : d.durum === 'bitti' ? (this.tema.ilan ? (i) => 0.16 + 0.07 * i + 0.08 * Math.sin(t * 6 - i) : 0.5) : d.ucus.aktif ? (d.ucus.hazirlik ? -0.25 : d.ucus.hamle > 0.55 ? 1 : 0.25) : yoklar ? (i) => 0.52 + 0.48 * Math.sin(t * 9 - i * 1.15) : e.durum === 'kovala' ? (i) => this.kovalaKapa(e.t, i) : e.durum === 'golge' ? (i) => 0.12 + 0.2 * Math.sin(t * 14 - i * 1.3) : e.durum === 'iner' ? -0.25 : 0.3);
+    this.eldiven.guncelle(dt, d.durum === 'yakalandi' ? 1 : F ? F.kapa : yapisir ? 0.86 : yumruk ? 0.98 : cg + ca > 0 ? (ca > 0.6 ? 0.95 : -0.25) : kaldi ? (kq < 0.85 ? -0.25 : kq < 1.25 ? 0.95 : (i) => (i === 1 ? 0 : 0.9)) : uzanir ? (kapar || atil > 0.55 ? 0.95 : geril > 0 || atil > 0 ? -0.25 : (i) => 0.12 + 0.34 * Math.max(0, Math.sin(t * 6.4 - i * 0.75))) : nazik ? (i) => (i < 2 ? 0.5 + 0.12 * Math.sin(t * 4) : 0.12 + 0.05 * i) : alttan ? (i) => (d.kule!.evre === 'dusus' || (d.kule!.evre === 'tepe' && d.kule!.t > 0.8) || d.kule!.hazirlik ? 1 : d.kule!.hamle > 0.7 ? 0.9 : d.kule!.hamle > 0 ? -0.25 : 0.42 + 0.58 * Math.sin(e.t * 10.4 - i * 0.9)) : d.durum === 'bitti' ? (this.tema.ilan ? (i) => 0.16 + 0.07 * i + 0.08 * Math.sin(t * 6 - i) : 0.5) : d.ucus.aktif ? (d.ucus.hazirlik ? -0.25 : d.ucus.hamle > 0.55 ? 1 : 0.25) : yoklar ? (i) => 0.52 + 0.48 * Math.sin(t * 9 - i * 1.15) : e.durum === 'kovala' ? (i) => this.kovalaKapa(e.t, i) : e.durum === 'golge' ? (i) => 0.12 + 0.2 * Math.sin(t * 14 - i * 1.3) : e.durum === 'iner' ? -0.25 : 0.3);
     const golgeYol = this.yolVar(e.x), golgeVar = !this.aynaC && d.durum === 'oyun' && !d.kule && ((this.yerVar(e.x) && (e.durum !== 'kovala' || d.b.yerler.some((q) => q.tur === 'zemin' && e.x > q.x && e.x < q.x + q.en && Math.abs(q.y - e.y) < 14))) || !!golgeYol) && (e.durum === 'golge' || e.durum === 'iner' || e.durum === 'kovala');
     this.golge.setVisible(golgeVar).setPosition(e.x, e.y + 3).setScale(PX * (e.durum === 'golge' ? 0.55 + 0.45 * Math.min(1, e.t / 0.4) : 1), PX).setAlpha(0.75 + 0.25 * Math.sin(t * 22)).setAngle(golgeYol ? Phaser.Math.RadToDeg(Math.atan2(golgeYol.y2 - golgeYol.y, golgeYol.x2 - golgeYol.x)) : 0);
 
@@ -505,7 +518,6 @@ export class Oyun extends Phaser.Scene {
       else if (bas) { const h = dususte * 1.25 + (dususte ? 0 : Math.abs(Math.sin(Math.min(1, (BAGLAMA - 0.4 - this.giris) * 3.2) * Math.PI)) * 9); sp.setPosition(x + 40, m.y - h).setAngle(dususte * 1.6); } // yanına düşer, bir kez seker
       else sp.setPosition(x + (k.x + 5 * sl) * yon * this.ezil.x, y + (k.y - 4.5 * sl) * this.ezil.y + ys.y * serbest).setAngle((k.r + 17 * sl + ys.r * serbest) * Math.sign(yon));
     } else if (s.durum === 'ucuyor') {
-      if ((this.iz -= dt) < 0) { this.iz = 0.045; this.p.at('yildiz', s.x, s.y - 10, { omur: 0.42, olcek: 0.36, buyu: -0.8, don: 160, derinlik: 7 }); }
       sp.setFrame('sapka').setOrigin(0.5, 0.5).setDepth(10).setScale(PX * (this.sapkaOlcek += (0.8 - this.sapkaOlcek) * (1 - Math.exp(-dt * 11)))).setPosition(s.x, s.y - 12).setVisible(true).setAngle(sp.angle + dt * 760 * Math.sign(s.vx || 1));
     }
     else if (d.halka.sapkada && (s.durum === 'halkada' || s.durum === 'elde')) sp.setFrame('sapka').setOrigin(0.5, 0.82).setDepth(4.15).setScale(PX * 0.74).setPosition(s.x, s.y - 9).setAngle(Math.sin(t * 3) * 5).setFlipX(false).setVisible(true);
@@ -523,11 +535,13 @@ export class Oyun extends Phaser.Scene {
     sp.setAlpha(1);
     if (s.durum === 'yerde' && (this.iz -= dt) < 0) { this.iz = 0.11; this.p.at(Math.random() < 0.35 ? 'yildiz' : 'toz', s.x + (Math.random() - 0.5) * 22, s.y - 26, { vy: -34 - Math.random() * 26, vx: (Math.random() - 0.5) * 12, omur: 0.75, olcek: 0.34, buyu: -0.5, don: 90, derinlik: 7.8 }); }
 
+    this.pullar.forEach((g, i) => { const [px, py] = d.b.pullar![i], var_ = !d.pullar!.alindi[i]; if (!var_ && g.getData('v')) { this.p.at('yildiz', px, py, { vy: -70, omur: 0.42, olcek: 0.55, don: 300, derinlik: 9.7 }); for (const k of [-1, 1]) this.p.at('toz', px, py, { vx: k * 90, vy: -40, omur: 0.3, olcek: 0.5, derinlik: 9.6 }); } g.setData('v', var_); const v = var_ && px > this.kx - 40 && px < this.kx + this.en + 40; g.setVisible(v); if (v) g.setPosition(px, py + 2.2 * Math.sin(t * 2.6 + i * 0.7)).setScale(PX * (0.94 + 0.16 * Math.max(0, Math.sin(t * 3.2 - i * 0.55)) ** 4)).setAngle(5 * Math.sin(t * 1.9 + i)); });
     // Dekor
     const mk = d.yerler.find((q) => q.tur === 'hareketli'); if (mk && this.makara) { this.makara.x = mk.x - 4; this.ipler.forEach((r, i) => r.setPosition(mk.x + (i ? 98 : 12), mk.y - 180)); }
     if (this.trenC) this.lambalar.forEach((l, i) => l.setX(d.b.bayraklar[i + 1].x - this.trenC!.kayma(d.b.bayraklar[i + 1].x)));
     this.harfler.forEach((h, i) => { const k = this.postacilar[i]; if (k) return k.ciz(t, dt); if (d.b.harfler[i].dususte) h.setVisible(!!d.kule?.dusuyor && !d.harfler[i]); h.y = d.b.harfler[i].y + Math.sin(t * 2.4 + i) * 3.5; h.angle = Math.sin(t * 1.7 + i) * 4; });
     this.gosterge.forEach((g) => { const o = this.oran, b = (g.getData('buyu') ?? 0.8) as number; g.setData('buyu', b + (0.8 - b) * (1 - Math.exp(-dt * 7))).setScale(PX * b * o).setPosition((this.aynaC?.tersMi ? this.sabitEn - g.getData('x') : g.getData('x')) * o, g.getData('y') * o); });
+    this.ucanlar = this.ucanlar.filter((w) => { w.t += dt; const u = sinirla((w.t - 0.12) / 0.42, 0, 1), q = u * u * (3 - 2 * u), h = this.gosterge[w.i]; w.g.setPosition(w.x + (h.x - w.x) * q, w.y + (h.y - w.y) * q - 46 * Math.sin(Math.PI * q) - 10 * Math.min(1, w.t / 0.1)).setScale(PX * (1.35 - 0.55 * q) * (1 + (this.oran - 1) * q)).setAngle(-360 * q); if (u < 1) return true; h.setFrame(w.g.frame.name).setData('buyu', 1.9); w.g.destroy(); return false; });
     this.plaka.setScale(this.oran).setPosition(this.gosterge[this.aynaC?.tersMi ? 5 : 0].x, this.gosterge[0].y);
     if ((icinde || this.aynaC?.icinde) && s.durum === 'basta') sp.setVisible(false);
     if (s.durum !== 'basta') { this.sonSapka = { x: s.x, y: s.y }; this.sapkaYerde = s.durum !== 'ucuyor' && s.durum !== 'kusta' && s.durum !== 'halkada'; this.donus = undefined; }
@@ -596,7 +610,7 @@ export class Oyun extends Phaser.Scene {
   /** Gökte: kaç kez süzüldü, kaç kez şapkasının üstüne bastı. */
   private ipucuT = 0;
   /** Kanca çözülürken zaman kısa süre ağırlaşır; kopuş görünsün. */
-  private agir = 0; /** Bant başlarken kamera gidip bıçkıyla düğmeyi gösterir; o sırada oyun bekler. */ private gozat = 0; private sonIs?: (typeof ISLER9)[0]; /** Uzun aralığın kenarında duraksadığı süre. */ private kenarT = 0; /** Evden çıkarken şapkasına takılan sardunya; sayaç bitince düşer. */ private cicekT = 0; private cicek?: Phaser.GameObjects.Image; private yavasladi = new Set<string>();
+  private agir = 0; private sonIs?: (typeof ISLER9)[0]; /** Uzun aralığın kenarında duraksadığı süre. */ private kenarT = 0; /** Evden çıkarken şapkasına takılan sardunya; sayaç bitince düşer. */ private cicekT = 0; private cicek?: Phaser.GameObjects.Image; private yavasladi = new Set<string>();
   /** Çatıda Eldiven'in hamle saati. */
   private catiHamle = 0;
   /** Tramvayda neyi kaç kez becerdi; becerince yazısı bir daha çıkmaz. */
@@ -609,44 +623,53 @@ export class Oyun extends Phaser.Scene {
       const kac = e.durum === 'kovala', on = ISLER9.find((q) => q.bacak && q.x2 > m.x - 12), yakin = !!on && on.x - m.x < 190, tahta = I.tahtalar.find((q) => Math.abs(m.x - q.x) < 210 && m.y > q.y - 40), ip = I.s.asmalar.find((q, i) => Math.abs(q.x - m.x) < 330 && q.y < m.y && I.kapilar[q.kapi].k.x > m.x && I.kapilar[i].acik < 0.5);
       this.kenarT = m.yerde && Math.abs(m.vx) < 20 ? this.kenarT + this.game.loop.delta / 1000 : 0; const yeni = (O.bol ?? 0) < 2 || this.kenarT > 1.6, dur = this.kenarT > 1.3, tur = (q: { tur: string }) => (q.tur === 'sandik' ? 'basamak' : q.tur);
       // Bir engeli bacaklarla geçmek o kuralı öğrenmek sayılır.
-      if (this.sonIs && m.x > this.sonIs.x2 && m.yerde) { this.ogren(tur(this.sonIs)); this.sonIs = undefined; } if (I.ayri && on && yakin && !this.sonIs) this.sonIs = on; if (this.gozat > 0) { if (this.kusVurgu) { this.kusVurgu = ''; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: false }); } return; }
+      if (this.sonIs && m.x > this.sonIs.x2 && m.yerde) { this.ogren(tur(this.sonIs)); this.sonIs = undefined; } if (I.ayri && on && yakin && !this.sonIs) this.sonIs = on;
       if (I.ayri) {
-        if (I.u.hal === 'bant') { if (!I.bantlar[I.u.bant].bitti && (I.u.t < 2.6 || dur)) w = 'düğmeye koş'; }
+        if (I.u.hal === 'bant') { if (!I.bantlar[I.u.bant].bitti && dur) w = 'düğmeye koş'; }
         else if (I.u.hal === 'asili' && I.kapilar[I.s.asmalar[I.u.asma].kapi].k.x > m.x - 30) { if ((O.ip ?? 0) < 1 || dur) w = 'kapıdan geç'; }
-        else if (tahta || (I.tahtalar.some((q) => Math.abs(m.x - q.x) < 420) && !m.yerde)) { if ((O.tahta ?? 0) < 2 && !m.yerde) w = 'sağa git'; }
-        else if (on && yakin && on.tur !== 'kapi' && !kac) { if (!O[tur(on)] || dur) { if (on.tur === 'alcak') w = 'altından geç'; else z = on.tur === 'cukur' ? 'uzağa zıpla' : 'yükseğe zıpla'; } }
+        else if (tahta || (I.tahtalar.some((q) => Math.abs(m.x - q.x) < 420) && !m.yerde)) { /* fırlayış: yolu pullar gösterir */ }
+        else if (on && yakin && on.tur !== 'kapi' && !kac) { if ((!O[tur(on)] && this.kenarT > 0.35) || dur) { if (on.tur === 'alcak') w = 'altından geç'; else z = on.tur === 'cukur' ? 'uzağa zıpla' : 'yükseğe zıpla'; } }
         else if (I.ayriT > 0.45 && ((O.cagir ?? 0) < 2 || (kac && e.x > I.u.x - 210) || I.ayriT > 4)) y = 'çağır';
       } else if (s.durum !== 'basta') { if (s.durum === 'yerde' && ((O.bol ?? 0) < 2 || s.sure > (tahta && !O.tahta ? 0.6 : 1.6))) y = 'çık'; }
       else if (tahta && !kac) { if (this.kenarT > (O.tahta ? 2 : 0.7)) { if (this.d.tasiyan === tahta.yer && m.x < tahta.x) y = 'öbür uca at'; else if (m.x < tahta.x - 60) z = 'üstüne çık'; } }
       else if (ip && !kac) { if ((O.ip ?? 0) < 1 || this.kenarT > 1.6) y = 'ipe at'; }
       else if (on && on.x - m.x < 130 && on.tur !== 'kapi' && !kac && yeni) y = 'şapkayı at';
     }
-    if (y + z + w) { if (y + z + w !== this.kusVurgu) this.ipucuT = this.d.t; } else if (this.kusVurgu && this.d.t - this.ipucuT < 0.5) return;
-    if (y + z + w !== this.kusVurgu) { this.kusVurgu = y + z + w; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: !!y, yazi: y || undefined, ziplaYazi: z || undefined, sagYazi: w || undefined }); }
+    this.kunyele(y, z, w, () => {
+      const u = I.u, T = I.tahtalar.find((q) => Math.abs(m.x - q.x) < 420), on = ISLER9.find((q) => q.bacak && q.x2 > m.x - 12), ip = I.s.asmalar.find((q) => Math.abs(q.x - m.x) < 340);
+      if (y === 'çık') return { x: s.x, y: s.y - 40 }; if (y === 'çağır') return { x: u.x, y: u.y - 62 }; if (y === 'ipe at' && ip) return { x: ip.x, y: ip.y + 74 }; if (y === 'öbür uca at' && T) return { x: T.x + 66, y: T.y - 44 }; if (z === 'üstüne çık' && T) return { x: T.x - 66, y: T.y - 22 };
+      if (w === 'düğmeye koş') { const b = I.s.bantlar[u.bant].buton; return { x: b.x, y: b.y - 40 }; } if (w === 'kapıdan geç') { const k = I.s.kapilar[I.s.asmalar[u.asma].kapi]; return { x: k.x + 12, y: k.alt - 96 }; }
+      void on; return { x: m.x, y: m.y - (I.ayri ? 74 : 98) };
+    });
   }
   /** Kılıçlarda: yamaya ilk atışta yazar; saplı kılıcın önünde bekleyene ve sandıkta delik ilk göründüğünde hatırlatır. */
   private kilicIpucu() {
     const { m, s, durum } = this.d, N = this.d.kilic!, O = this.ogrenilen, B = N.sandik, D = N.s.sandik; let y = '', z = ''; if (durum === 'bitti') return;
     if (durum === 'oyun' && this.giris <= 0) {
-      this.kenarT = Math.abs(m.vx) < 20 && m.yerde ? this.kenarT + this.game.loop.delta / 1000 : 0; const yama = N.yamalar.find((q) => q.hal === 'sarkik' && q.y.x > m.x && q.y.x - m.x < 440 && m.x > q.y.ip[0] - 170), ust = m.y < D.ust + 130 && m.y > D.ust + 40;
+      this.kenarT = Math.abs(m.vx) < 20 && m.yerde ? this.kenarT + this.game.loop.delta / 1000 : 0; const yama = N.yamalar.find((q) => q.hal === 'sarkik' && q.y.x > m.x && q.y.x - m.x < 440), ust = m.y < D.ust + 130 && m.y > D.ust + 40;
       if (B.hal === 'bitti') { if (s.durum === 'yerde' && s.y < D.ust + 4 && s.sure > 0.9) y = 'çık'; else if (s.durum === 'basta' && ust && Math.abs(m.x - D.delik) < 90 && this.kenarT > 1.1) y = 'delikten at'; else if (this.kenarT > 1.6 && m.y > D.alt - 20) z = 'kılıçlara tırman'; }
-      else if (B.hal === 'acik' && yama && s.durum === 'basta' && ((O.dikis ?? 0) < 1 || this.kenarT > 1.4)) y = 'yamaya at';
+      else if (B.hal === 'acik' && yama && s.durum === 'basta' && ((O.dikis ?? 0) < 1 || this.kenarT > 1.4 || (N.igne.takildi && N.ignede))) y = 'yamaya at';
+      else if (B.hal === 'acik' && s.durum === 'yerde' && N.sapkaYama >= 0 && (O.dikisCik ?? 0) < 2 && N.yamalar[N.sapkaYama].t > 0.05) y = 'şapkadan çık';
       else if (N.sapkaYama < 0 && s.durum === 'yerde' && s.sure > 2 && !this.d.yol && Math.abs(s.x - m.x) > 60) y = 'çık';
     }
-    if (y + z) { if (y + z !== this.kusVurgu) this.ipucuT = this.d.t; } else if (this.kusVurgu && this.d.t - this.ipucuT < 0.5) return;
-    if (y + z !== this.kusVurgu) { this.kusVurgu = y + z; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: !!y, yazi: y || undefined, ziplaYazi: z || undefined }); }
+    this.kunyele(y, z, '', () => { const q = N.yamalar.find((k) => k.hal === 'sarkik' && k.y.x > m.x); if (y === 'yamaya at' && q) return { x: q.y.x, y: q.y.y - 58 }; if (y === 'delikten at') return { x: D.delik, y: D.ust + 40 }; if (y === 'çık' || y === 'şapkadan çık') return { x: s.x, y: s.y - 40 }; if (z) return { x: D.x + D.en - 60, y: D.alt - 66 }; return { x: m.x, y: m.y - 92 }; });
   }
   /** Su altında: yüzme, ızgara, musluk ve ağ ilk karşılaşmada yazar; nefesi azalana şapkadaki hava hatırlatılır. */
   private vapurIpucu() {
     const { m, s, durum } = this.d, N = this.d.derin!, O = this.ogrenilen; let y = '', z = ''; const w = ''; if (durum === 'bitti') return;
     if (durum === 'oyun' && this.giris <= 0 && !N.mesgul) {
-      this.kenarT = Math.abs(m.vx) < 20 ? this.kenarT + this.game.loop.delta / 1000 : 0; const dur = this.kenarT > 1.4, disari = s.durum === 'basta', su = N.suda, az = su && N.basi && N.nefes < 0.42, izgara = m.x > 1700 && m.x < 2255 && m.y > 230, musluk = m.x > 2130 && m.x < 2640 && m.y < 200 && N.sular[2].hedef > 0, ag = m.x > 5540 && m.x < 5780 && m.y > 60 && m.y < 390, ag2 = m.x > 9900 && m.x < 10300 && m.y > -200, bekler = this.kenarT > 1.1, gelgit = m.x > 7380 && m.x < 7860 && m.y > -200;
-      if (!disari) { const gecti = izgara ? s.y < 170 : ag ? s.x > 5830 : ag2 ? s.x > 10340 : true; if (N.sapkaMusluk < 0 && (s.durum === 'yerde' || (ag2 && gecti)) && gecti && ((O.cik10 ?? 0) < 3 || az || s.sure > 1.2)) y = 'çık'; }
-      else if (az) y = 'şapkada hava var'; else if (izgara) y = 'şapkayı at'; else if (musluk && m.y < 170 && bekler) y = 'musluğa at'; else if (((ag || ag2) && bekler) || ag2) y = 'ağdan at'; else if (gelgit && !O.hickirik && dur) y = 'musluğa at';
-      if (!y && su && m.x < 1300 && (O.kulac ?? 0) < 3) z = 'basılı tut';
+      this.kenarT = Math.abs(m.vx) < 20 ? this.kenarT + this.game.loop.delta / 1000 : 0; const dur = this.kenarT > 1.4, disari = s.durum === 'basta', su = N.suda, az = su && N.basi && N.nefes < 0.42, izgara = m.x > 1700 && m.x < 2255 && m.y > 230, musluk = m.x > 2130 && m.x < 2640 && m.y < 200 && N.sular[2].hedef > 0, ag = m.x > 5540 && m.x < 5780 && m.y > 60 && m.y < 390, ag2 = (m.x > 9900 && m.x < 10300 && m.y > -200) || (m.x > 8290 && m.x < 8440 && m.y > -200), bekler = this.kenarT > 1.1, gelgit = m.x > 7380 && m.x < 7860 && m.y > -200;
+      if (!disari) { const gecti = izgara ? s.y < 170 : ag ? s.x > 5830 : ag2 ? s.x > (m.x < 9000 ? 8480 : 10340) : true; if (N.sapkaMusluk < 0 && (s.durum === 'yerde' || (ag2 && gecti)) && gecti && ((O.cik10 ?? 0) < 2 || az || s.sure > 1.2)) y = 'çık'; }
+      else if (az) y = 'şapkada hava var'; else if (izgara) y = 'şapkayı at'; else if (musluk && m.y < 170 && bekler) y = 'musluğa at'; else if ((ag && bekler) || (ag2 && this.kenarT > 0.55)) y = 'ağdan at'; else if (gelgit && !O.hickirik && dur) y = 'musluğa at';
+      if (!y && su && m.x < 1300 && (O.kulac ?? 0) < 2 && m.y > 300) z = 'basılı tut';
     }
-    if (y + z + w) { if (y + z + w !== this.kusVurgu) this.ipucuT = this.d.t; } else if (this.kusVurgu && this.d.t - this.ipucuT < 0.5) return;
-    if (y + z + w !== this.kusVurgu) { this.kusVurgu = y + z + w; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: !!y, yazi: y || undefined, ziplaYazi: z || undefined, sagYazi: w || undefined }); }
+    this.kunyele(y, z, w, () => { if (y === 'çık') return { x: s.x, y: s.y - 44 }; const q = this.vapurC!.ipucuYeri(y, m.x); return q ?? { x: m.x, y: m.y - 92 }; });
+  }
+  /** Yazıyı işaret ettiği şeyin yanındaki künyede gösterir, düğmesi de çağırır. */
+  private kunyele(y: string, z: string, w: string, hedef: () => { x: number; y: number }) {
+    const iz = y + z + w; if (iz) { if (iz !== this.kusVurgu) this.ipucuT = this.d.t; } else if (this.kusVurgu && this.d.t - this.ipucuT < 0.5) return;
+    if (iz) this.kunyeSimge = y ? 'sapka' : z ? 'zipla' : 'sag'; this.kunye.goster(y || z || w, this.kunyeSimge, iz ? hedef() : undefined);
+    if (iz !== this.kusVurgu) { this.kusVurgu = iz; (this.registry.get('kumanda') as Kumanda).goster({ hareket: true, sapka: true, vurgu: !!y, yazi: y || undefined, ziplaYazi: z || undefined, sagYazi: w || undefined, kunyede: true }); }
   }
   private sonEngel?: object;
   /** Tramvayda: her yeni engelin ne istediği ilk karşılaşmalarda yazar. */
@@ -753,9 +776,8 @@ export class Oyun extends Phaser.Scene {
     const { d } = this, m = d.m, I = d.ikiye!, u = I.u, bant = I.ayri && u.hal === 'bant', kac = d.e.durum === 'kovala', uzakta = I.ayri && !bant && !kac ? sinirla(u.x - m.x, -420, 420) : 0;
     if (m.yerde) this.yerY = m.y; else if (m.y > this.yerY) this.yerY = Math.min(m.y, 560); else if (m.y < this.yerY - 190) this.yerY = m.y + 190;
     const tahtada = I.tahtalar.some((q) => Math.abs(m.x - q.x) < 260 && m.y > 300), hg = I.kilitli ? 330 : bant ? 500 : tahtada || (m.vy < -500) ? 560 : I.ayri && u.hal === 'asili' ? 470 : kac ? 470 : 430; this.gorus = dt >= 1 ? hg : this.gorus + (hg - this.gorus) * (1 - Math.exp(-dt * (tahtada ? 3.4 : 2.4))); this.en = kur(this, this.gorus);
-    const gz = this.gozat > 0 ? sinirla(Math.min(GOZAT - this.gozat, this.gozat) / 0.5, 0, 1) : 0, gy = gz * gz * (3 - 2 * gz); this.kutuC!.goster = gy; const hx = I.kilitli ? I.s.kutu.x - this.en * 0.5 : m.x + m.vx * 0.16 + (bant ? sinirla((u.x - m.x) * 0.36, -120, 130) : uzakta * 0.3) - this.en * (kac ? 0.46 : 0.37), hy = this.yerY - (bant ? 0.8 : tahtada ? 0.8 : 0.72) * this.gorus;
+    const hx = I.kilitli ? I.s.kutu.x - this.en * 0.5 : m.x + m.vx * 0.16 + (bant ? sinirla((u.x - m.x) * 0.36, -120, 130) : uzakta * 0.3) - this.en * (kac ? 0.46 : 0.37), hy = this.yerY - (bant ? 0.8 : tahtada ? 0.8 : 0.72) * this.gorus;
     if (dt >= 1 || Math.abs(hx - this.kx) > 1100) { this.kx = hx; this.ky = hy; } else { this.kx += (hx - this.kx) * (1 - Math.exp(-dt * 4)); this.ky += (hy - this.ky) * (1 - Math.exp(-dt * (Math.abs(m.vy) > 500 ? 7 : 3.2))); }
-    if (gy > 0) { const q = I.s.bantlar[u.bant] ?? I.s.bantlar[0], bx = this.kx; this.kx += (q.x2 - 0.64 * this.en - this.kx) * gy; this.uygula(dt); this.kx = bx; return; }
     if (d.durum === 'oyun') { this.ky = Math.min(this.ky, m.y - 96); if (I.ayri && u.y < this.ky + 70 && Math.abs(u.x - m.x) < 500) this.ky += (u.y - 70 - this.ky) * (1 - Math.exp(-dt * 4)); }
     this.uygula(dt);
   }
@@ -763,7 +785,7 @@ export class Oyun extends Phaser.Scene {
   private kilicKamera(dt: number) {
     const { d } = this, m = d.m, C = this.kilicC!, K = C.kadraj(), N = d.kilic!, kac = N.kaciyor; if (m.yerde) this.yerY = m.y; else this.yerY = sinirla(this.yerY, m.y, m.y + 170);
     this.gorus = dt >= 1 ? K.gorus : this.gorus + (K.gorus - this.gorus) * (1 - Math.exp(-dt * 2.4)); this.en = kur(this, this.gorus);
-    const hx = K.x !== undefined ? K.x - this.en / 2 : m.x + m.vx * 0.2 - this.en * (kac ? 0.53 : N.ignede ? 0.36 : 0.34), hy = K.ky ?? Math.min(this.yerY - (kac ? 0.6 : m.x > 3300 && m.x < 5060 ? 0.63 : 0.7) * this.gorus, 640 - this.gorus);
+    const hx = K.x !== undefined ? K.x - this.en / 2 : m.x + m.vx * 0.2 - this.en * (kac ? 0.53 : N.ignede ? 0.36 : 0.34), hy = K.ky ?? Math.min(this.yerY - (kac ? 0.6 : m.x > 3300 && m.x < 5060 ? 0.56 : m.x > -60 && m.x < 700 ? 0.55 : 0.68) * this.gorus, 640 - this.gorus);
     if (dt >= 1 || Math.abs(hx - this.kx) > 1100 || Math.abs(hy - this.ky) > 900) { this.kx = hx; this.ky = hy; } else { this.kx += (hx - this.kx) * (1 - Math.exp(-dt * (Math.abs(hx - this.kx) > 200 ? 6 : 4))); this.ky += (hy - this.ky) * (1 - Math.exp(-dt * 3.6)); }
     if (d.durum === 'oyun') this.ky = sinirla(this.ky, m.y - this.gorus + 40, m.y - 96); if (kac && N.sokuk.hal === 'gelir') this.sarsinti = Math.max(this.sarsinti, 0.07 * sinirla(1 - (m.x - N.sokuk.x - 90) / 170, 0, 1));
     this.uygula(dt);
@@ -805,16 +827,18 @@ export class Oyun extends Phaser.Scene {
     this.sarsinti = Math.max(0, this.sarsinti - dt); const g = this.sarsinti * 14;
     this.cameras.main.setScroll(this.kx + (Math.random() - 0.5) * g, this.ky + (Math.random() - 0.5) * g); this.arka.kaydir(this.kx, this.ky, this.oran);
     const m = this.d.m, durum = this.d.e.durum;
+    if (this.kilicC) this.suslar.gokRengi = this.kilicC.gokRengi;
     this.suslar.ciz({ dt: Math.min(dt, 0.1), t: this.t, kx: this.kx, ky: this.ky, en: this.en, gorus: this.gorus, sabitEn: this.sabitEn, oran: this.oran, mx: m.x, kaciyor: durum === 'kovala' || durum === 'oyalanir', gece: this.d.kule ? sinirla((440 - m.y) / 3600, 0, 1) * 0.72 : undefined, sehir: this.arka.sehir, tepe: this.arka.tepe });
     this.kuleC?.ciz(this.t, Math.min(dt, 0.1), this.kx, this.ky, this.en, this.gorus, this.sabitEn, this.oran);
     this.bardakC?.ciz(this.t, Math.min(dt, 0.1), this.kx, this.ky, this.en, this.gorus, this.sabitEn, this.oran);
     this.halkaC?.ciz(this.t, Math.min(dt, 0.1), this.kx, this.ky, this.en, this.sabitEn, this.oran);
     this.aynaC?.ciz(this.t, Math.min(dt, 0.1), this.kx, this.ky, this.en, this.gorus, this.sabitEn, this.oran);
     this.trenC?.ciz(this.t, Math.min(dt, 0.1), this.kx, this.ky, this.en, this.gorus, this.sabitEn, this.oran);
-    this.kutuC?.ciz(this.t, Math.min(dt, 0.1), this.kx, this.ky, this.en, this.gorus, this.sabitEn, this.oran);
+    this.kutuC?.ciz(this.t, Math.min(dt, 0.1), this.kx, this.ky, this.en, this.gorus, this.sabitEn, this.oran); if (this.kutuC?.kirdi) { this.kutuC.kirdi = false; this.sarsinti = 0.34; this.duraklama = 0.04; }
     this.vapurC?.ciz(this.t, Math.min(dt, 0.1), this.kx, this.ky, this.en, this.gorus, this.sabitEn, this.oran);
     this.kilicC?.ciz(this.t, Math.min(dt, 0.1), this.kx, this.ky, this.en, this.gorus, this.sabitEn, this.oran);
     this.mendiller.ciz(this.t, this.kx, this.en, this.tutOgrendi); this.kuslar.ciz(this.t, dt, this.kx, this.ky, this.en); this.ucusC.ciz(this.t, this.kx, this.en);
+    this.teyel.ciz(dt, this.d.s.durum === 'ucuyor' && this.d.durum === 'oyun', this.d.s.x, this.d.s.y - 12); this.patlak.ciz(dt); this.kunye.ciz(dt, this.t, this.kx, this.ky, this.en, this.gorus, this.oran, this.kunyeSimge);
     this.iris.ciz(this.irisK, m.x, m.y - 40, this.kx, this.ky, this.en, this.gorus);
     // Işık her zaman ekranın tepesinden iner.
     this.isiklar.forEach(([i, a, w], n) => { i.setDisplaySize(w, Math.max(40, 442 - this.ky)); a.y = this.ky - 2; const h = this.d.b.havuzlar[n]; if (h.halka !== undefined) { const v = this.d.isikVar(h) ? 1 : Math.max(0, i.alpha - dt * 1.6); i.setAlpha(v); a.setAlpha(v); } });

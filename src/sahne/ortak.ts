@@ -6,6 +6,10 @@ export const PX = 1 / 3; // atlas resimleri üç kat büyük üretilir
 export const RENK = { koyu: 0x151d38, sut: 0xfbf7ec, safran: 0xf4b52f, ip: 0xc47d1a };
 export const sinirla = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
+export const karis = (a: number, b: number, u: number) => [16, 8, 0].reduce((r, k) => r | (Math.round(((a >> k) & 255) + (((b >> k) & 255) - ((a >> k) & 255)) * u) << k), 0);
+/** x'teki renk: her bölge [başladığı x, renkler...]; sınıra yaklaşınca sıradakine karışır. */
+export const bolgeRengi = (liste: number[][], x: number, i: number, gecis = 260) => { const n = liste.filter(([q]) => x >= q).length - 1, s = liste[n + 1], v = liste[n][i]; return s && s[0] - x < gecis ? karis(v, s[i], 1 - (s[0] - x) / gecis) : v; };
+
 /** Kamerayı verilen yüksekliğe ayarlar, görünen genişliği verir. */
 export function kur(s: Phaser.Scene, gorus = GORUS) {
   const c = s.cameras.main, k = s.scale.height / gorus;

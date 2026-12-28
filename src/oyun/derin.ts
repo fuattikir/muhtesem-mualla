@@ -28,13 +28,20 @@ export class Derin {
   /** Gelgitte musluğun hıçkırığı tutulurken kalan süre. */
   tutuk = 0; private gelT = 0; private azDendi = false; private sektiT = -9;
 
+  /** Selin parçaladığı sandıklar. */
+  kirik: { y: Yer; x: number }[] = [];
+  /** Şapkadan çıkarken alınan yatay hız: suda torpido gibi, musluğun tepesinden önündeki güverteye doğru. */
+  cikisHizi = 0;
+
   constructor(private d: Dunya, readonly s: DerinSahnesi) {
+
     this.sular = s.sular.map((q) => ({ ...q, once: q.ust, hedef: q.ust })); this.musluklar = s.musluklar.map((m) => ({ m, acik: false, t: -1 })); this.manikalar = s.manikalar.map((m) => ({ m, hal: 'uyur', t: 9 }));
     this.balonlar = s.balonlar.map((b) => ({ b, x: b.x, y: b.y, yon: 1, sis: 0 })); this.kapaklar = s.kapaklar.map((k) => ({ k, kapali: false, t: 0, patladi: false }));
     this.yuzenler = s.yuzenler.map((q) => { const yer: Yer = { x: q.x, y: 0, en: q.en, boy: 14, tur: 'kart' }; d.yerler.push(yer); return { q, yer }; }); this.yuzdur();
   }
   sifirla() {
     const x = this.d.b.bayraklar[this.d.bayrak].x; this.nefes = 1; this.suda = this.basi = false; this.kulacT = this.vurT = 9; this.ucus = undefined; this.sapkaMusluk = -1; this.sapkaHedef = undefined; this.tutuk = 0; this.gelT = 0; this.azDendi = false;
+    for (const q of this.kirik) q.y.x = q.x; this.kirik = []; this.cikisHizi = 0;
     this.sular.forEach((q, i) => { q.ust = q.once = q.hedef = this.s.sular[i].ust; }); for (const q of this.musluklar) { q.acik = false; q.t = -1; } for (const q of this.manikalar) { q.hal = 'uyur'; q.t = 9; } for (const q of this.kapaklar) { q.kapali = q.patladi = q.k.x < x; q.t = 0; }
     this.sel = x > this.s.tipa ? { hal: 'bekler', x: x - D.selGeri, t: 0, v: 0 } : { hal: 'yok', x: this.s.selX, t: 0, v: 0 }; this.yuzdur();
   }
@@ -66,6 +73,8 @@ export class Derin {
     // Nefes: başı dışarıdaysa ya da bir kabarcık kaynağının üstündeyse hemen dolar
     const kaynak = this.s.kaynaklar.some((k) => Math.abs(m.x - k.x) < D.kaynakPay && m.y > k.ust && m.y - BOY < k.y);
     if (!this.basi || this.ucus || kaynak) { if (this.nefes < 0.6 && !this.ucus) d.duyur('nefesAldi'); this.nefes = 1; this.azDendi = false; } else { this.nefes -= ADIM / D.nefes; if (this.nefes < 0.34 && !this.azDendi) { this.azDendi = true; d.duyur('nefesAz'); } }
+    // Kabarcık sütunu asansördür: içine gireni yukarı taşır
+    if (this.suda && this.s.kaynaklar.some((k) => k.tasir && Math.abs(m.x - k.x) < D.kaynakPay && m.y > k.ust + BOY && m.y - 20 < k.y)) { if (m.yerde) { d.havalandir(); m.vy = -120; } m.vy = yaklas(m.vy, -D.asansor, 1900 * ADIM); }
     if (this.nefes <= 0) { d.duyur('nefesBitti'); d.ikizDustu(); return; }
     for (const [x, x2, y] of this.s.tavanlar) if (m.x > x && m.x < x2 && m.y - BOY < y && m.vy < 60) m.vy = yaklas(m.vy, 60, 2600 * ADIM);
     for (const [x, x2, y] of this.s.dipler) if (m.x > x && m.x < x2 && m.y > y) return d.ikizDustu();
@@ -112,7 +121,7 @@ export class Derin {
   }
   /** Suda şapkadan çıkınca durulacak yer: tavana yapışan şapkanın altı. */
   cikis(x: number, y: number) {
-    this.nefes = 1; this.azDendi = false; this.sapkaHedef = undefined; this.sapkaMusluk = -1; if (!this.su(x, y - 4)) return undefined; const dolu = (b: number) => this.d.yerler.some((k) => kati(k) && x + YARI > k.x + 0.01 && x - YARI < k.x + k.en - 0.01 && b > k.y + 0.01 && b - BOY < k.y + k.boy - 0.01);
+    const M = this.sapkaMusluk >= 0 ? this.s.musluklar[this.sapkaMusluk] : undefined; this.cikisHizi = M ? (M.gelgit ? 300 : 0) : this.su(x, y - 4) ? this.d.m.yon * D.torpido : 0; this.nefes = 1; this.azDendi = false; this.sapkaHedef = undefined; this.sapkaMusluk = -1; if (!this.su(x, y - 4)) return undefined; const dolu = (b: number) => this.d.yerler.some((k) => kati(k) && x + YARI > k.x + 0.01 && x - YARI < k.x + k.en - 0.01 && b > k.y + 0.01 && b - BOY < k.y + k.boy - 0.01);
     for (let r = 0; r <= 66; r += 3) for (const b of [y - r, y + r]) if (!dolu(b)) return { x, y: b }; return undefined;
   }
   birak() { this.sapkaMusluk = -1; this.sapkaHedef = undefined; }
@@ -126,7 +135,7 @@ export class Derin {
       q.t += ADIM; const M = q.m;
       if (q.hal === 'ceker') { const u = Math.min(1, q.t / (M.dev ? D.cekisDev : D.cekis)); m.vx = m.vy = 0; m.x += (M.x - m.x) * Math.min(1, 14 * ADIM * (1 + 3 * u)); m.y += (M.y + 30 - m.y) * Math.min(1, 14 * ADIM * (1 + 3 * u)); m.yerde = false; if (u >= 1) this.hapsir(q); continue; }
       if (q.hal === 'dinlenir') { if (q.t > D.mola) { q.hal = 'uyur'; q.t = 0; } continue; }
-      if (!this.kilitli && (this.ucus?.m !== M || this.ucus.t > 0.5) && Math.abs(m.x - M.x) < D.manikaPay && Math.abs(m.y - 30 - M.y) < D.manikaPay + 8) { q.hal = 'ceker'; q.t = 0; this.ucus = undefined; if (d.s.durum !== 'basta') d.sapkaDon(false); if (M.dev) this.sel.hal = 'bitti'; d.duyur(M.dev ? 'devCekti' : 'manikaCekti'); }
+      if (!this.kilitli && (this.ucus?.m !== M || this.ucus.t > 0.5) && Math.abs(m.x - M.x) < D.manikaPay + (M.pay ?? 0) && Math.abs(m.y - 30 - M.y) < D.manikaPay + 8 + (M.pay ?? 0)) { q.hal = 'ceker'; q.t = 0; this.ucus = undefined; if (d.s.durum !== 'basta') d.sapkaDon(false); if (M.dev) this.sel.hal = 'bitti'; d.duyur(M.dev ? 'devCekti' : 'manikaCekti'); }
     }
   }
   private hapsir(q: ManikaDurum) { const M = q.m, a = (M.aci * Math.PI) / 180; q.hal = 'dinlenir'; q.t = 0; this.ucus = { m: M, vx: Math.cos(a) * M.hiz, vy: -Math.sin(a) * M.hiz, t: 0 }; this.d.havalandir(); if (Math.abs(this.ucus.vx) > 60) this.d.m.yon = Math.sign(this.ucus.vx); this.d.duyur(M.dev ? 'devHapsirdi' : 'hapsirdi'); }
@@ -149,7 +158,8 @@ export class Derin {
     const tutan = this.kapaklar.find((q) => q.kapali && !q.patladi && q.k.x > S.x - 1);
     const fark = m.x - S.x, hedefV = fark > D.selUzak ? D.selYetis : D.selHiz; S.v = yaklas(S.v, hedefV, 700 * ADIM); let x = S.x + S.v * ADIM;
     if (tutan && x >= tutan.k.x - 34) { x = tutan.k.x - 34; S.v = 0; if (tutan.t === 0) d.duyur('kapakDayandi'); tutan.t += ADIM; if (tutan.t > tutan.k.tut) { tutan.patladi = true; S.v = D.selYetis; d.duyur('kapakPatladi'); } }
-    S.x = x; if (S.x > m.x - 6 && !this.mesgul) { d.duyur('selAldi'); d.ikizDustu(); }
+    S.x = x; for (const y of d.yerler) if (y.tur === 'sandik' && y.x > this.s.selX && y.x + y.en * 0.4 < x) { this.kirik.push({ y, x: y.x }); y.x = -1e6; d.duyur('kasaKirildi'); }
+    if (S.x > m.x - 6 && !this.mesgul) { d.duyur('selAldi'); d.ikizDustu(); }
   }
 }
 /** Selin doldurduğu yer: yüzeyi yoktur. */
