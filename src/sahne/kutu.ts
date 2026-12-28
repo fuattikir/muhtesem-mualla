@@ -6,7 +6,7 @@ import { IKIYE } from '../oyun/olcu';
 import type { Poz } from '../cizim/mualla';
 import { ASILI, BACAK_DUR, BACAK_KORKU, DOKUN, DUR, FREN, HAVA, KORKU, KOS, SABIRSIZ, SEVIN, YUZ } from '../cizim/pozlar';
 import { Kukla } from './kukla';
-import { bolgeRengi, calar, GORUS, karis, Parcaciklar, PX, sinirla } from './ortak';
+import { calar, GORUS, karis, Parcaciklar, PX, sinirla } from './ortak';
 import { ara, Yoldaslar, yum } from './yoldas';
 
 type Resim = Phaser.GameObjects.Image;
@@ -17,14 +17,15 @@ const serili = (f: (t: number) => Poz) => (t: number): Poz => { const p = f(t); 
 const BEL = 27, Z0 = 440, TAVAN = -400;
 /** Bitişte zamanın dönüm noktaları (saniye). */
 const Z0N = { savrul: 0.65, iner: 1.05, durur: 1.75, kavrar: 2.55, kaldirir: 2.75, tasir: 3.15, koyar: 3.95, bacaga: 4.25, tutar: 4.75, getirir: 5.6, oksar: 6.05, sapkaya: 6.8, yoklar: 7.35, silker: 8.7, foto: 9.2, konar: 9.95, birakir: 9.95, sever: 10.65, yurur: 11.2, iter: 12.75, coker: 13.15, tanir: 13.8, dokunur: 14.65, irkilir: 15.3, kapaga: 15.95, vurur: 16.6, acar: 17.05, dalar: 17.9, girer: 18.4, kosar: 18.3, yakalar: 19.5, perde: 21.6 };
-const HIZLI = 0.84, Z = Object.fromEntries(Object.entries(Z0N).map(([a, v]) => [a, v * HIZLI])) as typeof Z0N;
+const HIZLI = 0.68, Z = Object.fromEntries(Object.entries(Z0N).map(([a, v]) => [a, v * HIZLI])) as typeof Z0N;
 /** Atölyenin duvarı her tezgâhta başka renktir: [x, duvar]. */
-const DUVARLAR = [[-1e9, 0x54b6bd], [2480, 0xa27cc4], [4000, 0xcc6250], [6760, 0xd9a552], [7960, 0x86b060], [9500, 0x6a96d2]];
+const DUVARLAR = [[-1e9, 0x54b6bd], [2480, 0xa27cc4], [4000, 0x6c7a9c], [6760, 0xb8708e], [7960, 0x86b060], [9500, 0x6a96d2]];
 /** İki pencere arasındaki duvarda asılı duranlar: resim, pencereden uzaklık, yükseklik, büyüklük. */
 const DUVAR9: [string, number, number, number][][] = [
   [['alet2', 178, 26, 0.86], ['asili0', 338, 18, 0.95]], [['raf9', 260, 40, 0.92]], [['alet3', 180, 14, 0.86], ['asili2', 336, 22, 0.95]], [['asili3', 184, 34, 0.92], ['alet4', 344, 22, 0.86]],
   [['alet1', 176, 30, 0.86], ['asili1', 338, 24, 0.95]], [['raf9', 260, 46, 0.88]], [['asili0', 182, 18, 0.9], ['alet3', 340, 26, 0.86]],
 ];
+const q0 = (sus: [string, number, number, number][], k: number) => sus[k]?.[1] ?? 0;
 /** Bitişin başı: yol biter, Mualla kayarak durur, arkasına döner, korkudan ikiye ayrılır. */
 const ON = 1.7;
 /** Serçe parmaktaki söküğün, Eldiven'in duruş noktasına uzaklığı. */
@@ -36,7 +37,7 @@ const FX = HX - 72, FM = HX - 136, FOTO_IP = 85;
 /** 9. bölüm: marangozhane. İkiye ayrılan Mualla'nın üst yarısı, testereler, kapılar, bant ve bitiş sahnesi. Kurallara dokunmaz. */
 export class KutuCizim {
   readonly ust: Kukla;
-  private duvar: Phaser.GameObjects.TileSprite;
+  private duvarlar: Phaser.GameObjects.TileSprite[]; private direkler: Phaser.GameObjects.Graphics;
   private pencereler: { g: Resim; h: Resim; x: number }[]; private asililar: Resim[][];
   private sabit: { g: Resim | Phaser.GameObjects.TileSprite | Phaser.GameObjects.Rectangle; x: number; en: number }[] = [];
   private testereler: { g: Resim; ip: Phaser.GameObjects.Rectangle[]; isir: number }[];
@@ -57,12 +58,12 @@ export class KutuCizim {
 
   constructor(private s: Phaser.Scene, private d: Dunya, private p: Parcaciklar) {
     const I = d.ikiye!, B = d.b, im = (ad: string, z: number, doku = 'kutu') => s.add.image(0, 0, doku, ad).setScale(PX).setDepth(z), kat = (ad: string, x: number, y: number, w: number, h: number, z: number, k: number) => { const g = s.add.tileSprite(x, y, w, h, ad).setOrigin(0, 0).setDepth(z).setTileScale(k); this.sabit.push({ g, x, en: w }); return g; }, cubuk = (x: number, y: number, w: number, h: number, r: number, z: number) => { const g = s.add.rectangle(x, y, w, h, r).setOrigin(0, 0).setDepth(z); this.sabit.push({ g, x, en: w }); return g; }, koy = (g: Resim, x: number, en: number) => { this.sabit.push({ g, x, en }); return g; };
-    this.duvar = s.add.tileSprite(0, 0, 10, 10, 'duvar9').setOrigin(0, 0).setScrollFactor(0).setDepth(-27.6).setTileScale(0.5);
+    this.duvarlar = DUVARLAR.map(() => s.add.tileSprite(0, 0, 10, 10, 'duvar9').setOrigin(0, 0).setScrollFactor(0).setDepth(-27.6).setTileScale(0.5)); this.direkler = s.add.graphics().setScrollFactor(0).setDepth(-26.7);
     this.pencereler = Array.from({ length: 5 }, (_, i) => ({ x: i * 520, g: s.add.image(0, 0, 'pencere9').setScrollFactor(0).setDepth(-27).setOrigin(0.5, 0), h: s.add.image(0, 0, 'huzme9').setScrollFactor(0).setDepth(-20).setOrigin(0.3, 0).setAlpha(0.7) }));
     this.asililar = this.pencereler.map(() => [0, 1].map(() => im('raf9', -26.8).setOrigin(0.5, 0).setScrollFactor(0)));
     for (const y of B.yerler) this.blok(y, kat, cubuk, im, koy);
     // Çukurların dibi karanlıktır
-    for (const q of ISLER9) if (q.tur === 'cukur') koy(im('ucurum9', 1.2).setOrigin(0, 0).setPosition(q.x - 1, Z0 - 30).setDisplaySize(q.x2 - q.x + 2, 360), q.x, q.x2 - q.x);
+    for (const q of ISLER9) if (q.tur === 'cukur') { cubuk(q.x - 1, Z0 + 3, q.x2 - q.x + 2, 700, 0x0b0e26, 1.2); const G = s.add.graphics().setDepth(1.3); for (const [x, y, w] of [[q.x, 26, 20], [q.x, 58, 13], [q.x, 96, 17], [q.x2, 34, -15], [q.x2, 70, -21], [q.x2, 104, -12]]) G.fillStyle(0x151d38, 1).fillTriangle(x, Z0 + y - 11, x, Z0 + y + 11, x + w * 1.22, Z0 + y + 2).fillStyle(0x6b4433, 1).fillTriangle(x, Z0 + y - 8, x, Z0 + y + 8, x + w, Z0 + y + 2); }
     // Levhalar: kimin geçeceğini gösterir
     for (const y of B.yerler) if (y.tur === 'duvar' && y.en < 200 && y.x < 1000) { const alt = y.y + y.boy, zem = B.yerler.filter((q) => q.tur === 'zemin' && y.x + 20 > q.x && y.x + 20 < q.x + q.en).map((q) => q.y).filter((v) => v > alt - 4).sort((a, b) => a - b)[0]; if (zem !== undefined && Math.abs(zem - alt - 40) < 3) koy(im('levBacak', 2.7).setPosition(y.x + y.en / 2, alt - 62), y.x, y.en); }
     for (const q of I.s.testereler.slice(0, 1)) koy(im('levIki', 2.7).setPosition(q.x, q.y - 102), q.x - 40, 80);
@@ -72,7 +73,7 @@ export class KutuCizim {
     this.kapilar = I.kapilar.map((q) => ({ g: im('kapi0', 2.3).setOrigin(4 / 42, 3 / 184).setDisplaySize(((q.k.en + 8) / 34) * 42 * 0.94, ((q.k.alt - q.k.ust) / 178) * 184), uyan: 0 }));
     this.halatlar = s.add.graphics().setDepth(2.2); this.isaret = s.add.graphics().setDepth(12.2); this.halka = s.add.graphics().setDepth(2.3);
     this.tehlike = s.add.container(0, 0, [s.add.circle(0, 0, 33, 0x151d38), s.add.circle(0, 0, 30, 0xfbf7ec), s.add.circle(0, 0, 26, 0xc8374a), im('disk9', 0).setScale(PX * 0.62), im('yuzB0', 0).setScale(PX * 0.62)]).setDepth(13.2).setVisible(false);
-    this.dugmeYonu = s.add.container(0, 0, [s.add.circle(0, 0, 27, 0x151d38), s.add.circle(0, 0, 24, 0xfbf7ec), im('dugme0', 0).setScale(PX * 0.62).setPosition(0, 1), s.add.triangle(37, 0, 0, 0, 0, 26, 15, 13, 0xf4b52f).setStrokeStyle(2.6, 0x151d38)]).setDepth(13.2).setVisible(false);
+    this.dugmeYonu = s.add.container(0, 0, [s.add.graphics().fillStyle(0x151d38, 1).fillPoints([[-35, -23], [18, -23], [40, 0], [18, 23], [-35, 23]].map(([x, y]) => new Phaser.Math.Vector2(x, y)), true).fillStyle(0xf4b52f, 1).fillPoints([[-32, -20], [16.500, -20], [36, 0], [16.500, 20], [-32, 20]].map(([x, y]) => new Phaser.Math.Vector2(x, y)), true), im('dugme0', 0).setScale(PX * 0.56).setPosition(-7, 1)]).setDepth(13.2).setVisible(false);
     this.bantlar = I.bantlar.map(({ b }) => { for (let x = b.x + 60; x < b.x2; x += 330) koy(s.add.image(x, b.y + 30, 'kutu', 'ayak9').setOrigin(0.5, 0).setDisplaySize(20, 420).setDepth(-1).setTint(0x8fa0ae), x - 10, 20); for (const x of [b.x - 26, b.x2 - 30]) koy(im('bantUc', 3.3).setPosition(x, b.y + 16), x - 20, 40); return { serit: kat('bant9', b.x - 26, b.y - 1, b.x2 - b.x - 4, 34, 3.2, 1 / 3), disk: im('disk9', 6.4).setScale(PX * 1.25), yuz: im('yuzB0', 6.5).setScale(PX * 1.2), dugme: im('dugme0', 3.4).setOrigin(0.5, 62 / 66).setScale(PX * 1.1), hiz: 0 }; });
     this.tahtalar = I.tahtalar.map((q) => ({ g: im('tahta9', 3.3).setOrigin(98 / 196, 6 / 24).setPosition(q.x, q.y), d: koy(im('destek9', 3.2).setOrigin(0.5, 42 / 46).setPosition(q.x, q.y + 20), q.x - 30, 60) as Resim }));
     this.kutu = { sol: im('kutuSol', 1.6).setOrigin(0.5, 106 / 112), sag: im('kutuSag', 1.6).setOrigin(0.5, 106 / 112), ks: im('kapak9', 1.7).setOrigin(3 / 112, 0.5), kg: im('kapak9', 1.7).setOrigin(109 / 112, 0.5), t: im('testere0', 8).setOrigin(0.44, 0.6).setVisible(false) };
@@ -101,7 +102,7 @@ export class KutuCizim {
 
   olay(o: Olay) {
     const { d, p } = this, I = d.ikiye!, { m } = d, u = I.u;
-    if (o === 'kesildi') { this.kesT = 0; const n = I.s.testereler.map((q, i) => [Math.abs(I.testereX(q) - m.x), i]).sort((a, b) => a[0] - b[0])[0][1]; this.testereler[n].isir = 0; this.talas(m.x, m.y - 32, 14); p.konfeti(m.x, m.y - 40, 9); for (let i = 0; i < 8; i++) p.at('yildiz', m.x, m.y - 40, { vx: Math.cos(i * 0.785) * 190, vy: Math.sin(i * 0.785) * 140, omur: 0.45, olcek: 0.6, don: 240 }); this.ust.sars(320); }
+    if (o === 'kesildi') { this.kesT = 0; const n = I.s.testereler.map((q, i) => [Math.abs(I.testereX(q) - m.x), i]).sort((a, b) => a[0] - b[0])[0][1]; this.testereler[n].isir = 0; this.talas(m.x, m.y - 32, 14); for (let i = 0; i < 5; i++) p.at('yildiz', m.x, m.y - 44, { vx: Math.cos(i * 1.257) * 210, vy: Math.sin(i * 1.257) * 160, omur: 0.32, olcek: 0.5, don: 240 }); this.ust.sars(320); }
     if (o === 'bolundu' || o === 'kutudanCikti') { p.duman(u.x, u.y - 18, 7, 0.6); p.konfeti(u.x, u.y - 24, 8); this.talas(m.x, m.y - 30, 4); this.ust.sars(300); }
     if (o === 'birlesti') { p.duman(m.x, m.y - 34, 7, 0.6); for (let i = 0; i < 6; i++) p.at('yildiz', m.x, m.y - 32, { vx: Math.cos(i * 1.05) * 130, vy: Math.sin(i * 1.05) * 90, omur: 0.4, olcek: 0.45, don: 200 }); }
     if (o === 'ustIndi') { p.toz(u.x - 8, u.y, 1); p.toz(u.x + 8, u.y, -1); this.ust.inis(260); }
@@ -119,12 +120,15 @@ export class KutuCizim {
     const { d, p } = this, I = d.ikiye!, { m, e } = d, u = I.u, kacis = d.b.kacis; this.kesT += dt; this.sigmaT += dt;
     // Duvar, pencereler, asılı aletler; kaçışta ikindi kararır
     const g = sinirla((m.x - kacis + 900) / 900, 0, 1), renk = (a: number, b: number) => { const k = (s: number) => Math.round(((a >> s) & 255) + (((b >> s) & 255) - ((a >> s) & 255)) * g) << s; return k(16) | k(8) | k(0); };
-    this.duvar.setScale(oran).setSize(sabitEn + 4, GORUS + 40).setPosition(-2, -2).setTint(karis(bolgeRengi(DUVARLAR, m.x, 1, 320), 0x4f4a92, g * 0.85)); this.duvar.tilePositionX = kx * 0.34 * 2; this.duvar.tilePositionY = ky * 0.2 * 2;
+    // Her odanın sınırı duvarla birlikte kayar, iki pencerenin arasına denk gelir
+    const sinir = DUVARLAR.map(([x], i) => (i ? Math.round(((x - 0.37 * sabitEn) * 0.4 + 0.62 * sabitEn - 140) / 520) * 520 + 140 - kx * 0.4 : -1e6)); this.direkler.clear().setScale(oran);
+    this.duvarlar.forEach((w, i) => { const a = Math.max(-2, sinir[i]), b = Math.min(sabitEn + 2, sinir[i + 1] ?? 1e6), v = b > a; w.setVisible(v); if (!v) return; w.setScale(oran).setSize(b - a, GORUS + 40).setPosition(a * oran, -2).setTint(karis(DUVARLAR[i][1], 0x4f4a92, g * 0.85)); w.tilePositionX = (kx * 0.4 + a) * 2; w.tilePositionY = ky * 0.2 * 2;
+      if (i && sinir[i] > -30) { const x = sinir[i], G = this.direkler, o = (c: number) => karis(c, 0x2a2850, g * 0.7); G.fillStyle(0x151d38, 1).fillRect(x - 17, -10, 34, GORUS + 60).fillStyle(o(0x6b4433), 1).fillRect(x - 14.5, -10, 29, GORUS + 60).fillStyle(o(0x4a2c24), 1).fillRect(x + 2, -10, 12.5, GORUS + 60).fillStyle(o(0x8a5f45), 1).fillRect(x - 11, -10, 3, GORUS + 60); for (const y of [46, 236]) G.fillStyle(0x151d38, 1).fillRect(x - 21, y - 9 - ky * 0.06, 42, 18).fillStyle(o(0xb98a3c), 1).fillRect(x - 18.5, y - 6.5 - ky * 0.06, 37, 13); } });
     // Pencere de asılılar da aynı duvardadır: hiçbiri ötekinin önünden kaymaz, tezgâh hizasına inmez
     this.pencereler.forEach((w, i) => {
       const cev = 5 * 520, yol = w.x - kx * 0.4, tur = Math.floor(yol / cev), x = yol - tur * cev - 260, y = 40 - ky * 0.06, v = x < sabitEn + 420, sus = DUVAR9[(i - 5 * tur) % DUVAR9.length];
       w.g.setVisible(v).setPosition(x * oran, y * oran).setScale(0.44 * oran).setTint(renk(0xffffff, 0xd98f86)); w.h.setVisible(v).setPosition((x + 22) * oran, (y + 62) * oran).setScale(0.95 * oran).setAlpha(0.5 - 0.25 * g);
-      this.asililar[i].forEach((r, k) => { const q = sus[k]; r.setVisible(v && !!q); if (q) r.setFrame(q[0]).setPosition((x + q[1]) * oran, (y + q[2]) * oran).setScale(PX * q[3] * oran).setAngle(q[0] === 'raf9' ? 0 : 1.6 * Math.sin(t * 0.8 + i * 1.3 + k)).setTint(karis(karis(bolgeRengi(DUVARLAR, m.x, 1, 320), 0x20283c, 0.34), 0x4a4680, g)).setAlpha(0.6); });
+      this.asililar[i].forEach((r, k) => { const q = sus[k]; r.setVisible(v && !!q); if (q) r.setFrame(q[0]).setPosition((x + q[1]) * oran, (y + q[2]) * oran).setScale(PX * q[3] * oran).setAngle(q[0] === 'raf9' ? 0 : 1.6 * Math.sin(t * 0.8 + i * 1.3 + k)).setTint(karis(karis(DUVARLAR[Math.max(0, sinir.filter((q) => q <= x + q0(sus, k)).length - 1)][1], 0x20283c, 0.34), 0x4a4680, g)).setAlpha(0.6); });
     });
     for (const q of this.sabit) q.g.setVisible(q.x + q.en > kx - 60 && q.x < kx + en + 60);
     // Kovalarken önüne çıkan kasaları ezip geçer
@@ -155,7 +159,7 @@ export class KutuCizim {
   private isaretCiz(t: number, kx: number, ky: number, en: number, oran: number) {
     const { d } = this, I = d.ikiye!, { m } = d, u = I.u, g = this.isaret.clear(), v = I.ayri && d.durum === 'oyun' && !this.son; this.ust.resim.setTint(v && u.hal !== 'bant' ? 0xc6cfe2 : 0xffffff);
     if (v) { const y = m.y - 54 - 5 * Math.abs(Math.sin(t * 5)), a = Math.min(1, I.ayriT * 4); for (const [p, c] of [[3.2, 0x151d38], [0, 0xf4b52f]]) g.fillStyle(c, a).fillTriangle(m.x - 14 - p, y - 14 - p * 0.7, m.x + 14 + p, y - 14 - p * 0.7, m.x, y + 4 + p * 1.3); this.halka.clear().lineStyle(2.6, 0xf4b52f, 0.55 * a).strokeEllipse(m.x, m.y + 2, 46 + 4 * Math.sin(t * 6), 9); } else this.halka.clear();
-    const B = v && u.hal === 'bant' ? I.bantlar[u.bant] : undefined, sag = kx + en - 48 * oran, gor = !!B && !B.bitti && u.t > IKIYE.savrulma && B.b.x2 + 40 > kx + en; this.tehlike.setVisible(gor); { const D = B?.b.buton, g2 = !!B && !B.bitti && u.t > IKIYE.savrulma && !!D && D.x + 20 > kx + en; this.dugmeYonu.setVisible(g2); if (g2) this.dugmeYonu.setPosition(sag - 12 * oran + 5 * Math.sin(t * 7), D!.y - 52).setScale(oran * 0.9); } if (B && gor) { const yak = sinirla(1 - (B.b.x2 - u.x) / 2300, 0, 1), k = oran * (0.8 + 0.5 * yak) * (1 + 0.07 * Math.sin(t * (7 + 9 * yak))); this.tehlike.setPosition(sag - 4 * yak * Math.sin(t * 40), Math.max(ky + 104 * oran, B.b.y - 26)).setScale(k); (this.tehlike.list[3] as Resim).setAngle(t * 420); }
+    const B = v && u.hal === 'bant' ? I.bantlar[u.bant] : undefined, sag = kx + en - 48 * oran, gor = !!B && !B.bitti && u.t > IKIYE.savrulma && B.b.x2 + 40 > kx + en; this.tehlike.setVisible(gor); { const D = B?.b.buton, g2 = !!B && !B.bitti && u.t > IKIYE.savrulma && !!D && D.x + 20 > kx + en; this.dugmeYonu.setVisible(g2); if (g2) this.dugmeYonu.setPosition(sag - 2 * oran + 5 * Math.sin(t * 7), Math.max(ky + 104 * oran, B!.b.y - 26) + 78 * oran).setScale(oran * 0.9); } if (B && gor) { const yak = sinirla(1 - (B.b.x2 - u.x) / 2300, 0, 1), k = oran * (0.8 + 0.5 * yak) * (1 + 0.07 * Math.sin(t * (7 + 9 * yak))); this.tehlike.setPosition(sag - 4 * yak * Math.sin(t * 40), Math.max(ky + 104 * oran, B.b.y - 26)).setScale(k); (this.tehlike.list[3] as Resim).setAngle(t * 420); }
   }
   /** Eldiven'in yumruğu nereye inecek: yerde büyüyen kızıl halka. */
   tehdit(geril: number, atil: number, x: number, y: number) { if (geril <= 0 && atil <= 0) return; const g = this.halka, u = Math.max(geril, atil); g.lineStyle(3.4, 0xe23b4e, 0.9 * u).strokeEllipse(x, y + 2, 40 + 84 * u, 9 + 9 * u).lineStyle(2, 0xffd0c4, 0.7 * u).strokeEllipse(x, y + 2, 26 + 60 * u, 6 + 6 * u); }

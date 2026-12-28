@@ -135,7 +135,8 @@ const EK = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u', 'u', 'i', 'si
 const hazirSayisi = () => { const n = Object.keys(defter.veri.biten).length; return n ? `${NUMARA_SAYISI} numaranın ${n}'${EK[n]} hazır` : `${NUMARA_SAYISI} numaralık bir gösteri kuruluyor`; };
 
 /** Bölüm sonu ekranı. */
-export function bitisiYaz(no: number, harfler: boolean[]) {
+export function bitisiYaz(no: number, harfler: boolean[], pul?: { ad: string; sayi: number; hepsi: number }) {
+  const P = el('bitisPul'); P.hidden = !pul; if (pul) { P.textContent = `${pul.ad} ${pul.sayi}/${pul.hepsi}`; P.classList.toggle('tamam', pul.sayi === pul.hepsi); }
   const n = harfler.filter(Boolean).length, b = numara(no), sonra = oynanir(no + 1), s = el('siradaki');
   el('bitis').dataset.no = String(no); el('bitisBaslik').textContent = b.ad; harfleriYaz(el('bitisHarf'), harfler);
   el('bitisYazi').textContent = `${b.son} ${hazirSayisi()}.${n < 6 ? ` Afişin renklenmesi için ${6 - n} harf daha lazım.` : ''}`;

@@ -7,8 +7,10 @@ export const RENK = { koyu: 0x151d38, sut: 0xfbf7ec, safran: 0xf4b52f, ip: 0xc47
 export const sinirla = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 
 export const karis = (a: number, b: number, u: number) => [16, 8, 0].reduce((r, k) => r | (Math.round(((a >> k) & 255) + (((b >> k) & 255) - ((a >> k) & 255)) * u) << k), 0);
+/** İki rengi en kısa ton yolundan karıştırır: arada çamurlaşmaz. */
+const tonla = (a: number, b: number, u: number) => { const P = Phaser.Display.Color, p = P.IntegerToColor(a), q = P.IntegerToColor(b); let f = q.h - p.h; if (f > 0.5) f -= 1; if (f < -0.5) f += 1; return P.HSVToRGB((p.h + f * u + 1) % 1, p.s + (q.s - p.s) * u, p.v + (q.v - p.v) * u).color; };
 /** x'teki renk: her bölge [başladığı x, renkler...]; sınıra yaklaşınca sıradakine karışır. */
-export const bolgeRengi = (liste: number[][], x: number, i: number, gecis = 260) => { const n = liste.filter(([q]) => x >= q).length - 1, s = liste[n + 1], v = liste[n][i]; return s && s[0] - x < gecis ? karis(v, s[i], 1 - (s[0] - x) / gecis) : v; };
+export const bolgeRengi = (liste: number[][], x: number, i: number, gecis = 260) => { const n = liste.filter(([q]) => x >= q).length - 1, s = liste[n + 1], v = liste[n][i]; return s && s[0] - x < gecis ? tonla(v, s[i], 1 - (s[0] - x) / gecis) : v; };
 
 /** Kamerayı verilen yüksekliğe ayarlar, görünen genişliği verir. */
 export function kur(s: Phaser.Scene, gorus = GORUS) {
@@ -50,7 +52,7 @@ export class Parcaciklar {
     g.setScale(olcek).setAngle(Math.random() * 60 - 30);
     this.liste.push({ g, vx: 0, vy: 0, ag: 0, omur: 0.5, don: 0, buyu: 0, ...o, olcek, t: 0 });
   }
-  duman(x: number, y: number, n = 5, olcek = 0.6) { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; this.at('duman1', x + Math.cos(a) * 9, y + Math.sin(a) * 6, { vx: Math.cos(a) * 60, vy: Math.sin(a) * 34 - 18, olcek: olcek * (0.6 + Math.random() * 0.5), omur: 0.32 + Math.random() * 0.16, buyu: -1.2 }); } }
+  duman(x: number, y: number, n = 5, olcek = 0.6, derinlik = 12) { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; this.at('duman1', x + Math.cos(a) * 9, y + Math.sin(a) * 6, { vx: Math.cos(a) * 60, vy: Math.sin(a) * 34 - 18, olcek: olcek * (0.6 + Math.random() * 0.5), omur: 0.32 + Math.random() * 0.16, buyu: -1.2, derinlik }); } }
   konfeti(x: number, y: number, n = 9, guc = 1) { for (let i = 0; i < n; i++) { const a = -Math.PI * (0.12 + 0.76 * Math.random()), h = (120 + Math.random() * 150) * guc; this.at(['karo', 'kupa', 'yildiz'][i % 3], x, y, { vx: Math.cos(a) * h, vy: Math.sin(a) * h, ag: 460, omur: 0.75 + Math.random() * 0.35, don: Math.random() * 500 - 250, olcek: 0.6, derinlik: 7 }); } }
   toz(x: number, y: number, yon = 0) { this.at('duman1', x, y - 3, { vx: -yon * 40 + Math.random() * 20 - 10, vy: -18, olcek: 0.2 + Math.random() * 0.1, omur: 0.26, buyu: 0.6, derinlik: 8 }); }
   ilerle(dt: number) {

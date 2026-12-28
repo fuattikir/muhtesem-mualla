@@ -391,7 +391,7 @@ export function* dalan(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5):
       }
       const y = q.y ?? m.y, dx = q.x - m.x, dy = m.y - y, var_ = Math.abs(dx) < (q.pay ?? 14) + b.sapma * 0.2 && (q.tur === 'git' || Math.abs(dy) < 34 || (m.yerde && dy < 0)); if (q.harf !== undefined ? d.harfler[q.harf] || (harfT += 1 / 120) > 10 : var_ || (dx < -30 && Math.abs(dy) < 60)) { i++; harfT = 0; if (b.tepki[0] > 0 && r() < 0.3) yield* bekle(tepki() * 0.5, SAG); continue; }
       const g: Girdi = { ...BOS, sag: dx > 7, sol: dx < -7 };
-      if (N.ucus) { yield { ...g, zipla: dy > 0 }; continue; }
+      if (N.ucus) { yield { ...g, zipla: N.ucus.m.x < 3500 ? N.ucus.t > 0.05 + Math.abs(pay) * 0.006 && m.x < 3560 : dy > 0 }; continue; }
       if (N.suda) { const duvar = Math.abs(m.vx) < 5 && Math.abs(dx) > 20, siz = dy > 6 + pay * 0.2 || (duvar && dy > -40 && q.tur !== 'git' && takili > 0.1); takili = duvar ? takili + 1 / 120 : 0; g.zipla = siz && !(dy < 60 && N.kulacT < 0.3 && N.kulacT > 0.02 && r() < 0.5 && false); if (takili > 1.2) { g.sol = takili % 1 < 0.4; g.sag = !g.sol; g.zipla = true; } yield g; continue; }
       if (m.yerde && q.harf !== undefined && Math.abs(dx) < 26 && d.b.harfler[q.harf].y < m.y - 76) tut = m.y - 172 < d.b.harfler[q.harf].y ? 0.45 : 0;
       else if (m.yerde) { const kalk = d.tasiyan && d.yerler.find((w) => w === d.tasiyan), kenar = kalk ? (dx > 0 ? kalk.x + kalk.en - m.x : m.x - kalk.x) : 99; if (dy > 8 && (Math.abs(dx) < 90 || kenar < 14 + Math.abs(pay) * 0.3)) { if (kenar > 14 && Math.abs(dx) > 60) { yield g; continue; } tut = 0.42; } else if (q.tur !== 'git' && kenar < 10 && m.x > 6800 && dy > -60) tut = 0.4; }
@@ -443,7 +443,7 @@ export function* kilicla(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5
     if (B.hal === 'dans') {
       const bekleyen = B.kiliclar.filter((q) => q.e < 1 && q.vurus > N.vurus), ilk = Math.min(...bekleyen.map((q) => q.adim)), S1 = bekleyen.filter((q) => q.adim === ilk), no = bekleyen.length ? ilk + S1[0].dogus / 1000 : adim;
       if (no !== adim) { // sıradaki adımın boş bıraktığı en yakın yer
-        adim = no; const tehlike = S1.filter((q) => q.yon === 0 || (q.en < 300 && D.alt - q.y < 90)).map((q): [number, number] => (q.yon === 0 ? [q.x - 27, q.x + 27] : [q.x - 16, q.x + q.en + 16])); let en = 1e9; hedefX = m.x; for (let x = D.x + 18; x <= D.x + 384; x += 3) if (!tehlike.some(([p, q]) => x > p && x < q) && Math.abs(x - m.x) < en) { en = Math.abs(x - m.x); hedefX = x; }
+        adim = no; const tehlike = S1.filter((q) => q.yon === 0 || (q.en < 300 && D.alt - q.y < 90)).map((q): [number, number] => (q.yon === 0 ? [q.x - 27, q.x + 27] : [q.x - 16, q.x + q.en + 16])); let en = 1e9; hedefX = m.x; const P = d.pullar!, pul = P.yerler.find(([, , f], i) => f === ilk && !P.alindi[i]), git = pul ? pul[0] : m.x; for (let x = D.x + 18; x <= D.x + 384; x += 3) if (!tehlike.some(([p, q]) => x > p && x < q) && Math.abs(x - git) < en) { en = Math.abs(x - git); hedefX = x; }
         yield* bekle(tepki() * 0.7); hedefX = Math.max(D.x + 16, Math.min(D.x + 384, hedefX + sasma() * 0.3)); zaman = insan ? (r() - 0.5) * 0.18 * (b.sapma / 28) : 0; continue;
       }
       const alcak = S1.find((q) => q.en > 300 && q.yon !== 0), kalan = alcak ? (alcak.vurus - N.vurus) * KILIC.vurus : 9; if (alcak && m.yerde && kalan < 0.24 + zaman && kalan > -0.05) tut = 0.3;

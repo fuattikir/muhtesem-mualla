@@ -54,7 +54,13 @@ export class Resimlik {
   /** Bölümde kullanılmayan resimleri ekran kartından siler. Onları kullanan sahne kapanmış olmalı. */
   birak(no: number) {
     const kalsin = new Set(bolumResimleri(no)), beklesin = new Set([...kalsin, ...bolumResimleri(no + 1)]);
-    for (const ad of HEPSI) { if (!kalsin.has(ad) && this.doku.exists(ad)) this.doku.remove(ad); if (!beklesin.has(ad)) this.ham.delete(ad); }
+    for (const ad of HEPSI) { if (!kalsin.has(ad) && this.doku.exists(ad)) this.sil(ad); if (!beklesin.has(ad)) this.ham.delete(ad); }
+  }
+
+  /** Dokuyu siler, çözülmüş resmi de hemen boşaltır: Safari onu kendiliğinden bırakmıyor, her bölüm geçişinde bellek büyüyordu. */
+  private sil(ad: string) {
+    const resimler = this.doku.get(ad).source.map((q) => q.image as unknown); this.doku.remove(ad);
+    for (const r of resimler) if (r instanceof HTMLImageElement) r.removeAttribute('src');
   }
 
   private al(ad: string) {

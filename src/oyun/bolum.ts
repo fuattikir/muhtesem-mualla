@@ -75,7 +75,7 @@ export interface Gecis { ad: string; kenar: number; hedef: number; y: number; he
 
 export interface Bolum {
   en: number; /** Haritanın sol ucu; yazılmazsa 0. */ sol?: number;
-  yerler: Yer[]; /** Yolu gösteren, toplanınca ezgi çalan küçük parçalar. */ pullar?: [number, number][];
+  yerler: Yer[]; /** Yolu gösteren, toplanınca ezgi çalan küçük parçalar; üçüncü sayı varsa sandıktaki o figürle belirir. */ pullar?: [number, number, number?][];
   yollar?: Yol[];
   kuslar?: Kus[];
   pasa?: PasaSahnesi[];

@@ -34,7 +34,12 @@ describe('10. bölüm', () => {
     it('hıçkıran musluğun hıçkırığını tutar: su yüksekte kalır', () => { const d = baslat(5); koy(d, 7560, 40, false); d.m.yon = 1; bas(d); kos(d, 1.6, { zipla: true }); for (let i = 0; i < 12; i++) { kos(d, 0.1); expect(d.derin!.sular[6].ust).toBeLessThan(106); } });
   });
   it('manikaya değen fırlar, zincir sonraki yere ulaştırır; şapkayı yutmaz, geri hapşırır', () => {
-    const varis = [[3700, 3860], [3780, 3980], [4400, 4700]]; S.manikalar.slice(0, 3).forEach((M, i) => { const d = baslat(3); koy(d, M.x - 30, M.y + 50, false); const o = kos(d, 2.2, (q) => ({ sag: i === 1 && !!q.derin!.ucus })); expect(o, `${i}`).toContain('manikaCekti'); expect(o, `${i}`).toContain('hapsirdi'); expect(d.m.x, `${i}`).toBeGreaterThan(varis[i][0]); expect(d.m.x, `${i}`).toBeLessThan(varis[i][1]); });
+    const varis = [[3700, 3860], [3780, 3980], [4400, 4700]]; S.manikalar.slice(0, 3).forEach((M, i) => { const d = baslat(3); koy(d, M.x - 30, M.y + 50, false); const o = kos(d, 2.2, (q) => ({ sag: i === 1 && !!q.derin!.ucus, zipla: i === 0 && !!q.derin!.ucus && q.m.x < 3560 })); expect(o, `${i}`).toContain('manikaCekti'); expect(o, `${i}`).toContain('hapsirdi'); expect(d.m.x, `${i}`).toBeGreaterThan(varis[i][0]); expect(d.m.x, `${i}`).toBeLessThan(varis[i][1]); });
+  });
+  it('ilk uçuşta zıplaya basan balon balığını aşar; basmayanın kabarcığı patlar ama yüzerek öteki manikaya varır', () => {
+    const M = S.manikalar[0], d = baslat(3); koy(d, M.x - 30, M.y + 50, false); const o = kos(d, 1.6); expect(o).toContain('balonDegdi'); expect(d.derin!.ucus).toBeUndefined(); expect(d.durum).toBe('oyun'); expect(d.derin!.nefes).toBeGreaterThan(0.4);
+    const yuzer = kos(d, 7, (q) => ({ sag: q.m.x < 3796, zipla: q.m.y > -40 })); expect(yuzer).toContain('manikaCekti'); expect(d.yakalanma).toBe(0);
+    for (const gec of [0.02, 0.1, 0.17]) { const e = baslat(3); koy(e, M.x - 30, M.y + 50, false); expect(kos(e, 1.4, (q) => ({ zipla: !!q.derin!.ucus && q.derin!.ucus.t > gec && q.m.x < 3560 })), `${gec}`).not.toContain('balonDegdi'); }
   });
   describe('kaçış', () => {
     it('ipliğin ucundaki tıpa çıkınca sel gelir; duran kapılır, koşan kurtulur; kapılar onu tutar', () => { const d = baslat(6); koy(d, S.tipa - 10, 40); expect(kos(d, 0.3, { sag: true })).toContain('tipaCikti'); expect(kos(d, 4)).toContain('selAldi'); const e = baslat(6); koy(e, 9200, 40); e.derin!.sel = { hal: 'gelir', x: 9050, t: 1, v: 200 }; const o = kos(e, 1, { sag: true }); expect(o).toContain('kapakKapandi'); expect(e.derin!.sel.x).toBeLessThanOrEqual(S.kapaklar[1].x); koy(e, 9900, 40); expect(kos(e, 2.4)).toContain('kapakPatladi'); });

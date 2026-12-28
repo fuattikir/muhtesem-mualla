@@ -21,7 +21,7 @@ export type Olay =
   | 'bardagaGirdi' | 'bardaktanCikti' | 'sapkaGecti' | 'yildizGirdi' | 'bardakKaydi' | 'bildi' | 'bilemedi'
   | 'kalkti' | 'kapiGeliyor' | 'bariyerGeliyor' | 'makasGeliyor' | 'eveGirdi' | 'evdenCikti' | 'terlik' | 'tokat' | 'bariyereCarpti' | 'frenledi' | 'makasDondu' | 'kolTutuk' | 'kancaAldi' | 'sokuldu' | 'kirildi' | 'rayBitti'
   | 'kutuyaGirdi' | 'kutudanCikti' | 'bolundu' | 'birlesti' | 'kesildi' | 'sigmadi' | 'yapisik' | 'asildi' | 'ustIndi' | 'kapiAcildi' | 'kapiKapandi' | 'bantDurdu' | 'firladi'
-  | 'pul' | 'kasaFirlatti' | 'kasaKirildi' | 'kulac' | 'sicradi' | 'nefesAz' | 'nefesAldi' | 'nefesBitti' | 'sapkaYuzdu' | 'muslukDondu' | 'hickirdi' | 'manikaCekti' | 'hapsirdi' | 'hapsucuk' | 'devCekti' | 'devHapsirdi' | 'kabarcikPatladi' | 'balonDegdi' | 'tipaCikti' | 'kapakKapandi' | 'kapakDayandi' | 'kapakPatladi' | 'selAldi'
+  | 'pul' | 'pulDizisi' | 'kasaFirlatti' | 'kasaKirildi' | 'kulac' | 'sicradi' | 'nefesAz' | 'nefesAldi' | 'nefesBitti' | 'sapkaYuzdu' | 'muslukDondu' | 'hickirdi' | 'manikaCekti' | 'hapsirdi' | 'hapsucuk' | 'devCekti' | 'devHapsirdi' | 'kabarcikPatladi' | 'balonDegdi' | 'tipaCikti' | 'kapakKapandi' | 'kapakDayandi' | 'kapakPatladi' | 'selAldi'
   | 'kilicSaplandi' | 'kilicCikti' | 'kilicHamle' | 'batti' | 'yamayaKondu' | 'dikildi' | 'igneyeBindi' | 'sokulme' | 'sokukAldi' | 'sandikKapandi' | 'dansAdimi' | 'sandikBitti'
   | 'kapida' | 'yanlisKapi' | 'dolapKapandi' | 'dolapAcildi'
   | 'kilPayi' | 'tuttu' | 'birakti' | 'savruldu' | 'telBitti' | 'sapkaTakildi' | 'ayrildi' | 'perdeAcildi'
