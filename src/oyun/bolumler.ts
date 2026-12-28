@@ -11,12 +11,13 @@ import { BOLUM9 } from './bolum9';
 import { BOLUM10 } from './bolum10';
 import { BOLUM11 } from './bolum11';
 import { BOLUM12 } from './bolum12';
+import { BOLUM13 } from './bolum13';
 
 /** Gösterinin tamamı 13 numaradır; burada yalnızca oynanabilenler durur. */
 export const NUMARA_SAYISI = 13;
 export interface Numara { bolum: Bolum; ad: string; /** Bölüm başındaki ara yazı. */ giris: string; /** Bölüm bitince, amacın neresinde olduğumuz. */ son: string }
 /** Kumpanyaya katılanlar: bölüm numarası ve ad. */
-export const KUMPANYA: [number, string][] = [[3, 'Paşa'], [4, 'Karo Kızı']];
+export const KUMPANYA: [number, string][] = [[3, 'Paşa'], [4, 'Karo Kızı'], [13, 'Eldiven'], [13, 'Sihirbaz']];
 export const NUMARALAR: Record<number, Numara> = {
   1: { bolum: BOLUM1, ad: 'Şapkadan Tavşan', giris: 'İki bin gece kulağından çekip çıkardılar. Bu gece şapkadan kendi çıkacak.', son: 'İlk kez şapkadan kendi çıktı.' },
   2: { bolum: BOLUM2, ad: 'Bitmeyen Mendil', giris: 'Yok oldu sanılan her şey buraya düşmüş. Bunlarla bir gösteri kurulur.', son: 'Artık kendi gösterisi var. Şimdi numaraları toplama zamanı.' },
@@ -30,6 +31,7 @@ export const NUMARALAR: Record<number, Numara> = {
   10: { bolum: BOLUM10, ad: 'Kayıp Vapur', giris: 'İpliğin ucu suyun dibinde uyuyan bir vapura iniyor. Mualla suda nefes alamaz. Neyse ki şapkanın içi hava dolu.', son: 'Afişteki sihirbazın tek eli çıplaktı. Eldiven o eli hemen tanıdı.' },
   11: { bolum: BOLUM11, ad: 'Kılıç Sandığı', giris: 'Şapka dikişlerinden sökülüyor. Eldiven yukarıdan dikmeye çalışıyor ama göremiyor. Şapkanı nereye atarsan orayı diker.', son: 'Kılıçlar yırtığı toplu iğne gibi tuttu. Uzun sürmez. Dipte tek bir ışık yanıyor.' },
   12: { bolum: BOLUM12, ad: 'Büyük Kayboluş', giris: 'Şapkanın dibi. Işık nereye değerse, kaybolan oraya geri gelir. Bu gece ışık senin şapkanda.', son: 'Yok etmeyi biliyordu, geri getirmeyi hiç öğrenememişti. Mualla ona gösterdi.' },
+  13: { bolum: BOLUM13, ad: 'Şapkadan Sihirbaz', giris: 'Şapka dibinden sökülüyor. Bugüne dek boşluğa atılan şapka kaybolurdu. Bu gece birisi tutar.', son: 'Önce tavşan çıktı, sonra bütün kumpanya, en son da sihirbaz.' },
 };
 export const oynanir = (no: number) => no in NUMARALAR;
 export const numara = (no: number) => NUMARALAR[no] ?? NUMARALAR[1];

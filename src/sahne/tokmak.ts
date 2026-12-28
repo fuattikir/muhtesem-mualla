@@ -21,8 +21,8 @@ export class Tokmak {
   /** Halkanın ağızda sallanması. */
   private c = 0;
   private cv = 0;
-  constructor(s: Phaser.Scene, readonly yuz: number, z = 4) {
-    const im = (ad: string) => s.add.image(0, 0, 'halka', ad).setScale(PX);
+  constructor(s: Phaser.Scene, readonly yuz: number, z = 4, atlas = 'halka') {
+    const im = (ad: string) => s.add.image(0, 0, atlas, ad).setScale(PX);
     this.ip = s.add.rectangle(0, 0, 1.7, 10, 0xd9d2f4, 0.9).setOrigin(0.5, 0).setDepth(z - 0.3); this.yildiz = im('asma').setDepth(z - 0.1);
     this.goz = im('tgoz_ac').setOrigin(0.5, 25 / 36).setPosition(0, -22); this.bebek = [0, 1].map(() => im('tbebek').setPosition(0, -21));
     this.bas = s.add.container(0, 0, [im(`tokmak${yuz}`).setOrigin(38 / 84, 66 / 72), im(`burun${yuz}`).setOrigin(12 / 16, 23 / 14), this.goz, ...this.bebek]).setDepth(z);

@@ -17,8 +17,8 @@ export class Cam {
   private kirp = Math.random() * 3;
   private bx = 0;
   private by = 0;
-  constructor(s: Phaser.Scene, readonly tur: CamTuru, private renk: number, z: { ic: number; on: number }, pabuclu = false) {
-    const im = (ad: string) => s.add.image(0, 0, 'bardak', ad).setScale(PX), [gx, gy, gk] = GOZ[tur];
+  constructor(s: Phaser.Scene, readonly tur: CamTuru, private renk: number, z: { ic: number; on: number }, pabuclu = false, atlas = 'bardak') {
+    const im = (ad: string) => s.add.image(0, 0, atlas, ad).setScale(PX), [gx, gy, gk] = GOZ[tur];
     const govde = tur === 'yatik' ? im(`camYatik${renk}`).setOrigin(18 / 150, 62 / 116) : tur === 'dik' ? im(`camDik${renk}`).setOrigin(62 / 116, 22 / 144) : tur === 'ters' ? im(`camTers${renk}`).setOrigin(62 / 116, 130 / 134) : im(`camGomulu${renk}`).setOrigin(68 / 128, 26 / 60);
     if (tur === 'yatik') this.ic = im('camYatikIc').setOrigin(24 / 40, 62 / 116).setDepth(z.ic); else if (tur === 'dik') this.ic = im('camDikIc').setOrigin(62 / 116, 25 / 42).setDepth(z.ic);
     this.goz = im(`goz${renk}`).setOrigin(42 / 76, 46 / 72).setPosition(gx, gy).setScale(PX * gk); this.bebek = [0, 1].map(() => im('bebek5').setOrigin(13 / 18, 17 / 26));

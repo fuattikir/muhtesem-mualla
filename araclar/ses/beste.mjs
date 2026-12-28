@@ -16,6 +16,7 @@ import { bolum9, SURE9, SURE9K, sesler9 } from './beste9.mjs';
 import { bolum10, SURE10, SURE10K, sesler10 } from './beste10.mjs';
 import { bolum11, SURE11, sesler11 } from './beste11.mjs';
 import { bolum12, SURE12, SURE12K, sesler12 } from './beste12.mjs';
+import { bitis13, bolum13, SURE13, sesler13 } from './beste13.mjs';
 import { giris, SUREG } from './giris.mjs';
 import * as ornek from './ornek.mjs';
 
@@ -137,14 +138,16 @@ const SESLER = {
   kovala: TEK(1.4, (k) => { ['D3', 'Eb3', 'F#3', 'A3'].forEach((m, i) => k.ekle(c.pirinc(n(m), 0.7, 1.2), i * 0.03, 0.4, i * 0.3 - 0.4)); for (let i = 0; i < 16; i++) k.ekle(c.timpani(n('D2'), 0.25 + i * 0.05), i * 0.045, 0.5); }, 0.25),
   alkis: TEK(3.7, (k) => k.ekle(c.alkis(3.6, 1), 0, 0.9), 0.12),
   sahne: TEK(0.5, (k) => { k.ekle(c.tek(0.8, 0.45), 0); k.ekle(c.supurme(90, 60, 0.2, 0.7), 0); }, 0.3),
-  ...sesler2({ c, n, TEK }), ...sesler3({ c, n, TEK }), ...sesler4({ c, n, TEK }), ...sesler5({ c, n, TEK }), ...sesler6({ c, n, TEK }), ...sesler7({ c, n, TEK }), ...sesler8({ c, n, TEK }), ...sesler9({ c, n, TEK }), ...sesler10({ c, n, TEK }), ...sesler11({ c, n, TEK }), ...sesler12({ c, n, TEK }),
+  ...sesler2({ c, n, TEK }), ...sesler3({ c, n, TEK }), ...sesler4({ c, n, TEK }), ...sesler5({ c, n, TEK }), ...sesler6({ c, n, TEK }), ...sesler7({ c, n, TEK }), ...sesler8({ c, n, TEK }), ...sesler9({ c, n, TEK }), ...sesler10({ c, n, TEK }), ...sesler11({ c, n, TEK }), ...sesler12({ c, n, TEK }), ...sesler13({ c, n, TEK, ezgi }),
 };
 
 const PARCA = {
-  sakin: [SURE, sakin, 0.16], eldiven: [SURE, eldiven, 0.2], kacis: [SURE, kacis, 0.12], acilis: [32 * ACILIS_VURUS, acilis, 0.34], bitis: [6.2, bitis, 0.22],
-  ...bolum2({ c, n, ezgi, el, guc }), ...bolum3({ c, n, ezgi, el, guc }), ...bolum4({ c, n, ezgi, el, guc }), ...bolum5({ c, n, ezgi, el, guc }), ...bolum6({ c, n, ezgi, el, guc }), ...bolum7({ c, n, ezgi, el, guc }), ...bolum8({ c, n, ezgi, el, guc }), ...bolum9({ c, n, ezgi, el, guc }), ...bolum10({ c, n, ezgi, el, guc }), ...bolum11({ c, n, ezgi, el, guc }), ...bolum12({ c, n, ezgi, el, guc }), ...giris({ c, n, ezgi, el, guc }),
+  sakin: [SURE, sakin, 0.16], eldiven: [SURE, eldiven, 0.2], kacis: [SURE, kacis, 0.12], acilis: [32 * ACILIS_VURUS, acilis, 0.34], bitis: [6.2, bitis, 0.22], ...bitis13({ c, n, ezgi }),
+  ...bolum2({ c, n, ezgi, el, guc }), ...bolum3({ c, n, ezgi, el, guc }), ...bolum4({ c, n, ezgi, el, guc }), ...bolum5({ c, n, ezgi, el, guc }), ...bolum6({ c, n, ezgi, el, guc }), ...bolum7({ c, n, ezgi, el, guc }), ...bolum8({ c, n, ezgi, el, guc }), ...bolum9({ c, n, ezgi, el, guc }), ...bolum10({ c, n, ezgi, el, guc }), ...bolum11({ c, n, ezgi, el, guc }), ...bolum12({ c, n, ezgi, el, guc }), ...bolum13({ c, n, ezgi, el, guc }), ...giris({ c, n, ezgi, el, guc }),
 };
-const PAKET = { giris: ['giris'], acilis: ['acilis'], muzik: ['sakin', 'eldiven', 'kacis'], muzik2: ['sakin2', 'eldiven2', 'kacis2'], muzik3: ['sakin3', 'eldiven3', 'kacis3'], muzik4: ['sakin4', 'eldiven4', 'kacis4'], muzik5: ['sakin5', 'eldiven5', 'kacis5'], muzik6: ['sakin6', 'eldiven6', 'kacis6'], muzik7: ['sakin7', 'eldiven7', 'kacis7'], muzik8: ['sakin8', 'eldiven8', 'kacis8'], muzik9: ['sakin9', 'eldiven9', 'kacis9'], muzik10: ['sakin10', 'eldiven10', 'kacis10'], muzik11: ['sakin11', 'eldiven11', 'kacis11'], muzik12: ['sakin12', 'eldiven12', 'kacis12'] }, DONGU = new Set(Object.values(PAKET).flat());
+/** Bir kez çalınan parçalar; 'bitis' efektlerle, son bölümünkiler o bölümle birlikte iner. */
+const TEKLER = ['bitis', 'zafer13', 'son13'];
+const PAKET = { giris: ['giris'], acilis: ['acilis'], muzik: ['sakin', 'eldiven', 'kacis'], muzik2: ['sakin2', 'eldiven2', 'kacis2'], muzik3: ['sakin3', 'eldiven3', 'kacis3'], muzik4: ['sakin4', 'eldiven4', 'kacis4'], muzik5: ['sakin5', 'eldiven5', 'kacis5'], muzik6: ['sakin6', 'eldiven6', 'kacis6'], muzik7: ['sakin7', 'eldiven7', 'kacis7'], muzik8: ['sakin8', 'eldiven8', 'kacis8'], muzik9: ['sakin9', 'eldiven9', 'kacis9'], muzik10: ['sakin10', 'eldiven10', 'kacis10'], muzik11: ['sakin11', 'eldiven11', 'kacis11'], muzik12: ['sakin12', 'eldiven12', 'kacis12'], muzik13: [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((i) => `z${i}`), ek13: ['zafer13', 'son13'] }, DONGU = new Set(Object.values(PAKET).flat().filter((a) => !TEKLER.includes(a)));
 const PAY = 0.12; // döngünün başına ve sonuna eklenen, dikişi gizleyen pay
 
 function yaz(ad, k, hedefTepe, bit) {
@@ -158,7 +161,7 @@ function uret(ad) {
   if (ad === 'sesler') { for (const [a, s] of Object.entries(SESLER)) { const k = new Kayit(s.sn + 0.25); s.fn(k); yaz(a, c.yanki(k, s.y), 0.8, 128); } return; }
   const [sn, fn, y] = PARCA[ad];
   let k = new Kayit(DONGU.has(ad) ? sn + 3 : sn); fn(k); k = c.yanki(k, y);
-  if (ad !== 'bitis') k = c.plak(k, sn); else k = c.plak(k);
+  if (!TEKLER.includes(ad)) k = c.plak(k, sn); else k = c.plak(k);
   if (DONGU.has(ad)) { // kuyruğu başa sar, iki uca pay ekle
     const N = Math.round(sn * HZ), p = Math.round(PAY * HZ), son = new Kayit((N + 2 * p) / HZ);
     for (const y2 of ['sol', 'sag']) { const x = k[y2]; for (let i = N; i < x.length; i++) x[i - N] += x[i]; for (let i = 0; i < son.n; i++) son[y2][i] = x[(i - p + N) % N]; }
@@ -170,17 +173,18 @@ function uret(ad) {
 fs.mkdirSync(hedef, { recursive: true }); fs.mkdirSync(yayin, { recursive: true });
 if (process.argv[2] && process.argv[2] !== 'efekt') uret(process.argv[2]);
 else if (process.argv[2]) { // yalnız efektler: müzik yeniden üretilmez
-  uret('sesler'); const J = path.resolve(burasi, '../../src/ses/parcalar.json'), b = JSON.parse(fs.readFileSync(J, 'utf8')); b.sesler = Object.keys(SESLER);
+  uret('sesler'); if (process.argv[3] === '13') for (const a of TEKLER.slice(1)) uret(a); const J = path.resolve(burasi, '../../src/ses/parcalar.json'), b = JSON.parse(fs.readFileSync(J, 'utf8')); b.sesler = Object.keys(SESLER);
   if (process.argv[3]) { // node beste.mjs efekt 9: o bölümün müziği de
     const no = process.argv[3], adlar = PAKET[`muzik${no}`]; await Promise.all(adlar.map((p) => new Promise((ok, hata) => spawn(process.execPath, [fileURLToPath(import.meta.url), p], { stdio: 'inherit' }).on('exit', (k) => (k ? hata(new Error(p)) : ok())))));
     for (const a of adlar) b.sure[a] = PARCA[a][0]; b.paket = PAKET; fs.writeFileSync(path.join(yayin, `muzik${no}.json`), JSON.stringify(Object.fromEntries(adlar.map((a) => [a, fs.readFileSync(path.join(hedef, `${a}.mp3`)).toString('base64')]))));
   }
+  if (process.argv[3] === '13') fs.writeFileSync(path.join(yayin, 'ek13.json'), JSON.stringify(Object.fromEntries(PAKET.ek13.map((a) => [a, fs.readFileSync(path.join(hedef, `${a}.mp3`)).toString('base64')]))));
   fs.writeFileSync(J, JSON.stringify(b));
   fs.writeFileSync(path.join(yayin, 'efekt.json'), JSON.stringify(Object.fromEntries([...Object.keys(SESLER), 'bitis'].map((a) => [a, fs.readFileSync(path.join(hedef, `${a}.mp3`)).toString('base64')])))); console.log(Object.keys(SESLER).length, 'efekt');
 } else {
   // Parça adı verilirse yalnız o, verilmezse hepsi üretilir; sonra paketlenir.
   await Promise.all([...Object.keys(PARCA), 'sesler'].map((p) => new Promise((ok, no) => spawn(process.execPath, [fileURLToPath(import.meta.url), p], { stdio: 'inherit' }).on('exit', (k) => (k ? no(new Error(`${p} üretilemedi`)) : ok())))));
-  fs.writeFileSync(path.resolve(burasi, '../../src/ses/parcalar.json'), JSON.stringify({ pay: PAY, sure: { giris: SUREG, acilis: 32 * ACILIS_VURUS, ...Object.fromEntries(['sakin', 'eldiven', 'kacis'].flatMap((a) => [[a, SURE], [`${a}2`, SURE2], [`${a}3`, SURE3], [`${a}4`, SURE4], [`${a}5`, SURE5], [`${a}6`, SURE6], [`${a}7`, SURE7], [`${a}8`, SURE8], [`${a}9`, SURE9], [`${a}10`, SURE10], [`${a}11`, SURE11], [`${a}12`, SURE12]])), eldiven4: SURE4D, kacis4: SURE4K, kacis5: SURE5K, kacis6: SURE6K, kacis7: SURE7K, kacis8: SURE8K, kacis9: SURE9K, kacis10: SURE10K, kacis12: SURE12K }, paket: PAKET, sesler: Object.keys(SESLER) }));
+  fs.writeFileSync(path.resolve(burasi, '../../src/ses/parcalar.json'), JSON.stringify({ pay: PAY, sure: { giris: SUREG, acilis: 32 * ACILIS_VURUS, ...Object.fromEntries(['sakin', 'eldiven', 'kacis'].flatMap((a) => [[a, SURE], [`${a}2`, SURE2], [`${a}3`, SURE3], [`${a}4`, SURE4], [`${a}5`, SURE5], [`${a}6`, SURE6], [`${a}7`, SURE7], [`${a}8`, SURE8], [`${a}9`, SURE9], [`${a}10`, SURE10], [`${a}11`, SURE11], [`${a}12`, SURE12]])), eldiven4: SURE4D, kacis4: SURE4K, kacis5: SURE5K, kacis6: SURE6K, kacis7: SURE7K, kacis8: SURE8K, kacis9: SURE9K, kacis10: SURE10K, kacis12: SURE12K, ...Object.fromEntries([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((i) => [`z${i}`, SURE13])) }, paket: PAKET, sesler: Object.keys(SESLER) }));
   // İndirme yöneticileri .mp3 isteklerini kapıp oyunu sessiz bırakabiliyor; sesler bu yüzden JSON içinde taşınır.
   const paket = (adlar) => JSON.stringify(Object.fromEntries(adlar.map((a) => [a, fs.readFileSync(path.join(hedef, `${a}.mp3`)).toString('base64')])));
   fs.writeFileSync(path.join(yayin, 'efekt.json'), paket([...Object.keys(SESLER), 'bitis'])); for (const [p, adlar] of Object.entries(PAKET)) fs.writeFileSync(path.join(yayin, `${p}.json`), paket(adlar));

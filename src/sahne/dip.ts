@@ -188,7 +188,7 @@ export class DipCizim {
   akit(q: number, dt: number, kendi: boolean) {
     this.saat += dt; const n = this.basilan.length, dur = DUR_NOK[n]; if (dur === undefined || q + dt < dur) { this.bekT = 0; return q + dt; } if (!this.bekT) this.bekT = this.saat; if (this.saat - this.bekT > (kendi ? 0.7 : 3.4)) this.basilan.push(this.saat); return this.basilan.length > n ? dur + 0.001 : dur;
   }
-  dokun(ilkKez: boolean) { if (this.bekT) { if (this.saat - this.bekT > 0.12) this.basilan.push(this.saat); this.bekT = 0; return true; } return ilkKez || this.saat - (this.basilan.at(-1) ?? -9) < 1.2; }
+  dokun(ilkKez: boolean) { if (this.bekT) { if (this.saat - this.bekT > 0.12) { this.basilan.push(this.saat); this.bekT = 0; } return true; } return ilkKez || this.saat - (this.basilan.at(-1) ?? -9) < 1.2; }
   /** Oyuncuyu bekleyen yer: künye onu gösterir. */
   get siradaki() { const D = this.d.isik!.s.dip; return !this.bekT ? undefined : this.basilan.length < Z.T.length ? { x: D.sihirbaz + 50, y: D.y - 14, alt: true, yazi: this.basilan.length ? 'bir daha' : 'elini sok', dugme: 'sapka' as const } : { x: D.sihirbaz + 196, y: D.y - 74, alt: false, yazi: 'avcuna zıpla', dugme: 'zipla' as const }; }
 

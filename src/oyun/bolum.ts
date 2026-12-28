@@ -81,6 +81,23 @@ export interface PervaneYolu { kap: number; yol: [number, number][] }
 /** Şapkanın dibi. giris: içeride bu kadar yürüyünce karşılaşılır; hedefler: karanlıkta geri getirilecekler (Karo Kızı, Paşa); lamba: büyük ışığın yeri. */
 export interface DipSahnesi { x: number; x2: number; y: number; giris: number; sihirbaz: number; hedefler: { x: number; y: number }[]; lamba: { x: number; y: number } }
 export interface IsikSahnesi { kayiplar: Kayip[]; nobetciler: Nobetci[]; askilar: Aski[]; sarkaclar: Sarkac[]; pervane: PervaneYolu; dip: DipSahnesi; /** Gölge oyunu perdesinin iki ucu. */ perde: [number, number] }
+/** Boşluk: buraya atılan şapkayı Eldiven'in avcu y yüksekliğinde tutar. at: şapkayı tutunca götürdüğü yer, oradan atılan karşıya varır; guc: Mualla'yı ne kadar yükseğe attığı; salin: tutarken sağa sola ne kadar gezdiği. */
+export interface AvucBolgesi { x: number; x2: number; y: number; at: number; guc: number; salin?: number }
+/** Çaprazlanan kılıçlar: `acik` saniye açık, `kapali` saniye kapalı durur. */
+export interface KilicKapisi { x: number; x2: number; y: number; acik: number; kapali: number; faz?: number }
+/** Şapkanın yüzdüğü deniz: vapur altından fırlar, bacası (orta, tepe) noktasına kadar çıkar. */
+export interface DenizSahnesi { x: number; x2: number; ust: number; orta: number; tepe: number }
+/** Çatısına basılınca (dx, dy) kadar uçan tramvay. toplar: kalkıştan kaç saniye sonra çatıdan top yuvarlandığı. */
+export interface UcanTramvay { x: number; y: number; en: number; dx: number; dy: number; sure: number; toplar: number[] }
+/** Paşa'nın sırtında yukarı uçuş: x-x2 arasındaki bacadan ust'e. pasa: beklediği yer; kafesler: çarpılan kafesler. */
+export interface YukariUcus { x: number; x2: number; ust: number; pasa: [number, number]; kafesler: [number, number][] }
+export type Dost = 'testere' | 'tokmak' | 'kiz' | 'tramvay' | 'vapur' | 'bardak' | 'pasa';
+/** sal: [yatay, dikey, saniye] kadar salınır; vapurun tepedeyken attığı daha yükseğe çıkar. */
+export interface Tutar { x: number; y: number; kim: Dost; sal?: [number, number, number] }
+/** Tepedeki zincir: x'ten sonra atılan şapkayı sıradaki dost tutar. avuc: hepsinin toplandığı avuç; isik: şapkanın ağzı. */
+export interface Zincir { x: number; tutanlar: Tutar[]; avuc: { x: number; y: number; en: number }; isik: { x: number; y: number } }
+/** omurga: yolun ortası, sökük bunun üstünde ilerler; taban: [x, y] buradan sonra bu y'nin altına düşeni Eldiven tutar; sokulme: söküğün başladığı x; hizlar: [x, hız]. kartlar: şapkanın altına kart gelen boşluk (y altı, ust üstü). */
+export interface CikisSahnesi { omurga: [number, number][]; taban: [number, number][]; sokulme: number; hizlar: [number, number][]; avuclar: AvucBolgesi[]; kapilar: KilicKapisi[]; deniz: DenizSahnesi; yaylilar: [number, number][]; tramvay: UcanTramvay; kartlar: { x: number; x2: number; y: number; ust: number }; ucus: YukariUcus; zincir: Zincir; cemberler: { no: number; x: number; y: number }[] }
 /** Basılınca dağılan, aynada karşılığı olmayan basamak. */
 export interface Yalanci { x: number; y: number; en: number }
 export interface Havuz { x: number; en: number; golge: number; /** Bu halkanın üstüne düşer; Eldiven onu ayırınca ışık söner. */ halka?: number }
@@ -104,6 +121,7 @@ export interface Bolum {
   derin?: DerinSahnesi;
   kilic?: KilicSahnesi;
   isik?: IsikSahnesi;
+  cikis?: CikisSahnesi;
   yalancilar?: Yalanci[];
   /** Bu x'ten sonrası aynanın içidir: ekran ters döner. */
   tersten?: [number, number];

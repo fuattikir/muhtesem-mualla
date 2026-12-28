@@ -132,22 +132,22 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
 
 const EK = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u', 'u', 'i', 'si', 'ü'];
 /** Amacın neresindeyiz: "13 numaranın 2'si hazır". */
-const hazirSayisi = () => { const n = Object.keys(defter.veri.biten).length; return n ? `${NUMARA_SAYISI} numaranın ${n}'${EK[n]} hazır` : `${NUMARA_SAYISI} numaralık bir gösteri kuruluyor`; };
+const hazirSayisi = () => { const n = Object.keys(defter.veri.biten).length; return n >= NUMARA_SAYISI ? `Gösteri tamam: ${NUMARA_SAYISI} numaranın ${n}'${EK[n]} de hazır` : n ? `${NUMARA_SAYISI} numaranın ${n}'${EK[n]} hazır` : `${NUMARA_SAYISI} numaralık bir gösteri kuruluyor`; };
 
 /** Bölüm sonu ekranı. */
 export function bitisiYaz(no: number, harfler: boolean[], pul?: { ad: string; sayi: number; hepsi: number }) {
   const P = el('bitisPul'); P.hidden = !pul; if (pul) { P.textContent = `${pul.ad} ${pul.sayi}/${pul.hepsi}`; P.classList.toggle('tamam', pul.sayi === pul.hepsi); }
   const n = harfler.filter(Boolean).length, b = numara(no), sonra = oynanir(no + 1), s = el('siradaki');
   el('bitis').dataset.no = String(no); el('bitisBaslik').textContent = b.ad; harfleriYaz(el('bitisHarf'), harfler);
-  el('bitisYazi').textContent = `${b.son} ${hazirSayisi()}.${n < 6 ? ` Afişin renklenmesi için ${6 - n} harf daha lazım.` : ''}`;
-  const a = el<HTMLImageElement>('afis'); a.src = `resim/afis${no > 1 ? no : ''}.webp`; a.classList.toggle('soluk', n < 6);
+  el('bitisYazi').textContent = `${b.son} ${hazirSayisi()}.${n < 6 && no < NUMARA_SAYISI ? ` Afişin renklenmesi için ${6 - n} harf daha lazım.` : ''}`;
+  const a = el<HTMLImageElement>('afis'); a.src = `resim/afis${no > 1 ? no : ''}.webp`; a.classList.toggle('soluk', n < 6 && no < NUMARA_SAYISI); // son numaranın afişi her zaman renklidir: gösteri tamamlandı
   s.textContent = sonra ? 'Sıradaki numara' : 'Programa bak'; el('bitis').hidden = false; s.focus({ preventScroll: true });
 }
 
 /** 13 bilet: oynanabilenler düğmedir. */
 function programiYaz(sec: (no: number) => void) {
   const ekip = KUMPANYA.filter(([no]) => defter.veri.biten[no]).map(([, ad]) => ad);
-  el('programDurum').textContent = hazirSayisi() + (ekip.length ? `. Kumpanya: Mualla, ${ekip.join(', ')}` : '');
+  el('programDurum').textContent = hazirSayisi() + (ekip.length ? `. Kumpanya: Mualla, ${ekip.join(', ')}` : ''); el('program').classList.toggle('altin', Array.from({ length: NUMARA_SAYISI }, (_, i) => defter.veri.biten[i + 1] ?? []).every((h) => h.filter(Boolean).length === 6)); // bütün harfleri bulanın biletleri yaldızlanır
   el('biletler').replaceChildren(...Array.from({ length: NUMARA_SAYISI }, (_, i) => {
     const no = i + 1, li = document.createElement('li'), acik = oynanir(no) && (no === 1 || !!defter.veri.biten[no - 1]), biten = defter.veri.biten[no], k = document.createElement(acik ? 'button' : 'div');
     k.className = `bilet${acik ? '' : ' kapali'}${biten ? ' hazir' : ''}`; k.append(Object.assign(document.createElement('b'), { textContent: String(no) }), Object.assign(document.createElement('span'), { className: 'ad', textContent: acik ? numara(no).ad : 'Yakında' }));

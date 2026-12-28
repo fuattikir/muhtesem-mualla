@@ -2,15 +2,15 @@
 
 Tarayıcıda oynanan 2D platform oyunu. Mualla şapkasını atar, sonra şapkanın olduğu yerden çıkar.
 
-Şimdilik ilk bölüm oynanabiliyor: **Şapkadan Tavşan**.
+Gösterinin 13 numarası da baştan sona oynanabiliyor. Her numara tek bir yeni oyuncak öğretir; sonuncusu hepsini bir araya getirir.
 
 ## Oynanış
 
 | | Telefon (yan tutarak) | Bilgisayar |
 |---|---|---|
-| Yürü | Soldaki iki düğme | Oklar ya da A ve D |
-| Zıpla | Sağdaki ok düğmesi | Boşluk |
-| Şapkayı at, içinden çık | Şapka düğmesi | X |
+| Yürü | Soldaki iki düğme | A ve D ya da oklar |
+| Zıpla | Sağdaki ok düğmesi | W |
+| Şapkayı at, içinden çık | Şapka düğmesi | Boşluk ya da X |
 
 iPhone'da Safari sayfalara tam ekran izni vermez. Bunun için Paylaş menüsünden "Ana Ekrana Ekle"yi seç.
 
