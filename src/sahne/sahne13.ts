@@ -95,7 +95,7 @@ export class SonSahne {
     // --- Şapka oyuncuya uçar, içi ekranı kaplar; kararır, boş sahne açılır, "Son" yazar ---
     { const a = Z.at + 0.32, w = u01(a, Z.dolu), k = 0.05 + 5.4 * w * w * w; if (gecti(Z.at + 0.3)) { calar.cal('at', 0.8); calar.sondur('zafer13', 0.35); calar.cal('son13'); } this.ic.setVisible(arasi(a, Z.dolu + 0.3)).setPosition(ara(sabitEn / 2 + 30, sabitEn / 2, w) * oran, ara(120, 165, w) * oran - 60 * sin(PI * min(1, w * 1.6)) * oran).setScale((k * oran) / 1.6).setAngle(-520 * w * (1.2 - 0.2 * w));
       const kap = q < 1 ? 1 - e(0.05, 0.9) : e(Z.dolu - 0.12, Z.dolu + 0.16) * (1 - e(Z.gece, Z.gece + 1.1)); this.siyah.setVisible(kap > 0).setAlpha(kap).setDisplaySize(W, 340 * oran); this.sonYazi.forEach((y, i) => { const h2 = e(Z.son + i * 0.6, Z.son + 0.9 + i * 0.6); y.setAlpha(h2).setPosition((sabitEn / 2) * oran, (i ? 104 : 66) * oran).setScale(oran * (1.08 - 0.08 * h2)); });
-      const b = 21 * oran * (e(0.9, 1.8) * (1 - e(Z.salonS - 0.1, Z.salonS + 0.7)) + e(Z.dolu, Z.dolu + 0.1)); this.bant[0].setVisible(b > 0.1).setSize(W, b).setDisplaySize(W, b).setY(-1); this.bant[1].setVisible(b > 0.1).setSize(W, b).setDisplaySize(W, b).setY(340 * oran + 1); }
+      const b = 21 * oran * (e(0.9, 1.8) * (1 - e(Z.salonS - 0.1, Z.salonS + 0.7)) + e(Z.dolu, Z.dolu + 0.1)); const T = 40 * oran; this.bant.forEach((g, i) => g.setVisible(b > 0.1).setSize(W + 2 * T, b + T).setDisplaySize(W + 2 * T, b + T).setPosition(-T, i ? 340 * oran + T : -T)); } // ekran sarsılınca kenarı açılmasın diye dışarı taşar
 
     const M = this.mualla(q, t, gecti, e, u01, arasi, elini); return { ...M, ex: 0, ey: 0, el: false, kapa: (_i: number) => 0.2, aci: 0, z: 10.4, olcek: 0.8, perde: Z.perde, kam: this.kamera(q, plan, e) };
     void d; void hypot;
@@ -111,7 +111,7 @@ export class SonSahne {
       case 'yuz': return { x: AX + 30, gorus: ara(142, 126, u(Z.yuzK, Z.yuzS)), ky: -103 - ara(142, 126, u(Z.yuzK, Z.yuzS)) / 2, plan };
       case 'icten': { const g = ara(128, 112, u(Z.ictenA, Z.elK)); return { x: IctenPlan.X, gorus: g, ky: ara(12, 23, e(Z.elCik - 0.4, Z.elCik + 0.8)) - g / 2, plan }; }
       case 'eller': { const g = ara(148, 120, yum(u(Z.elK, Z.tut))) + 26 * e(Z.tut + 0.5, Z.elS); return { x: ElPlan.X, gorus: g, ky: -2 - 10 * e(Z.elS - 0.7, Z.elS) - g / 2, plan }; }
-      case 'cikis': return sec([[Z.elS, 226, 30, -88], [Z.pat, 262, 14, -100], [Z.atla, 300, -8, -96]]);
+      case 'cikis': return sec([[Z.elS, 226, 30, -88], [Z.sikis, 296, 12, -116], [Z.atla + 0.3, 306, -8, -104]]);
       case 'salon': { const w = e(Z.hepsi - 0.1, Z.hepsi + 1.3), g = ara(ara(210, 178, u(Z.salonA, Z.hepsi)), 372, w); return { x: SalonPlan.X, gorus: g, ky: ara(82, -26, w) - g / 2, plan }; }
       case 'final': return sec([[Z.salonS, 420, 0, -128], [Z.git, 236, -92, -84], [Z.donus + 0.4, 420, 0, -128], [Z.ip - 0.2, 376, 0, -146]]);
       case 'gece': { const g = ara(220, 172, yum(u(Z.gece, Z.uyku))); return { x: X + 8, gorus: g, ky: -88 - g / 2, plan }; }
