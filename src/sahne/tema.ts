@@ -145,7 +145,7 @@ export const TEMA: Record<number, Tema> = {
     deniz: { doku: ['bulut6b', 'bulut6a'], merkez: 1e7 }, vapur: false, muzik: 'bolum12', ufuksuz: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
   },
   13: {
-    denge: { muzik: 1.05, kacis: 1, ara: { kanat: 1.1 }, ses: { zipla: 0.6, indi: 0.6, adim: 0.45, kanat: 0.3, bayrak: 0.7, harf: 0.8, at: 0.75, sapkaDondu: 0.5, tramKalkti: 0.8, sokulme: 0.7 } },
+    denge: { muzik: 1.05, kacis: 1, ara: { kanat: 1.1 }, ses: { zipla: 0.6, indi: 0.6, adim: 0.45, kanat: 0.3, bayrak: 0.7, harf: 0.8, at: 0.75, sapkaDondu: 0.5, tramKalkti: 0.8, sokulme: 0.7, kartAtildi: 0.4, kartTitredi: 0.4, kartDustu: 0.4 } },
     gok: 'kuyu13', zemin: ['zemin'], sacak: ['', 0], zeminDibi: 0x0d1130, kenarli: false, sehir: 0xffffff, sehirAlfa: 0, uzak: 0xffffff, yakin: 0xffffff, ip: 0xedb648,
     deniz: { doku: ['bulut6b', 'bulut6a'], merkez: 1e7 }, vapur: false, muzik: 'bolum13', ufuksuz: true, asili: [], yerde: [], on: [], duygu: [[0, 0]],
   },

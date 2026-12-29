@@ -84,11 +84,11 @@ export interface IsikSahnesi { kayiplar: Kayip[]; nobetciler: Nobetci[]; askilar
 /** Boşlukta bekleyen dost. x-x2 arasından, ada'nın üstünden atılan şapka ona gider; şapkayı tepe'ye kaldırır, içinden çıkanı hedef'e fırlatır (pay: hedefin ne kadar üstünden geçtiği). */
 export interface Gecit { kim: 'gemi' | 'eldiven'; x: number; x2: number; ada: number; yer: [number, number]; tepe: [number, number]; hedef: [number, number]; pay: number }
 /** Çatısına basılınca (dx, dy) kadar, dalgalı bir rayda giden tramvay. */
-export interface RayliTramvay { x: number; y: number; en: number; dx: number; dy: number; sure: number; dalga: number; /** Yolda havada bekleyen kayıp eşyalar: zıplayıp değince çatıya binerler. */ yolcular: { ad: string; x: number; y: number }[] }
-/** Paşa'nın sırtında yukarı uçuş: x-x2 arasından ust'e. pasa: beklediği yer; kalkis: şapkanın ona atılabildiği adanın solu; hedef: indiği yer. */
-export interface YukariUcus { x: number; x2: number; ust: number; pasa: [number, number]; ada: number; kalkis: number; hedef: [number, number] }
+export interface RayliTramvay { x: number; y: number; en: number; dx: number; dy: number; sure: number; dalga: number; /** Çatıda yolculuk eden kayıp eşyalar. */ yolcular: string[]; /** Çatıya uzanan bariyer kolları: üstlerinden zıplanır. yuk: çatıdan yüksekliği. */ kollar: { x: number; y: number; yuk: number }[] }
+/** Paşa'nın sırtında yukarı uçuş: x-x2 arasından ust'e. pasa: beklediği yer; kalkis: şapkanın ona atılabildiği adanın solu; hedef: indiği yer; catilar: yoldaki dam parçaları, acik boş kalan yandır. */
+export interface YukariUcus { catilar: { x: number; x2: number; y: number; acik: 1 | -1 }[]; x: number; x2: number; ust: number; pasa: [number, number]; ada: number; kalkis: number; hedef: [number, number] }
 /** Son bölüm. katlar: her dostun katı, basılınca bir alttakiyle vedalaşılmış olur; kartlar: Karo Kızı'nın sırayla dizdiği basamaklar, sonuncusu cebindeki kart; tepe: Eldiven'in açık avcu ve şapkanın ağzı; sonAda: avuca buradan çıkılır. */
-export interface CikisSahnesi { katlar: { x: number; x2: number; y: number }[]; gecitler: Gecit[]; denizUst: number; tramvay: RayliTramvay; kiz: [number, number]; kartlar: [number, number][]; ucus: YukariUcus; sonAda: { x: number; x2: number; y: number }; tepe: { x: number; y: number; en: number; isik: { x: number; y: number } } }
+export interface CikisSahnesi { katlar: { x: number; x2: number; y: number }[]; gecitler: Gecit[]; denizUst: number; tramvay: RayliTramvay; kiz: [number, number]; kartlar: [number, number][]; ucus: YukariUcus; sonAda: { x: number; x2: number; y: number }; /** Son koşunun tahtaları: basınca çöker. */ tahtalar: [number, number][]; tepe: { x: number; y: number; en: number; isik: { x: number; y: number } } }
 /** Basılınca dağılan, aynada karşılığı olmayan basamak. */
 export interface Yalanci { x: number; y: number; en: number }
 export interface Havuz { x: number; en: number; golge: number; /** Bu halkanın üstüne düşer; Eldiven onu ayırınca ışık söner. */ halka?: number }

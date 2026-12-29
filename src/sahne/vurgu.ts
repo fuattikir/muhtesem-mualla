@@ -2,7 +2,7 @@ import * as Phaser from 'phaser';
 import { PX, RENK, sinirla } from './ortak';
 
 type Yer2 = { x: number; y: number; /** Künye hedefin altında durur, ucu yukarı bakar. */ alt?: boolean };
-export type Simge = 'sapka' | 'zipla' | 'sag' | 'dokun';
+export type Simge = 'sapka' | 'zipla' | 'sag' | 'sol' | 'dokun';
 
 /** Şapkanın havada bıraktığı teyel izi: nereden nereye gittiği bir bakışta okunur. */
 export class Teyel {
@@ -55,7 +55,7 @@ export class Kunye {
     const e = this.en, x = -e / 2, b = 30, y = this.ters ? 11 : -11 - b, sol = x + 21, orta = y + b / 2, govde = (g: Phaser.GameObjects.Graphics, p: number) => { g.fillRoundedRect(x - p, y - p, e + 2 * p, b + 2 * p, 7 + p); const u = this.ters ? -1 : 1, t = this.ters ? y : y + b; g.fillTriangle(-9 - p, t - u, 9 + p, t - u, 0, t + u * (11 + p * 1.5)); };
     this.zemin.clear().fillStyle(0x090a1a, 0.34); this.zemin.fillRoundedRect(x + 1, y + 2, e + 4, b + 5, 9); this.zemin.fillStyle(RENK.koyu, 1); govde(this.zemin, 2.4); this.zemin.fillStyle(RENK.safran, 1); govde(this.zemin, 0);
     this.simge.clear().lineStyle(3.6, RENK.koyu, 1); this.sapka.setVisible(simge === 'sapka').setPosition(sol + 1, orta); this.yazi.setPosition(x + 42, orta + 2);
-    if (simge === 'dokun') this.simge.strokeCircle(sol, orta, 8.4).fillStyle(RENK.koyu, 1).fillCircle(sol, orta, 3.6); else if (simge !== 'sapka') { const n = simge === 'zipla' ? [[-7, 4], [0, -4], [7, 4]] : [[-4, -7], [4, 0], [-4, 7]]; this.simge.beginPath().moveTo(sol + n[0][0], orta + n[0][1]).lineTo(sol + n[1][0], orta + n[1][1]).lineTo(sol + n[2][0], orta + n[2][1]).strokePath(); }
+    if (simge === 'dokun') this.simge.strokeCircle(sol, orta, 8.4).fillStyle(RENK.koyu, 1).fillCircle(sol, orta, 3.6); else if (simge !== 'sapka') { const n = simge === 'zipla' ? [[-7, 4], [0, -4], [7, 4]] : simge === 'sol' ? [[4, -7], [-4, 0], [4, 7]] : [[-4, -7], [4, 0], [-4, 7]]; this.simge.beginPath().moveTo(sol + n[0][0], orta + n[0][1]).lineTo(sol + n[1][0], orta + n[1][1]).lineTo(sol + n[2][0], orta + n[2][1]).strokePath(); }
   }
   private sonSimge: Simge = 'sapka';
   ciz(dt: number, t: number, kx: number, ky: number, en: number, gorus: number, oran: number, simge: Simge) {

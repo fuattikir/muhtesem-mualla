@@ -20,6 +20,9 @@ function cal(calgi, midi, sure, v, { birak = 0.08, titre = 0, kay = 0, gir = 0, 
 }
 /** Gerçek seyirci alkışı. hangi: 1 canlı başlar, 2 kısa, 3 uzun. */
 export function alkis(sn, hangi = 1) { const x = oku(`alkis_${hangi}.flac`), n = Math.min(x.length, Math.round(sn * HZ)), y = new Float32Array(n); for (let i = 0; i < n; i++) { const t = i / HZ, k = t / sn; y[i] = x[i] * 0.85 * Math.min(1, t / 0.04) * (k > 0.45 ? Math.cos(((k - 0.45) / 0.55) * Math.PI / 2) ** 1.5 : 1); } return y; }
+/** Alkış kaydının seyrek yerlerinden alınmış tek bir el çırpışı. */
+const SAK = [[3, 1.05], [3, 4.4], [3, 2.05], [1, 0.52], [3, 2.53], [1, 3.45]];
+export function sak(i = 0) { const [k, t0] = SAK[i % SAK.length], x = oku(`alkis_${k}.flac`), a = Math.max(0, Math.round((t0 - 0.006) * HZ)), n = Math.round(0.17 * HZ), y = new Float32Array(n); let tepe = 0; for (let j = 0; j < n; j++) { const t = j / HZ; y[j] = (x[a + j] ?? 0) * Math.min(1, t / 0.002) * Math.exp(-Math.max(0, t - 0.03) * 26); tepe = Math.max(tepe, Math.abs(y[j])); } return y.map((q) => (q / (tepe || 1)) * 0.9); }
 export const klarnet = (m, sure, v = 1, kay = 0) => (sure < 0.22 ? cal('klarnetk', m, sure, v * 0.62, { birak: 0.07 }) : cal('klarnet', m, sure, v * 0.62, { birak: 0.09, titre: 0.13, kay, gir: 0.012 }));
 /** Bağlı klarnet: önceki notanın nefesiyle sürer. */
 export const klarnetB = (m, sure, v = 1, kay = 0) => cal('klarnet', m, sure, v * 0.62, { birak: 0.055, titre: 0.16, kay, gir: 0.028, atla: 0.16 });

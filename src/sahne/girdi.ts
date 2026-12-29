@@ -75,13 +75,16 @@ export class Kumanda {
   /** Şapka o an atılamıyorsa düğmesi soluklaşır. */
   sapkaHazir(hazir: boolean, disarida = false) { const c = this.dugmeler.sapka.classList; c.toggle('soluk', !hazir); c.toggle('disarida', disarida && hazir); }
 
+  /** Basılı tutulan şapka düğmesinin çevresi ne kadar doldu (0-1); verilmezse halka kalkar. */
+  dolu(u?: number) { const e = this.dugmeler.sapka; e.classList.toggle('halka', u !== undefined); if (u !== undefined) e.style.setProperty('--dolu', `${Math.round(Math.min(1, u) * 360)}deg`); }
+
   /** yazi: şapka tuşunun o anda ne yapacağı. basiliTut: zıpla tuşuna basılı tutmayı gösterir. */
-  goster(ne: { hareket: boolean; sapka: boolean; vurgu?: boolean; yazi?: string; basiliTut?: boolean; ziplaYazi?: string; /** Tam basılacak an: düğme parlar. */ simdi?: boolean; /** Sağ yön düğmesinin üstünde: nereye yürüneceği. */ sagYazi?: string; /** Yazı oyunun içindeki künyede duruyor: düğme yalnız çağırır. */ kunyede?: boolean; /** Bitişte yalnız bu düğme kalır. */ yalniz?: 'zipla' }) {
+  goster(ne: { hareket: boolean; sapka: boolean; vurgu?: boolean; yazi?: string; basiliTut?: boolean; ziplaYazi?: string; /** Tam basılacak an: düğme parlar. */ simdi?: boolean; /** Sağ yön düğmesinin üstünde: nereye yürüneceği. */ sagYazi?: string; /** Yazı sağa değil sola çağırır. */ solda?: boolean; /** Yazı oyunun içindeki künyede duruyor: düğme yalnız çağırır. */ kunyede?: boolean; /** Bitişte yalnız bu düğme kalır. */ yalniz?: 'zipla' }) {
     for (const t of ['yuru', 'zipla'] as const) this.tusu(t).hidden = !ne.hareket || this.ogrendi.has(t);
     const z = this.tusu('zipla'); z.lastElementChild!.textContent = ne.ziplaYazi ?? (ne.basiliTut ? 'basılı tut' : 'zıpla'); z.classList.toggle('cagir', !!(ne.basiliTut || ne.ziplaYazi)); if (ne.basiliTut || ne.ziplaYazi) { z.hidden = false; z.classList.remove('bitti'); }
     this.dugmeler.zipla.classList.toggle('tut', !!ne.basiliTut); this.dugmeler.zipla.classList.toggle('vurgu', !!ne.ziplaYazi); this.dugmeler.zipla.dataset.yazi = ne.kunyede ? '' : ne.ziplaYazi ?? ''; this.dugmeler.zipla.classList.toggle('simdi', !!ne.simdi); z.classList.toggle('simdi', !!ne.simdi);
     const w = this.tusu('yuru'); w.lastElementChild!.textContent = ne.sagYazi ?? 'yürü'; w.classList.toggle('cagir', !!ne.sagYazi); if (ne.sagYazi) { w.hidden = false; w.classList.remove('bitti'); }
-    const ileri = this.dugmeler[this.ters ? 'sol' : 'sag'], geri = this.dugmeler[this.ters ? 'sag' : 'sol']; ileri.classList.toggle('vurgu', !!ne.sagYazi); ileri.dataset.yazi = ne.kunyede ? '' : ne.sagYazi ?? ''; geri.classList.remove('vurgu'); geri.dataset.yazi = '';
+    const ileri = this.dugmeler[this.ters !== !!ne.solda ? 'sol' : 'sag'], geri = this.dugmeler[this.ters !== !!ne.solda ? 'sag' : 'sol']; ileri.classList.toggle('vurgu', !!ne.sagYazi); ileri.dataset.yazi = ne.kunyede ? '' : ne.sagYazi ?? ''; geri.classList.remove('vurgu'); geri.dataset.yazi = '';
     const s = this.tusu('sapka'); s.hidden = !ne.vurgu; s.classList.add('cagir'); if (ne.yazi) s.lastElementChild!.textContent = ne.yazi;
     for (const a of ['sol', 'sag', 'zipla'] as const) this.dugmeler[a].hidden = !ne.hareket && ne.yalniz !== a;
     this.dugmeler.sapka.hidden = !ne.sapka;

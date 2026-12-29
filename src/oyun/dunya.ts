@@ -26,7 +26,8 @@ export type Olay =
   | 'pul' | 'pulDizisi' | 'kasaFirlatti' | 'kasaKirildi' | 'kulac' | 'sicradi' | 'nefesAz' | 'nefesAldi' | 'nefesBitti' | 'sapkaYuzdu' | 'muslukDondu' | 'hickirdi' | 'manikaCekti' | 'hapsirdi' | 'hapsucuk' | 'devCekti' | 'devHapsirdi' | 'kabarcikPatladi' | 'balonDegdi' | 'tipaCikti' | 'kapakKapandi' | 'kapakDayandi' | 'kapakPatladi' | 'selAldi'
   | 'kilicSaplandi' | 'kilicCikti' | 'kilicHamle' | 'batti' | 'yamayaKondu' | 'dikildi' | 'igneyeBindi' | 'sokulme' | 'sokukAldi' | 'sandikKapandi' | 'dansAdimi' | 'sandikBitti'
   | 'esyaGeldi' | 'esyaGitti' | 'nobetciUyandi' | 'nobetciUyudu' | 'nobetciItti' | 'nobetciDur' | 'askiyaTakildi' | 'pasaAldi' | 'pervaneGeldi' | 'pervaneKapti' | 'pervaneDagildi' | 'pervaneBirakti' | 'tanisma' | 'buyukKaybolus' | 'geriGetirdi' | 'pasaKaldirdi' | 'lambayaVardi' | 'isikGeldi'
-  | 'veda' | 'desteBitti' | 'sonKart' | 'parmaklar' | 'sozVerdi' | 'gitti' | 'yolcu' | 'avucGeldi' | 'avucTuttu' | 'avucAtti' | 'avucKurtardi' | 'vapurAldi' | 'vapurAtti' | 'tramKalkti' | 'tramDurdu' | 'dostTuttu' | 'dostAtti' | 'tepede' | 'mendilCozuldu' | 'hazir' | 'isigaVardi'
+  | 'dostTutar' | 'kolCarpti' | 'kolAsti' | 'kartTitredi' | 'kartDustu' | 'tahtaTitredi' | 'tahtaDustu' | 'catiCarpti'
+  | 'veda' | 'desteBitti' | 'sonKart' | 'parmaklar' | 'sozVerdi' | 'gitti' | 'avucGeldi' | 'avucTuttu' | 'avucAtti' | 'avucKurtardi' | 'vapurAldi' | 'vapurAtti' | 'tramKalkti' | 'tramDurdu' | 'dostTuttu' | 'dostAtti' | 'tepede' | 'mendilCozuldu' | 'hazir' | 'isigaVardi'
   | 'kapida' | 'yanlisKapi' | 'dolapKapandi' | 'dolapAcildi'
   | 'kilPayi' | 'tuttu' | 'birakti' | 'savruldu' | 'telBitti' | 'sapkaTakildi' | 'ayrildi' | 'perdeAcildi'
   | 'kusKapti' | 'kusUrktu' | 'pasaKapti' | 'pasaUrktu' | 'bindi' | 'atladi' | 'carpti' | 'susam' | 'hamle' | 'simit' | 'sekti' | 'yaySekti' | 'golge' | 'elIndi' | 'elBuldu' | 'irkildi' | 'yakalandi' | 'dustu' | 'dogdu' | 'kovala' | 'oyalandi' | 'bitti';
@@ -150,7 +151,7 @@ export class Dunya {
     if (this.kilic && this.durum === 'oyun') { this.kilic.ilerle(); if ((this.durum as string) !== 'oyun') return; }
     if (this.isik && this.durum === 'oyun') { this.isik.ilerle(); if ((this.durum as string) !== 'oyun') return; }
     if (this.cikis && this.durum === 'oyun') { this.cikis.ilerle(); if ((this.durum as string) !== 'oyun') return; if (this.cikis.mesgul) { this.cikis.sur(g); this.sapkaIlerle(); if (this.durum === 'oyun') this.topla(); return; } }
-    const kilit = this.kule?.kilitli || this.bardak.kilitli || !!this.tren?.ev || !!this.isik?.kilitli; const asili = !!this.halka.el; this.halka.salin(); if (asili) this.halka.sallan(g, zb); else if (!this.bardak.icinde) this.hareket(kilit || (this.tren?.sersem ?? this.kilic?.sersem ?? 0) > 0 ? BOS : g, zb && !kilit && this.durum === 'oyun'); if (!asili && this.halka.var) this.halka.yokla();
+    const kilit = this.kule?.kilitli || this.bardak.kilitli || !!this.tren?.ev || !!this.isik?.kilitli; const asili = !!this.halka.el; this.halka.salin(); if (asili) this.halka.sallan(g, zb); else if (!this.bardak.icinde) this.hareket(kilit || (this.tren?.sersem ?? this.kilic?.sersem ?? this.cikis?.sersem ?? 0) > 0 ? BOS : g, zb && !kilit && this.durum === 'oyun'); if (!asili && this.halka.var) this.halka.yokla();
     this.tren?.sonra(); this.ikiye?.sonra(); this.kilic?.sonra(); this.bardak.sapka(); this.halka.sapka(); this.sapkaIlerle(); this.kule?.sapka(); this.tren?.sapka(); this.ikiye?.sapka();
     this.kus.ilerle();
     this.elIlerle();

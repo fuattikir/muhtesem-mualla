@@ -23,6 +23,8 @@ body { position: fixed; inset: 0; }
 /* Bırakmanın tam anı: yazı değişmez, düğme parlar. */ .dugme.vurgu.simdi, .dugme.vurgu.disarida { background: var(--safran); } .dugme.vurgu.simdi svg { stroke: var(--koyu); }
 @keyframes cagir { to { transform: scale(1.18); } }
 /* Basılı tutmayı anlatan düğme: içi yavaşça dolar, üstünde yazar. */
+/* Sahne izlenirken duraklatma düğmesi geri çekilir. */ #durdur { transition: opacity .5s; } body.sinema #durdur { opacity: .16; }
+/* Basılı tuttukça çevresi dolan halka. */ .dugme.halka { opacity: 1; animation: none; } .dugme.halka::after { content: ''; position: absolute; inset: -11px; border-radius: 50%; background: conic-gradient(var(--safran) var(--dolu, 0deg), rgb(21 29 56 / .55) 0); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 7px)); pointer-events: none; }
 .dugme.tut { opacity: 1; background: linear-gradient(var(--gul) 0 0) bottom / 100% 0% no-repeat rgb(21 29 56 / .6); animation: dol 1.5s ease-out infinite; } @keyframes dol { 70%, 100% { background-size: 100% 100%; } }
 .dugme.vurgu[data-yazi]:not([data-yazi=''])::before { content: attr(data-yazi); } .dugme.tut::before { content: 'Basılı tut'; }
 [data-dugme=sol]::before { right: auto !important; left: 0; } [data-dugme=sag]::before { right: auto !important; left: -92px; } .dugme.tut::before, .dugme.vurgu[data-yazi]:not([data-yazi=''])::before { position: absolute; right: 0; bottom: calc(100% + 12px); padding: 7px 14px 4px; border: 2.5px solid var(--koyu); border-radius: 8px; background: var(--safran); color: var(--koyu); font-size: 18px; line-height: 1.1; white-space: nowrap; }

@@ -66,4 +66,12 @@ export const KILIC = { vurus: 0.5, batma: 0.1, cikis: 0.24, hamle: 0.2, donus: 0
 export const ISIK = { basta: 135, ucan: 150, yerde: 165, pervane: 160, lamba: 150, es: 140, kal: 0.6, pay: 12, uyanma: 0.1, dalma: 0.35, nobetPay: 8, nobetYari: 24, nobetBoy: 150, menzil: 440, atis: 640, getir: 0.75, pKap: 0.5, pHiz: 200, pOnde: 94, pEnAz: 184, pEnCok: 300, pDagil: 1.1, tanisma: 3.8, tanismaKisa: 1.2, geriPay: 118, kaldir: 0.7, daralBekle: 1.2, daralSure: 5.2, daralEn: 26 };
 
 /** Şapkadan Sihirbaz. tutar: dostun şapkayı bekletme süresi; kalkar: kaldırma süresi; atis: şapkanın dosta uçuş hızı; kart*: Karo Kızı'nın sıradaki kartı serişi, cepAra: son kartı arayışı; ucus*: Paşa'nın hızları, yorgun: tepeye yakın hızı; kurtar: düşeni tutma, çöküş, geri atma; soz: tepedeki sahnenin anları; yalniz: Mualla çıkınca geride kalana bakılan süre; yolcu: tramvayda eşyayı yakalama uzaklığı; sokuk*: söküğün ilk uzaklığı, ensesine geldiği uzaklık, oradaki hızı ve geride kalırsa yetişme hızı. */
-export const CIKIS = { tutar: 12, kalkar: 0.45, atis: 820, atisIsik: 460, hop: 44, tramBekle: 0.35, tramRampa: 0.9, kartEn: 118, kartGelir: 0.18, cepAra: 1.5, ucusYan: 285, ucusHiz: 260, ucusYorgun: 130, ucusHizli: 90, kurtar: [0.14, 0.34, 0.62], soz: { uzat: 0.5, dener: 1.3, hayir: 2.9, coz: 4, cozuldu: 5.2, indi: 6.3, vardi: 7, bagladi: 7.8, hazir: 8.7 }, sozKisa: 0.35, yalniz: 2.2, yolcu: 54, sokukIlk: 420, sokukYakin: 138, sokukHiz: 14, sokukYetis: 190, sokukBekle: 1.2 };
+export const CIKIS = {
+  tutar: 12, kalkar: 0.4, atis: 860, atisIsik: 250, hop: 44, tramBekle: 0.3, tramRampa: 0.8, kartEn: 118, kartGelir: 0.12, cepAra: 0.85, ucusYan: 400, ucusHiz: 315, ucusYorgun: 270, ucusHizli: 50, kurtar: [0.14, 0.34, 0.62],
+  soz: { uzat: 0.2, dener: 0.5, hayir: 1.5, coz: 1.9, cozuldu: 2.7, indi: 3.1, vardi: 3.7, bagladi: 4.3, hazir: 5.1 }, sozKisa: 0.5, yalniz: 1.9, 
+  /** Bariyer kolu: çatıdan bu kadar yukarıdadır; yüksek olanı uzun zıplayış ister. sersem: çarpınca kumandasız kalınan süre. */ kolBoy: 30, kolYuksek: 58, sersem: 0.42,
+  /** Kırmızı kart: basınca bu kadar durur, bu kadar sonra yeniden serilir. */ kartDurur: 0.9, kartDoner: 1.5, /** Son koşunun tahtaları: eni, basınca durduğu süre. */ tahtaEn: 124, tahtaDurur: 0.5,
+  /** Yoldaki dam parçasının kalınlığı ve çarpınca kumandasız kalınan süre. */ catiBoy: 62, catiSersem: 0.34,
+  /** Söküğün huyu. yakin: ensede ağırlaştığı uzaklık, hiz: oradaki hızı, yetis: uzaktayken. */
+  sokuk: { yanYakin: 112, yanHiz: 15, yanYetis: 250, tramIlk: 230, tramYakin: 62, tramKapanir: 60, tramCarpma: 118, ucusIlk: 330, ucusCarpma: 70, kartIlk: 270, altYakin: 118, altHiz: 17, altYetis: 230, sonIlk: 270, sonYakin: 80, sonHiz: 18, sonYetis: 215, bekle: 1.7 },
+};
