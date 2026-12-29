@@ -21,16 +21,16 @@ export class Cikis {
   veda = 0; vedaT = 9;
   gecitler: { g: Gecit; hal: 'bekler' | 'tutar' | 'atar'; x: number; y: number; t: number }[];
   tram: { hal: 'bekler' | 'gider' | 'durdu'; t: number; u: number; yer: Yer }; binek = false;
-  /** Karo Kızı. serili: dizdiği kart sayısı; ara: son kartı arayışının süresi; t: son karttan beri. */
-  kiz = { hal: 'bekler' as 'bekler' | 'tutar' | 'dizer' | 'bitti', serili: 0, ara: -1, t: 9 }; kartlar: Yer[]; /** Kırmızı kartlar ve son koşunun tahtaları: basıldığından beri; düştüyse eksi, sıfıra gelince geri gelir. */ kartT: number[]; tahtalar: Yer[]; tahtaT: number[];
+  /** Karo Kızı. serili: dizdiği kart sayısı; cagirir: destesi bitti, şapkayı bekler; t: son karttan beri. */
+  kiz = { hal: 'bekler' as 'bekler' | 'tutar' | 'dizer' | 'cagirir' | 'bitti', serili: 0, t: 9 }; kartlar: Yer[]; /** Kırmızı kartlar ve son koşunun tahtaları: basıldığından beri; düştüyse eksi, sıfıra gelince geri gelir. */ kartT: number[]; tahtalar: Yer[]; tahtaT: number[];
   ucus = { hal: 'bekler' as 'bekler' | 'ucar' | 'bitti', t: 0, /** Dama çarptı: kalan sersemlik. */ carpT: 0, /** Yön tuşuyla sağa sola gidilen süre. */ yanT: 0 };
   /** Bariyer kolları. 0: gelecek, 1: üstünden geçildi, 2: çarpıldı. */ kollar: { hal: 0 | 1 | 2; y: number }[] = []; /** Kola çarpınca kısa süre kumandasız. */ sersem = 0;
   /** Tepe. soz: mendil çözülür, Eldiven tutmaz, mendil parmağına bağlanır. */
-  son = { hal: 'yok' as 'yok' | 'soz' | 'hazir' | 'isikta' | 'cikti', t: 0 }; private gordu = false; private kisaCikis = false; /** Söküğün aldığı kez: her seferinde daha ağır gelir. */ private alindi = 0;
+  son = { hal: 'yok' as 'yok' | 'soz' | 'hazir' | 'isikta' | 'cikti', t: 0 }; private gordu = false; private kisaCikis = false; /** Söküğün aldığı kez: her seferinde daha ağır gelir. */ private alindi = 0; /** Son koşuda düştüğü kez: düşene yazı çıkar, iki kez düşen şapkasını kulisten de atabilir. */ dustu = 0;
   /** Şapka sökülür. yan: soldan gelir, x'in solunda artık hiçbir şey yoktur; değilse alttan, y'nin altında. tutuldu: geride kalan dost ipini tutuyor; sizar: tepede usulca yükselir. acik: tramvayda ve uçuşta aradaki pay. */
   sokuk = { hal: 'yok' as 'yok' | 'bekler' | 'gelir' | 'tutuldu' | 'sizar', yan: true, x: 0, y: 0, v: 0, bekle: 0, acik: 0 };
   kurtar?: { t: number; x0: number; y0: number; yer: Yer; pay: number };
-  private sonYer?: Yer; private sonPay = 0; private avuc: Yer; private kat: Yer[];
+  private sonYer?: Yer; private sonPay = 0; /** En son basılan yerin yüksekliği: sökük ensesine buradan ölçülür. */ private basma = 0; private avuc: Yer; private kat: Yer[];
   private hedef?: { x: number; y: number; tut: Tutan; no: number }; /** Şapka daha yoldayken basıldı: varınca çıkar. */ private istek = false; /** Fırlatılan buraya iner. */ private inis?: { x: number; y: number };
 
   constructor(private d: Dunya, readonly s: CikisSahnesi) {
@@ -39,19 +39,22 @@ export class Cikis {
     this.tram = { hal: 'bekler', t: 0, u: 0, yer: yer(s.tramvay.x, s.tramvay.y, s.tramvay.en) }; this.kartlar = s.kartlar.map(() => yer(UZAK, 0, K.kartEn)); this.kartT = s.kartlar.map(() => 0); this.tahtalar = s.tahtalar.map(([x, y]) => yer(x - K.tahtaEn / 2, y, K.tahtaEn)); this.tahtaT = s.tahtalar.map(() => 0); this.kollar = s.tramvay.kollar.map((q) => ({ hal: 0, y: q.y })); this.avuc = yer(s.tepe.x, s.tepe.y, s.tepe.en);
   }
   sifirla() {
-    const { d, s } = this, n = d.bayrak, T = this.tram, gecti = n > 1; this.birak(); this.kurtar = this.inis = undefined; this.binek = false; this.sonYer = undefined; this.veda = n; this.vedaT = 9;
+    const { d, s } = this, n = d.bayrak, T = this.tram, gecti = n > 1; this.birak(); this.kurtar = this.inis = undefined; this.binek = false; this.sonYer = undefined; this.atildi = false; this.veda = n; this.vedaT = 9;
     for (const q of this.gecitler) Object.assign(q, { hal: 'bekler', x: q.g.yer[0], y: q.g.yer[1], t: 9 });
     Object.assign(T, { hal: gecti ? 'durdu' : 'bekler', t: 0, u: gecti ? 1 : 0 }); T.yer.x = s.tramvay.x + (gecti ? s.tramvay.dx : 0); T.yer.y = s.tramvay.y + (gecti ? s.tramvay.dy : 0);
-    this.kiz = { hal: n > 2 ? 'bitti' : 'bekler', serili: 0, ara: -1, t: 9 }; for (const q of this.kartlar) q.x = UZAK; this.ucus = { hal: n > 3 ? 'bitti' : 'bekler', t: 0, carpT: 0, yanT: 0 }; this.son = { hal: 'yok', t: 0 }; this.sersem = 0; this.kartT.fill(0); this.tahtaT.fill(0); this.tahtalar.forEach((q, i) => { q.x = s.tahtalar[i][0] - K.tahtaEn / 2; }); this.kollar.forEach((q, i) => { q.hal = 0; q.y = s.tramvay.kollar[i].y; });
+    this.kiz = { hal: n > 2 ? 'bitti' : 'bekler', serili: 0, t: 9 }; this.basma = d.b.bayraklar[max(0, n)].y; for (const q of this.kartlar) q.x = UZAK; this.ucus = { hal: n > 3 ? 'bitti' : 'bekler', t: 0, carpT: 0, yanT: 0 }; this.son = { hal: 'yok', t: 0 }; this.sersem = 0; this.kartT.fill(0); this.tahtaT.fill(0); this.tahtalar.forEach((q, i) => { q.x = s.tahtalar[i][0] - K.tahtaEn / 2; }); this.kollar.forEach((q, i) => { q.hal = 0; q.y = s.tramvay.kollar[i].y; });
     this.sokuk = { hal: 'tutuldu', yan: n < 3, x: this.tutX(n), y: this.tutY(n), v: 0, bekle: 0, acik: 0 }; if (!n) Object.assign(this.sokuk, { hal: 'bekler', x: d.b.bayraklar[0].x - 400 }); if (n === 4) Object.assign(this.sokuk, { hal: 'gelir', y: d.b.bayraklar[4].y + K.sokuk.sonIlk, bekle: K.sokuk.bekle + 0.8 });
   }
 
   /** Mualla'nın önündeki bekleyen dost. */
-  get siradaki() { const { m } = this.d; return this.s.gecitler.findIndex((g) => m.x > g.x && m.x < g.x2 && m.y < g.ada + 30 && m.y > g.ada - 190); }
+  get siradaki() { const { m } = this.d; return this.s.gecitler.findIndex((g) => (g.kim !== 'kiz' || this.kiz.hal === 'cagirir') && (g.kim !== 'eldiven' || this.elBekler) && m.x > g.x && m.x < g.x2 + (g.kim === 'eldiven' && this.dustu > 1 ? 400 : 0) && m.y < g.ada + (g.alt ?? 30) && m.y > g.ada - 190); }
+  /** Son koşunun ilk boşluğunda Eldiven yanı başındadır; Mualla öteye fırlatılınca öne geçer, tepede bekler. */
+  get elBekler() { return this.veda === 4 && !this.atildi; }
+  private atildi = false;
   private ustunde(a: { x: number; x2: number; y: number }, pay = 40) { const { m } = this.d; return m.x > a.x - pay && m.x < a.x2 + pay && m.y < a.y + 30 && m.y > a.y - 190; }
-  get kizda() { return this.kiz.hal === 'bekler' && this.ustunde(this.s.katlar[2]); }
+  get kizda() { const T = this.tram; return this.kiz.hal === 'bekler' && (this.ustunde(this.s.katlar[2]) || (T.hal === 'gider' && this.binek && T.t > this.s.tramvay.sure - K.tramAtis)); } // tramvay durmadan, çatıdan da atılır
   get pasada() { return this.ucus.hal === 'bekler' && this.ustunde(this.s.katlar[3]); }
-  get tepeAltinda() { return this.son.hal === 'yok' && this.ustunde(this.s.sonAda); }
+  get tepeAltinda() { const { m } = this.d, a = this.s.sonAda; return this.son.hal === 'yok' && this.veda === 4 && m.x > a.x && m.x < a.x2 && m.y < a.y + a.alt && m.y > a.y - 190; }
   /** Kumanda Mualla'da değil: kurtarılıyor, Paşa'nın sırtında ya da tepede sözünü veriyor. */
   get mesgul() { return !!this.kurtar || this.ucus.hal === 'ucar' || this.son.hal === 'soz' || this.son.hal === 'cikti'; }
   /** Tepedeki sahne daha önce görüldü: kısa geçer. */
@@ -63,20 +66,20 @@ export class Cikis {
     const { d, s } = this, { m } = d; this.vedaT += ADIM; if (this.tutan) this.tutmaT += ADIM; if (this.istek && this.tutan && this.tutmaT > 0.12) { this.istek = false; d.sapkadanCik(); }
     this.gecitIlerle(); this.tramIlerle(); this.kizIlerle(); this.kartIlerle(); this.sonIlerle();
     if (this.inis) { const q = this.inis; if (m.yerde) { this.inis = undefined; m.vx *= 0.3; } else { const t = kalan(m.y, m.vy, q.y); if (t > 0.02) m.vx = (q.x - m.x) / t; } }
-    if (m.yerde && d.tasiyan && !this.kurtar) { if (!this.kirmizi(this.kartlar.indexOf(d.tasiyan)) && !this.tahtalar.includes(d.tasiyan)) { this.sonYer = d.tasiyan; this.sonPay = m.x - d.tasiyan.x; } if (d.tasiyan !== this.tram.yer) this.binek = false; const k = this.kat.indexOf(d.tasiyan); if (k > this.veda) this.vedalas(k); }
-    if (!this.kurtar && this.ucus.hal !== 'ucar' && !m.yerde && m.vy > 0 && this.sonYer && m.y > this.sonYer.y + (this.sonYer === this.kat[0] ? 104 : 190)) this.dusen();
+    if (m.yerde && d.tasiyan && !this.kurtar) { this.basma = m.y; if (!this.kirmizi(this.kartlar.indexOf(d.tasiyan)) && !this.tahtalar.includes(d.tasiyan)) { this.sonYer = d.tasiyan; this.sonPay = m.x - d.tasiyan.x; } if (d.tasiyan !== this.tram.yer) this.binek = false; const k = this.kat.indexOf(d.tasiyan); if (k > this.veda) this.vedalas(k); }
+    if (!this.kurtar && this.ucus.hal !== 'ucar' && !m.yerde && m.vy > 0 && this.sonYer && m.y > (this.sonYer === this.kat[0] ? this.sonYer.y + 104 : this.tutan || this.hedef ? this.basma + 330 : min(this.sonYer.y, this.basma) + 190)) this.dusen(); // şapkası tutulan, düşerken bile çıkabilir
     this.sokukIlerle(); void s;
   }
   /** Yeni kata basıldı: alttaki dost orada kalır, söküğün ipini tutar. */
   private vedalas(k: number) {
-    const Q = this.sokuk; this.veda = k; this.vedaT = 0; this.alindi = 0; this.d.duyur('veda'); this.d.duyur('dostTutar'); Q.v = 0;
+    const Q = this.sokuk; this.veda = k; this.vedaT = 0; this.alindi = this.dustu = 0; this.d.duyur('veda'); this.d.duyur('dostTutar'); Q.v = 0;
     if (k === 4) { Object.assign(Q, { hal: 'gelir', yan: false, y: max(this.s.katlar[4].y + 178, min(Q.y, this.s.katlar[4].y + K.sokuk.sonIlk)), bekle: K.sokuk.bekle }); return; } Q.hal = 'tutuldu';
   }
   /** Dostun söküğü tuttuğu yer: vapurla tramvay yarı bellerine kadar sökülmüştür, yüzleri dışarıdadır; sonra Karo Kızı'nın altı. */
   private tutX(n: number) { const T = this.s.tramvay; return n < 2 ? this.s.gecitler[0].yer[0] - 34 : T.x + T.dx + T.en - 214; }
   private tutY(_n: number) { return this.s.katlar[3].y + 148; }
-  /** Basınca çöken kart mı? Kırmızılar çöker, siyahlarla cepteki son kart durur. */
-  kirmizi(i: number) { return i >= 0 && i % 2 === 1 && i < this.kartlar.length - 1; }
+  /** Basınca çöken kart mı? Kırmızılar çöker, siyahlar durur. */
+  kirmizi(i: number) { return i >= 0 && i % 2 === 1; }
 
   // --- Kumanda başkasındayken ---
 
@@ -109,7 +112,7 @@ export class Cikis {
   private firlat(x: number, y: number, pay: number) { const { d } = this, { m } = d; d.havalandir(); m.vy = -firlayis(m.y, y, pay); if (abs(x - m.x) > 20) m.yon = x < m.x ? -1 : 1; this.inis = { x, y }; }
   /** Boşluğa düşeni Eldiven tutar, bastığı son yere usulca geri atar. */
   private dusen() {
-    const { d } = this, { m } = d, q = this.sonYer!; d.sapkaDon(false); this.inis = undefined; const k = min(30, q.en / 2 - 2); this.kurtar = { t: 0, x0: m.x, y0: m.y, yer: q, pay: sinirla(this.sonPay, k, q.en - k) }; Object.assign(m, { vx: 0, vy: 0, yerde: false }); d.duyur('avucKurtardi');
+    const { d } = this, { m } = d, q = this.sonYer!; if (this.veda === 4) this.dustu++; this.atildi = false; d.sapkaDon(false); this.inis = undefined; this.basma = q.y; const k = min(30, q.en / 2 - 2); this.kurtar = { t: 0, x0: m.x, y0: m.y, yer: q, pay: sinirla(this.sonPay, k, q.en - k) }; Object.assign(m, { vx: 0, vy: 0, yerde: false }); d.duyur('avucKurtardi');
   }
 
   // --- Şapka ---
@@ -126,9 +129,9 @@ export class Cikis {
       if (this.tutan === 'gecit') { const q = this.gecitler[this.no]; s.x = q.x; s.y = q.y; } else if (this.tutan === 'pasa') { s.x = S.ucus.pasa[0]; s.y = S.ucus.pasa[1] + 5 * sin(this.tutmaT * 5); }
       if (this.tutmaT > K.tutar && this.tutan !== 'isik') d.sapkaDon(); return true;
     }
-    const h = this.hedef; if (s.durum !== 'ucuyor' || !h) return false;
+    const h = this.hedef; if (s.durum === 'ucuyor' && !h && s.vy > 0 && s.y > this.basma + 210) { d.sapkaDon(); return true; } if (s.durum !== 'ucuyor' || !h) return false; // boşa giden şapka çabuk döner
     const dx = h.x - s.x, dy = h.y - s.y, l = hypot(dx, dy); if (l < 15) {
-      s.x = h.x; s.y = h.y; this.tut(h.tut, h.no); if (h.tut === 'gecit') { const q = this.gecitler[h.no]; q.hal = 'tutar'; q.t = 0; d.duyur(q.g.kim === 'gemi' ? 'vapurAldi' : 'avucTuttu'); }
+      s.x = h.x; s.y = h.y; this.tut(h.tut, h.no); if (h.tut === 'gecit') { const q = this.gecitler[h.no]; q.hal = 'tutar'; q.t = 0; d.duyur(q.g.kim === 'gemi' ? 'vapurAldi' : q.g.kim === 'kiz' ? 'dostTuttu' : 'avucTuttu'); }
       else if (h.tut === 'kiz') { this.kiz.hal = 'tutar'; this.kiz.t = 0; this.ser(); d.duyur('dostTuttu'); } else if (h.tut === 'tepe') d.duyur('avucTuttu'); else if (h.tut === 'pasa') d.duyur('pasaKapti'); else { this.son.hal = 'isikta'; this.son.t = 0; d.duyur('isigaVardi'); } return true;
     }
     const hiz = h.tut === 'isik' ? K.atisIsik : K.atis; s.vx = (dx / l) * hiz; s.vy = (dy / l) * hiz - 0.3 * hiz * min(1, l / 260); s.x += s.vx * ADIM; s.y += s.vy * ADIM; if (s.sure > 2) d.sapkaDon(); return true;
@@ -142,8 +145,8 @@ export class Cikis {
   /** Mualla şapkadan çıktı: tutan dost onu yukarı atar. */
   cikti() {
     const { d, s } = this, { m } = d, k = this.tutan; this.tutan = undefined; this.istek = false; if (!k) return;
-    if (k === 'gecit') { const q = this.gecitler[this.no]; Object.assign(q, { hal: 'atar', t: 0 }); this.firlat(...q.g.hedef, q.g.pay); d.duyur(q.g.kim === 'gemi' ? 'vapurAtti' : 'avucAtti'); }
-    else if (k === 'kiz') { this.kiz.hal = 'dizer'; this.sokuk = { hal: 'gelir', yan: false, x: 0, y: this.s.katlar[2].y + K.sokuk.kartIlk, v: 0, bekle: 0.5, acik: 0 }; d.duyur('sokulme'); const q = this.kartlar[0]; this.firlat(q.x + q.en / 2, q.y, 60); d.duyur('dostAtti'); }
+    if (k === 'gecit') { const q = this.gecitler[this.no]; Object.assign(q, { hal: 'atar', t: 0 }); if (q.g.kim === 'eldiven') this.atildi = true; this.firlat(...q.g.hedef, q.g.pay); d.duyur(q.g.kim === 'gemi' ? 'vapurAtti' : q.g.kim === 'kiz' ? 'dostAtti' : 'avucAtti'); }
+    else if (k === 'kiz') { this.binek = false; if (this.veda < 2) { this.vedalas(2); d.bayrak = Math.max(d.bayrak, 2); d.duyur('bayrak'); } this.kiz.hal = 'dizer'; this.sokuk = { hal: 'gelir', yan: false, x: 0, y: this.s.katlar[2].y + K.sokuk.kartIlk, v: 0, bekle: 0.5, acik: 0 }; d.duyur('sokulme'); const q = this.kartlar[0]; this.firlat(q.x + q.en / 2, q.y, 60); d.duyur('dostAtti'); }
     else if (k === 'tepe') { this.firlat(s.tepe.x + s.tepe.en / 2, s.tepe.y, K.hop); d.duyur('dostAtti'); }
     else { this.son.hal = 'cikti'; this.son.t = 0; m.vx = m.vy = 0; d.duyur('gitti'); }
   }
@@ -161,15 +164,15 @@ export class Cikis {
     if (this.binek && !this.kurtar) { m.x += dx; m.y += dy; if (s.durum === 'ucuyor') { s.x += dx; s.y += dy; } if (T.t < S.sure) m.x = sinirla(m.x, x + 34, x + S.en - 34); } // çatıdan düşülmez: iki ucunda durulur
     this.sersem -= ADIM; this.kollar.forEach((q, i) => {
       const k = S.kollar[i], dx = k.x - m.x; if (q.hal || !this.binek) return; const w = yum(sinirla(1 - (abs(dx) - 60) / 380, 0, 1)); q.y = k.y + (T.yer.y - k.y) * w; // kol, çatıyla aynı boyda karşılar
-      if (dx < -16) { q.hal = 1; d.duyur('kolAsti'); } else if (abs(dx) < 15 && m.y > T.yer.y - k.yuk && !this.kurtar) { q.hal = 2; this.sersem = K.sersem; m.vx = -330; m.vy = -170; d.havalandir(); this.sokuk.acik -= K.sokuk.tramCarpma; d.duyur('kolCarpti'); }
+      if (dx < -16) { q.hal = 1; d.duyur('kolAsti'); } else if (abs(dx) < 15 && (k.ust ? m.y < T.yer.y - K.kolAlti : m.y > T.yer.y - k.yuk) && !this.kurtar) { q.hal = 2; this.sersem = K.sersem; m.vx = -330; m.vy = -170; d.havalandir(); this.sokuk.acik -= K.sokuk.tramCarpma; d.duyur('kolCarpti'); }
     });
     if (d.sapkaTasiyan === T.yer && s.durum === 'yerde') { s.x += dx; s.y += dy; } if (T.t >= S.sure) { T.hal = 'durdu'; d.duyur('tramDurdu'); if (this.binek && !this.kurtar) { this.binek = false; this.sersem = 0; const k = this.s.katlar[2]; this.firlat(k.x + 96, k.y, 96); d.duyur('dostAtti'); } } // tampona vurunca yolcusunu durağa savurur
   }
-  private ser() { const Q = this.kiz, q = this.kartlar[Q.serili], [x, y] = this.s.kartlar[Q.serili]; q.x = x - K.kartEn / 2; q.y = y; Q.serili++; Q.t = 0; this.d.duyur(Q.serili === this.kartlar.length ? 'sonKart' : 'kartAtildi'); }
-  /** Mualla'nın hep iki kart önünden gider: koşan beklemez. Deste biter; bir süre arar, cebindeki kartı çıkarır. */
+  private ser() { const Q = this.kiz, q = this.kartlar[Q.serili], [x, y] = this.s.kartlar[Q.serili]; q.x = x - K.kartEn / 2; q.y = y; Q.serili++; Q.t = 0; this.d.duyur('kartAtildi'); }
+  /** Mualla'nın hep iki kart önünden gider: koşan beklemez. Deste bitince kollarını açar: şapkayı bu kez kendisi tutacaktır. */
   private kizIlerle() {
-    const Q = this.kiz, n = this.kartlar.length, { d } = this; Q.t += ADIM; if (Q.ara >= 0) { Q.ara += ADIM; if (Q.ara > K.cepAra) { Q.ara = -1; this.ser(); } return; } if (Q.hal !== 'dizer') return; if (this.veda > 2) { Q.hal = 'bitti'; return; }
-    const i = d.m.yerde && d.tasiyan ? this.kartlar.indexOf(d.tasiyan) : -1; if (i < 0 || i < Q.serili - 2 || Q.t < K.kartGelir) return; if (Q.serili === n - 1) { Q.ara = 0; d.duyur('desteBitti'); } else if (Q.serili < n) this.ser();
+    const Q = this.kiz, n = this.kartlar.length, { d } = this; Q.t += ADIM; if (this.veda > 2 && Q.hal !== 'bekler') { Q.hal = 'bitti'; return; } if (Q.hal !== 'dizer') return;
+    const i = d.m.yerde && d.tasiyan ? this.kartlar.indexOf(d.tasiyan) : -1; if (i < 0 || i < Q.serili - 2 || Q.t < K.kartGelir) return; if (Q.serili < n) this.ser(); else { Q.hal = 'cagirir'; Q.t = 0; d.duyur('desteBitti'); }
   }
 
   /** Kırmızı kart basılınca titrer, düşer; az sonra yerine yenisi serilir. */
@@ -182,7 +185,7 @@ export class Cikis {
     // Tahtalar yalnız son katta çöker; düşene yerleri geri gelir
     this.tahtalar.forEach((q, i) => {
       const t = this.tahtaT[i]; if (t < 0) { if ((this.tahtaT[i] = min(0, t + ADIM)) === 0) q.x = this.s.tahtalar[i][0] - K.tahtaEn / 2; return; }
-      if (t > 0) { this.tahtaT[i] = t + ADIM; if (t > K.tahtaDurur) { this.tahtaT[i] = -K.kartDoner; q.x = UZAK; d.duyur('tahtaDustu'); if (d.tasiyan === q) d.havalandir(); } return; }
+      if (t > 0) { this.tahtaT[i] = t + ADIM; if (t > this.s.tahtalar[i][2]) { this.tahtaT[i] = -K.kartDoner; q.x = UZAK; d.duyur('tahtaDustu'); if (d.tasiyan === q) d.havalandir(); } return; }
       if (d.tasiyan === q && d.m.yerde) { this.tahtaT[i] = ADIM; d.duyur('tahtaTitredi'); }
     });
   }
@@ -211,7 +214,7 @@ export class Cikis {
     }
     if (this.ucus.hal === 'ucar') { Q.acik = min(Z.ucusIlk, Q.acik + 15 * ADIM); Q.y = min(Q.y, m.y + max(0, Q.acik)); if (m.y > Q.y - 22) this.alir(); return; }
     if (this.kurtar) { const g = this.kurtar.yer.y + 250; if (Q.y < g) { Q.y = min(g, Q.y + 520 * ADIM); return; } } // düşeni sökülmüş yere koymaz: Eldiven söküğü de iter
-    const son = this.veda === 4, yakin = son ? Z.sonYakin : Z.altYakin, uzak = Q.y - (this.sonYer?.y ?? m.y); Q.v = yaklas(Q.v, yanas(uzak - yakin, (son ? Z.sonYetis : Z.altYetis) * (1 + kolay) * 0.5, (son ? Z.sonHiz : Z.altHiz) * kolay), 700 * ADIM); Q.y -= Q.v * ADIM; if (son && this.sonYer && this.sonYer.y === s.sonAda.y) Q.y = max(Q.y, s.sonAda.y + 34); // avucun altına varan artık güvendedir: sökük ayağının dibinde bekler
+    const son = this.veda === 4, yakin = son ? Z.sonYakin : Z.altYakin, uzak = Q.y - this.basma; Q.v = yaklas(Q.v, yanas(uzak - yakin, (son ? Z.sonYetis : Z.altYetis) * (1 + kolay) * 0.5, (son ? Z.sonHiz : Z.altHiz) * kolay), 700 * ADIM); Q.y -= Q.v * ADIM;
     if (m.yerde && m.y > Q.y - 4 && !this.kurtar) this.alir();
   }
   private alir() { this.alindi++; this.d.duyur('sokukAldi'); this.d.ikizDustu(); }

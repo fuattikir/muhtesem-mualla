@@ -27,7 +27,7 @@ export type Olay =
   | 'kilicSaplandi' | 'kilicCikti' | 'kilicHamle' | 'batti' | 'yamayaKondu' | 'dikildi' | 'igneyeBindi' | 'sokulme' | 'sokukAldi' | 'sandikKapandi' | 'dansAdimi' | 'sandikBitti'
   | 'esyaGeldi' | 'esyaGitti' | 'nobetciUyandi' | 'nobetciUyudu' | 'nobetciItti' | 'nobetciDur' | 'askiyaTakildi' | 'pasaAldi' | 'pervaneGeldi' | 'pervaneKapti' | 'pervaneDagildi' | 'pervaneBirakti' | 'tanisma' | 'buyukKaybolus' | 'geriGetirdi' | 'pasaKaldirdi' | 'lambayaVardi' | 'isikGeldi'
   | 'dostTutar' | 'kolCarpti' | 'kolAsti' | 'kartTitredi' | 'kartDustu' | 'tahtaTitredi' | 'tahtaDustu' | 'catiCarpti'
-  | 'veda' | 'desteBitti' | 'sonKart' | 'parmaklar' | 'sozVerdi' | 'gitti' | 'avucGeldi' | 'avucTuttu' | 'avucAtti' | 'avucKurtardi' | 'vapurAldi' | 'vapurAtti' | 'tramKalkti' | 'tramDurdu' | 'dostTuttu' | 'dostAtti' | 'tepede' | 'mendilCozuldu' | 'hazir' | 'isigaVardi'
+  | 'veda' | 'desteBitti' | 'parmaklar' | 'sozVerdi' | 'gitti' | 'avucGeldi' | 'avucTuttu' | 'avucAtti' | 'avucKurtardi' | 'vapurAldi' | 'vapurAtti' | 'tramKalkti' | 'tramDurdu' | 'dostTuttu' | 'dostAtti' | 'tepede' | 'mendilCozuldu' | 'hazir' | 'isigaVardi'
   | 'kapida' | 'yanlisKapi' | 'dolapKapandi' | 'dolapAcildi'
   | 'kilPayi' | 'tuttu' | 'birakti' | 'savruldu' | 'telBitti' | 'sapkaTakildi' | 'ayrildi' | 'perdeAcildi'
   | 'kusKapti' | 'kusUrktu' | 'pasaKapti' | 'pasaUrktu' | 'bindi' | 'atladi' | 'carpti' | 'susam' | 'hamle' | 'simit' | 'sekti' | 'yaySekti' | 'golge' | 'elIndi' | 'elBuldu' | 'irkildi' | 'yakalandi' | 'dustu' | 'dogdu' | 'kovala' | 'oyalandi' | 'bitti';
@@ -453,7 +453,7 @@ export class Dunya {
       return;
     }
     if (this.cikis) { // atlanan lamba da, katına basınca yanar
-      if (m.yerde) for (let i = this.b.bayraklar.length - 1; i > this.bayrak; i--) { const q = this.b.bayraklar[i]; if (m.x > q.x - 90 && m.x < q.x + 330 && Math.abs(m.y - q.y) < 4) { this.bayrak = i; this.olaylar.push('bayrak'); break; } }
+      if (m.yerde) for (let i = this.b.bayraklar.length - 1; i > this.bayrak; i--) { const q = this.cikis.s.katlar[i]; if (m.x > q.x - 16 && m.x < q.x2 + 16 && Math.abs(m.y - q.y) < 4) { this.bayrak = i; this.olaylar.push('bayrak'); break; } }
       return;
     }
     if (this.tren) { // lambanın üstünden atlanabilir: vagonuna basmak yeter
