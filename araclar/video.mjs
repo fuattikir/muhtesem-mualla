@@ -11,7 +11,7 @@ const sunucu = await preview({ preview: { port: 4201 }, logLevel: 'error' });
 const tarayici = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--enable-gpu', '--auto-accept-this-tab-capture'] });
 const s = await (await tarayici.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true })).newPage();
 await s.addInitScript(([k, no, bayrak]) => {
-  if (k === 'bolum') localStorage.setItem('mualla-kayit', JSON.stringify({ surum: 1, ilerleme: { bolum: no, bayrak, harfler: [true] }, biten: {}, acilis: true, muzik: 80, efekt: 80 }));
+  if (k === 'bolum') localStorage.setItem('mualla-kayit', JSON.stringify({ surum: 1, ilerleme: { bolum: no, bayrak, harfler: [true], yapi: no === 13 ? 2 : 1 }, biten: {}, acilis: true, muzik: 80, efekt: 80 }));
   // Oyunun sesini hoparlöre giderken kayda da bağla.
   const eski = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (hedef, ...r) { if (hedef instanceof AudioDestinationNode) { window.__sesAkisi ??= this.context.createMediaStreamDestination(); eski.call(this, window.__sesAkisi); } return eski.call(this, hedef, ...r); };

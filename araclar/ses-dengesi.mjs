@@ -13,7 +13,7 @@ const sunucu = await preview({ preview: { port: 4230 + no }, logLevel: 'error' }
 const tarayici = await chromium.launch({ channel: 'chrome', args: ['--autoplay-policy=no-user-gesture-required', '--use-angle=d3d11', '--enable-gpu', '--mute-audio'] });
 const s = await (await tarayici.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true })).newPage();
 await s.addInitScript(([no]) => {
-  localStorage.setItem('mualla-kayit', JSON.stringify({ surum: 1, ilerleme: { bolum: no, bayrak: 0, harfler: [true] }, biten: {}, acilis: true, muzik: 80, efekt: 80 }));
+  localStorage.setItem('mualla-kayit', JSON.stringify({ surum: 1, ilerleme: { bolum: no, bayrak: 0, harfler: [true], yapi: no === 13 ? 2 : 1 }, biten: {}, acilis: true, muzik: 80, efekt: 80 }));
   const A = AudioContext.prototype, B = BaseAudioContext.prototype, boy = new Map(), kazanc = new Map(), gunluk = (window.__gunluk = []), kovalar = [];
   const coz = B.decodeAudioData; B.decodeAudioData = async function (ab, ...r) { const u = new Uint8Array(ab); let n = 7; for (let i = 0; i < u.length; i += 3) n = (n * 31 + u[i]) >>> 0; const b = await coz.call(this, ab, ...r); boy.set(b, n); return b; };
   const kur = B.createGain; B.createGain = function () { const g = kur.call(this); if (this instanceof AudioContext && kovalar.length < 3) kovalar.push(g); return g; };

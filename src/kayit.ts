@@ -1,6 +1,6 @@
-import { oynanir } from './oyun/bolumler';
+import { oynanir, yapisi } from './oyun/bolumler';
 
-export interface Ilerleme { bolum: number; bayrak: number; harfler: boolean[] }
+export interface Ilerleme { bolum: number; bayrak: number; harfler: boolean[]; /** Kaydedildiğinde bölümün yapısı. */ yapi?: number }
 export interface Kayit { surum: 1; ilerleme: Ilerleme; biten: Record<string, boolean[]>; acilis: boolean; muzik: number; efekt: number }
 type Depo = Pick<Storage, 'getItem' | 'setItem'>;
 
@@ -15,7 +15,7 @@ function coz(ham: string | null, eskiAcilis: boolean): Kayit {
   try { k = nesne(JSON.parse(ham ?? '')); } catch { /* ilk açılış ya da bozuk kayıt */ }
   const i = nesne(k.ilerleme);
   return {
-    surum: 1, ilerleme: { bolum: tam(i.bolum, 1, 13, 1), bayrak: tam(i.bayrak, 0, 99, 0), harfler: harfListesi(i.harfler) },
+    surum: 1, ilerleme: { bolum: tam(i.bolum, 1, 13, 1), bayrak: tam(i.bayrak, 0, 99, 0), harfler: harfListesi(i.harfler), yapi: tam(i.yapi, 1, 99, 1) },
     biten: Object.fromEntries(Object.entries(nesne(k.biten)).map(([b, h]) => [b, harfListesi(h)])),
     acilis: k.acilis === true || eskiAcilis, muzik: tam(k.muzik, 0, 100, 80), efekt: tam(k.efekt, 0, 100, 80),
   };
@@ -28,13 +28,14 @@ export class Defter {
     const oku = (ad: string) => { try { return depo?.getItem(ad) ?? null; } catch { return null; } };
     this.veri = coz(oku(AD), oku('mualla-acilis') === '1');
     // Bölümü eski sürümde bitirmiş olan, yeni gelen sıradaki numaradan sürdürür.
-    const i = this.veri.ilerleme; if (this.veri.biten[i.bolum] && !i.bayrak && !i.harfler.some(Boolean) && oynanir(i.bolum + 1)) i.bolum++;
-    if (!oynanir(i.bolum)) Object.assign(i, { bolum: 1, bayrak: 0, harfler: [] });
+    const i = this.veri.ilerleme; if (oynanir(i.bolum) && i.yapi !== yapisi(i.bolum)) Object.assign(i, { bayrak: 0, harfler: [], yapi: yapisi(i.bolum) }); // bölüm yeniden kurulmuş: başından
+    if (this.veri.biten[i.bolum] && !i.bayrak && !i.harfler.some(Boolean) && oynanir(i.bolum + 1)) { i.bolum++; i.yapi = yapisi(i.bolum); }
+    if (!oynanir(i.bolum)) Object.assign(i, { bolum: 1, bayrak: 0, harfler: [], yapi: yapisi(1) });
   }
   private yaz() { try { this.depo?.setItem(AD, JSON.stringify(this.veri)); } catch { /* gizli pencere: yalnızca bellekte kalır */ } }
 
   get devamVar() { const i = this.veri.ilerleme; return i.bolum > 1 || i.bayrak > 0 || i.harfler.some(Boolean); }
-  lamba(bolum: number, bayrak: number, harfler: boolean[]) { this.veri.ilerleme = { bolum, bayrak, harfler: [...harfler] }; this.yaz(); }
+  lamba(bolum: number, bayrak: number, harfler: boolean[]) { this.veri.ilerleme = { bolum, bayrak, harfler: [...harfler], yapi: yapisi(bolum) }; this.yaz(); }
   harf(bolum: number, harfler: boolean[]) { const i = this.veri.ilerleme; this.lamba(bolum, i.bolum === bolum ? i.bayrak : 0, harfler); }
   bastan(bolum: number) { this.lamba(bolum, 0, []); }
   bolumBitti(bolum: number, harfler: boolean[], siradaki = bolum) {

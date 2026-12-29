@@ -139,14 +139,14 @@ function bas12({ goz, kas, agiz, biyik, don = 0 }) {
   return `<g transform="rotate(${don})">${s + E10(0, 2, 5, 4.2, '#EFA98A', 2)}</g>`;
 }
 /** otur: 0 ayakta, 1 sandıkta, 2 yerde. kollar: [dirsek, el, el yönü, biçim]. dugme, saat: bulunca yerlerine konur. eldiven: sağ eli. */
-function sihirbaz12({ otur = 0, sol, sag, bas, egim = 0, dugme = 0, saat = 0, eldiven = 0, eldivenS = 0, on = '' }) {
+function sihirbaz12({ otur = 0, sol, sag, bas, egim = 0, dugme = 0, saat = 0, eldiven = 0, eldivenS = 0, cepM = 0, on = '' }) {
   const S = []; const b = (d) => S.push(L(d, C.navy, 15.5) + L(d, K12.frak, 10.6)), a = (x, y, k = 1, r = 0) => S.push(`<g transform="translate(${x},${y}) rotate(${r}) scale(${k},1)">${P('M-7,-7 C0,-4 4,-5 8,-6 C18,-5 23,0 22,6 H-7Z', C.navy, 1.8) + L('M4,-2 q6,-1 10,2', '#8C97C4', 1.8)}</g>`);
   if (otur === 0) { b('M-9,-44 Q-12,-24 -10,-8'); b('M9,-44 Q12,-24 10,-8'); a(-11, -6, -1); a(11, -6, 1); } else if (otur === 1) { b('M-9,-46 Q-26,-46 -25,-10'); b('M9,-46 Q26,-46 25,-10'); a(-26, -6, -1); a(26, -6, 1); } else { b('M9,-15 Q38,-20 35,-8 Q20,0 -4,-6'); a(-9, -6, -1, -14); b('M-9,-15 Q-38,-20 -35,-8 Q-20,0 4,-6'); a(9, -6, 1, 14); }
   const g = `<g transform="translate(0,${[0, -12, 22][otur]}) rotate(${egim},0,-40)">`; let s = S.join('') + g;
   s += P('M-17,-42 C-22,-32 -25,-24 -28,-14 L-16,-18 L-10,-36Z M17,-42 C22,-32 25,-24 28,-14 L16,-18 L10,-36Z', K12.frak, 2.4); // frak kuyrukları
   if (sol) s += KOLS12('-17,-84', sol[0].join(), sol[1].join());
   s += P('M-19,-92 C-10,-98 10,-98 19,-92 C22,-72 20,-54 18,-36 H-18 C-20,-54 -22,-72 -19,-92Z', K12.frak, 2.8) + P('M-9,-95 H9 L4,-46 Q0,-42 -4,-46Z', '#F6F2E6', 2) + F('M1,-94 H8 L3.500,-47 L1,-45Z', '#D9D3C4', cr) + P('M-9,-95 L-17,-90 L-8,-62 L-2,-48Z M9,-95 L17,-90 L8,-62 L2,-48Z', K12.frakA, 2) + P('M0,-90 l-13,-7 v14Z M0,-90 l13,-7 v14Z', K12.kir, 2) + yv8(0, -90, 3.4, K12.kir, 1.8);
-  s += [-74, -64].map((y) => yv8(0, y, 1.8, C.navy, 0)).join('') + (dugme ? yv8(-7, -48, 4.6, K12.pirinc, 1.8) : L('M-9,-49 l4,3 M-5,-50 l-3,4', '#9AA4CC', 1.6)) + (saat ? L('M8,-62 q8,12 14,6', K12.pirinc, 2.2) + yv8(21, -52, 6.4, K12.pirincA, 2) + L('M21,-55 v3 l2.500,1.500', C.navy, 1.4) : '') + P('M-15,-60 l8,-2 l1,8 l-8,2Z', '#50609C', 1.4) + L('M-15.500,-57 l2.500,-.6 M-10,-52 l.4,2.200', K12.pirincA, 1.2); // dirseğindeki yama değil, göğsündeki
+  s += [-74, -64].map((y) => yv8(0, y, 1.8, C.navy, 0)).join('') + (dugme ? yv8(-7, -48, 4.6, K12.pirinc, 1.8) : L('M-9,-49 l4,3 M-5,-50 l-3,4', '#9AA4CC', 1.6)) + (saat ? L('M8,-62 q8,12 14,6', K12.pirinc, 2.2) + yv8(21, -52, 6.4, K12.pirincA, 2) + L('M21,-55 v3 l2.500,1.500', C.navy, 1.4) : '') + P('M-15,-60 l8,-2 l1,8 l-8,2Z', '#50609C', 1.4) + L('M-15.500,-57 l2.500,-.6 M-10,-52 l.4,2.200', K12.pirincA, 1.2) + (cepM ? P('M-15,-60 L-16,-71 L-11.500,-66 L-8,-73 L-6.500,-62Z', '#E07088', 1.8) : ''); // dirseğindeki yama değil, göğsündeki
   s += `<g transform="translate(0,-119)">${bas12(bas)}</g>`;
   if (sag) s += KOLS12('17,-84', sag[0].join(), sag[1].join());
   if (sol) s += el12(...sol[1], sol[2], eldivenS, sol[3]); if (sag) s += el12(...sag[1], sag[2], eldiven, sag[3]);

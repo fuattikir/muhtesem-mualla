@@ -11,13 +11,13 @@ describe('kayıt', () => {
   });
   it('kapatıp açınca aynı bölümün aynı lambasından ve aynı harflerle sürer', () => {
     const s = depo(); new Defter(s).lamba(2, 3, [true, false, true]);
-    const d = new Defter(s); expect(d.devamVar).toBe(true); expect(d.veri.ilerleme).toEqual({ bolum: 2, bayrak: 3, harfler: [true, false, true] });
+    const d = new Defter(s); expect(d.devamVar).toBe(true); expect(d.veri.ilerleme).toMatchObject({ bolum: 2, bayrak: 3, harfler: [true, false, true] });
   });
   it('lambaya varmadan alınan harf de kaydolur', () => {
     const s = depo(); new Defter(s).harf(1, [true]); const d = new Defter(s); expect(d.devamVar).toBe(true); expect(d.veri.ilerleme.bayrak).toBe(0);
   });
   it('bölüm bitince harfler birikir ve sıradaki bölümün başına geçilir; sıradaki yoksa bölüm başına döner', () => {
-    const s = depo(), d = new Defter(s); d.bolumBitti(1, [true, false], 2); expect(d.veri.ilerleme).toEqual({ bolum: 2, bayrak: 0, harfler: [] }); expect(d.devamVar).toBe(true);
+    const s = depo(), d = new Defter(s); d.bolumBitti(1, [true, false], 2); expect(d.veri.ilerleme).toMatchObject({ bolum: 2, bayrak: 0, harfler: [] }); expect(d.devamVar).toBe(true);
     d.bolumBitti(1, [false, true]); expect(new Defter(s).veri.biten['1']).toEqual([true, true]); expect(d.veri.ilerleme.bolum).toBe(1); expect(d.devamVar).toBe(false);
   });
   it('bölüme baştan başlamak lambayı ve harfleri sıfırlar, bitirilenleri ve sesi korur', () => {
@@ -28,6 +28,11 @@ describe('kayıt', () => {
     for (const ham of ['', '{', 'null', '[]', '{"ilerleme":5}', '{"surum":1,"ilerleme":{"bolum":"x","bayrak":-3,"harfler":"abc"},"muzik":999,"efekt":null}']) {
       const d = new Defter(depo({ 'mualla-kayit': ham })); expect(d.veri.ilerleme.bolum).toBe(1); expect(d.veri.ilerleme.bayrak).toBe(0); expect(d.veri.muzik).toBeLessThanOrEqual(100); expect(d.veri.efekt).toBe(80);
     }
+  });
+  it('yeniden kurulan bölümde eski lamba geçersizdir; öteki bölümlerin kaydı durur', () => {
+    const eski = (bolum: number) => new Defter(depo({ 'mualla-kayit': JSON.stringify({ surum: 1, ilerleme: { bolum, bayrak: 4, harfler: [true, true] }, biten: { 12: [true] } }) })).veri;
+    expect(eski(13)).toMatchObject({ ilerleme: { bolum: 13, bayrak: 0, harfler: [] }, biten: { 12: [true] } }); expect(eski(12).ilerleme).toMatchObject({ bolum: 12, bayrak: 4, harfler: [true, true] });
+    const s = depo(), d = new Defter(s); d.lamba(13, 3, [true]); expect(new Defter(s).veri.ilerleme).toMatchObject({ bolum: 13, bayrak: 3, harfler: [true] });
   });
   it('depo kapalıysa (gizli pencere) hata vermeden bellekte sürer', () => {
     const d = new Defter({ getItem() { throw new Error('kapalı'); }, setItem() { throw new Error('kapalı'); } }); d.lamba(1, 2, [true]); expect(d.veri.ilerleme.bayrak).toBe(2);
