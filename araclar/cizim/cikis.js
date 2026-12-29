@@ -96,6 +96,8 @@ const SB13 = {
   kalp: { sol: [[-32, -62], [-28, -38], 175, 'yumuk'], sag: [[34, -66], [4, -70], -70, 'acik'], bas: mz13({ goz: 'mutlu', kas: 'uzgun', agiz: 'yok', don: 5 }), dugme: 1, saat: 1, eldiven: 1 },
   // Sahnede: uzatılan eli tutup çıkar
   el: { sol: [[-36, -72], [-46, -50], -150, 'acik'], sag: [[44, -92], [66, -112], 48, 'acik'], bas: mz13({ goz: 'hayran', kas: 'kalkik', agiz: 'o', don: 8 }), egim: 8, dugme: 1, saat: 1, eldiven: 1 },
+  el2: { sol: [[-37, -78], [-45, -60], -150, 'acik'], sag: [[44, -86], [72, -92], 74, 'yumuk'], bas: mz13({ goz: 'hayran', kas: 'kalkik', agiz: 'o' }), dugme: 1, saat: 1, eldiven: 1 },
+  sevin: { sol: [[-40, -88], [-50, -118], -22, 'acik'], sag: [[40, -88], [50, -118], 22, 'acik'], bas: mz13({ goz: 'hayran', kas: 'kalkik', agiz: 'kahkaha' }), dugme: 1, saat: 1, eldiven: 1 },
   goz: { sol: [[-36, -88], [-15, -116], 24, 'acik'], sag: [[36, -70], [30, -46], 170, 'acik'], bas: mz13({ goz: 'sik', kas: 'uzgun', agiz: 'yok', don: 5 }), dugme: 1, saat: 1, eldiven: 1 },
   uzat: { sol: [[-42, -88], [-58, -104], -52, 'acik'], sag: [[34, -64], [28, -42], 170, 'yumuk'], bas: mz13({ goz: 'hayran', kas: 'kalkik', agiz: 'gul', don: -8 }), dugme: 1, saat: 1, eldiven: 1 },
   iki: { sol: [[-40, -84], [-46, -114], -20, 'acik'], sag: [[40, -84], [46, -114], 20, 'acik'], bas: mz13({ goz: 'hayran', kas: 'kalkik', agiz: 'kahkaha' }), dugme: 1, saat: 1, eldiven: 1, eldivenS: 1, cepM: 1 },
@@ -105,8 +107,6 @@ const SB13 = {
 };
 /** Eldiven'in parmağına bağlanan gül rengi mendil: düğüm, iki kulak, iki uç. */
 const dugum13 = () => K(P('M-3,2 C-10,12 -16,20 -20,32 L-9,28 L-4,34 C-4,22 0,12 3,4Z', K13g, 2.4) + P('M3,2 C8,12 12,18 20,26 L10,27 L8,34 C2,24 0,14 -2,4Z', '#C2557A', 2.4) + P('M0,0 C-10,-14 -26,-14 -25,-1 C-24,10 -10,9 0,0Z', K13g, 2.6) + P('M0,0 C10,-14 26,-14 25,-1 C24,10 10,9 0,0Z', K13g, 2.6) + L('M-7,-2 q-7,-5 -12,-1 M7,-2 q7,-5 12,-1', '#A83F5C', 2) + yv8(0, 1, 5.6, '#F29BB0', 2.4)), K13g = '#E07088';
-/** Şapkadan uzanan kol: frak kolu, manşet, eldivenli el. k: 0 arar, 1 tutmuş. (0,0) kolun dibi. */
-const el13 = (k) => { const y = 'M0,6 Q9,-26 0,-54'; return K(L(y, C.navy, 21) + L(y, K12.frak, 15) + L('M-3,2 Q5,-26 -3,-52', K12.frakA, 2.6, 'opacity=".7"') + P('M-9,-50 H9 L8,-60 H-8Z', '#F6F2E6', 2.4) + `<g transform="translate(0,-70) scale(1.5)">${el12(0, 0, k ? 34 : 10, 1, k ? 'yumuk' : 'acik')}</g>`); };
 /** Şapkanın ağzı: aşağıdan bakınca tepede duran küçük bir ay. */
 const isik13 = () => { let s = '<defs><radialGradient id="ig13"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFF6D2"/><stop offset="1" stop-color="#FFD983"/></radialGradient></defs>' + yv8(0, 0, 104, C.navyL, 4) + yv8(0, 0, 92, K13.altin, 3.4) + yv8(0, 0, 80, 'url(#ig13)', 3); for (let i = 0; i < 26; i++) { const a = (i / 26) * Math.PI * 2; s += L(`M${94 * Math.cos(a)},${94 * Math.sin(a)} L${101 * Math.cos(a + 0.05)},${101 * Math.sin(a + 0.05)}`, '#8C97C4', 2.4); } return K(s); };
 /** Rayın sonu: kırmızı-beyaz tahta, üstünde fener. */
@@ -130,9 +130,9 @@ function afis13C() {
 }
 const CIKIS13 = {
   ...Object.fromEntries([10, 8, 4, 3, 1].flatMap((no) => [[`ada${no}`, [64, 92, M99(ada13(no, false), 0, 2)]], [`adaU${no}`, [40, 92, M99(ada13(no, true), 9, 2)]]])),
-  gemi0: [356, 224, M99(gemi13(0), 178, 14)], gemi1: [356, 224, M99(gemi13(1), 178, 14)], tram0: [670, 176, M99(tram13(0), 22, 6)], tram1: [670, 176, M99(tram13(1), 22, 6)],
-  isik13: [224, 224, M99(isik13(), 112, 112)], rayDur: [76, 104, M99(rayDur13(), 38, 98)], sonKart: [136, 66, sonKart13()], dugum13: [64, 60, M99(dugum13(), 32, 20)], el130: [64, 116, M99(el13(0), 30, 106)], el131: [64, 116, M99(el13(1), 30, 106)],
-  masa13: [176, 84, M99(masa13(), 88, 74)], bez13: [474, 178, M99(bez13(), 16, 14)], gul13: [34, 58, M99(gul13(), 17, 22)], kulak13: [76, 48, M99(kulak13(), 9, 26)], sbBas0: [110, 104, M99(sbBas13(0), 55, 66)], sbBas1: [110, 104, M99(sbBas13(1), 55, 66)], eldivenB: [84, 104, M99(eldivenB13(), 38, 60)], ...Object.fromEntries(Object.entries(SB13).map(([ad, o]) => [`sb_${ad}`, [190, 240, M99(sihirbaz12(o), 95, 230)]])),
+  gemi0: [356, 224, M99(gemi13(0), 178, 14)], gemi1: [356, 224, M99(gemi13(1), 178, 14)], tram0: [670, 176, M99(tram13(0), 22, 6)], tramM: [92, 108, `<clipPath id="tmk"><rect x="0" y="0" width="92" height="108"/></clipPath><g clip-path="url(#tmk)">${M99(tram13(1), -550, -24)}</g>`],
+  isik13: [224, 224, M99(isik13(), 112, 112)], rayDur: [76, 104, M99(rayDur13(), 38, 98)], sonKart: [136, 66, sonKart13()], dugum13: [64, 60, M99(dugum13(), 32, 20)],
+  masa13: [176, 84, M99(masa13(), 88, 74)], bez13: [474, 178, M99(bez13(), 16, 14)], gul13: [34, 58, M99(gul13(), 17, 22)], kulak13: [76, 48, M99(kulak13(), 9, 26)], sbBas0: [110, 104, M99(sbBas13(0), 55, 66)], sbBas1: [110, 104, M99(sbBas13(1), 55, 66)], eldivenB: [84, 104, M99(eldivenB13(), 38, 60)], ...Object.fromEntries(Object.entries(SB13).filter(([ad]) => ad !== 'el').map(([ad, o]) => [`sb_${ad}`, [190, 240, M99(sihirbaz12(o), 95, 230)]])),
   // Eski dostlar: kendi bölümlerindeki çizimleriyle
   ...Object.fromEntries(['avuc0', 'avuc1', 'ampul0', 'ampul1', 'valiz1', 'davul1', 'kitap1', 'koltuk1'].map((ad) => [ad, DIP12[ad]])), ...Object.fromEntries(['isk_siyah0', 'isk_kirmizi0', 'isk_siyah1', 'isk_kirmizi1'].map((ad) => [ad, KULE[ad]])),
 };

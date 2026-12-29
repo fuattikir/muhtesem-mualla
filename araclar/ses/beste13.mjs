@@ -65,6 +65,10 @@ export const sesler13 = ({ c, n, TEK, ezgi }) => {
     parmaklar: TEK(1.8, (k) => { for (const m of ['D3', 'Eb3', 'A3']) k.ekle(c.yayli(n(m), 1.2, 0.5), 0, 0.34); k.ekle(c.timpani(n('D2'), 0.5), 0, 0.6); k.ekle(c.timpani(n('D2'), 0.4), 0.5, 0.6); }, 0.4),
     sozVerdi: TEK(3.2, (k) => { arp(k, ['D4', 'A4', 'D5', 'F#5', 'A5'], 0, 0.13, 0.7, 1.4); ['D3', 'A3', 'F#4'].forEach((m, j) => k.ekle(c.yayli(n(m), 2.4, 0.5), 0.1, 0.32, j * 0.5 - 0.5)); k.ekle(c.kutu(n('D6'), 0.6, 2), 0.7, 0.7); }, 0.5),
     // --- Salon ---
+    /** Kurmalı oyuncak: anahtar tıkırdar. */
+    kurma13: TEK(1.1, (k) => { for (let i = 0; i < 15; i++) k.ekle(c.tek(0.32 * (1 - i / 22), 2.2 + 0.3 * (i % 2)), i * 0.052 + i * i * 0.0011, 0.6); }, 0.12),
+    /** Beklerken duyulan kalp. */
+    kalp13: TEK(0.8, (k) => { k.ekle(c.supurme(78, 40, 0.16, 1.1), 0); k.ekle(c.supurme(70, 36, 0.18, 0.8), 0.24); }, 0.12),
     /** Kulağından yakalar; davul birden susar. */
     kulak13: TEK(0.9, (k) => { boink(k, 0, 230, 0.9); k.ekle(c.fagot(n('A2'), 0.24, 1, 2), 0.02, 0.7); }, 0.2),
     birakti13: TEK(1.2, (k) => { k.ekle(c.klarnet(n('A4'), 0.5, 0.6, -2), 0, 0.6); k.ekle(c.kanun(n('F#4'), 0.8, 0.5), 0.1, 0.6); }, 0.4),

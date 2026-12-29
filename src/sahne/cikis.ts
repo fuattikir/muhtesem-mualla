@@ -25,7 +25,7 @@ export const TANITIM = 6.6; const BAKIS = 1.7;
 /** 13. bölüm: kumpanya ışığa kadar merdiven olmuştur. Vedalaşılanın feneri söner. Kurallara dokunmaz. */
 export class CikisCizim {
   private sabit: { g: Resim; x: number; en: number; y: number; kat: number }[] = []; private kuyu: Resim; private ay: Resim; private hale: Resim; private huzme: Resim; private fener: Resim[]; private isikli = [1, 1, 1, 1, 1]; private manzara: Doseme[];
-  private denizA: Doseme; private denizB: Doseme; private gemi: Resim; private tram: Resim; private dur: Resim; private hanim: Resim; private taht: Resim; private kart: Resim[]; private ucanKart: { g: Resim; t: number; x0: number; y0: number; i: number }[] = [];
+  private denizA: Doseme; private denizB: Doseme; private gemi: Resim; private tram: Resim; private tramM: Resim; private dur: Resim; private hanim: Resim; private taht: Resim; private kart: Resim[]; private ucanKart: { g: Resim; t: number; x0: number; y0: number; i: number }[] = [];
   private pasa: Resim; private pp = { x: 0, y: 0 }; private avuc: Resim; private kol: Resim; private el = { x: OX, y: TP.y, k: 1.15 }; private sb: Resim; private dugum: Resim; private sokuk: Phaser.GameObjects.Container; private lif: Phaser.GameObjects.Graphics;
   private gece: Phaser.GameObjects.Rectangle; private kapan: Phaser.GameObjects.Rectangle; private yolcu: Resim[]; private bulut = 0; private tozT = 0; private citir = 0; private yolS = 0; private yolX = 0; private hanimAt = 9; bak: [number, number] = [0.4, -0.8];
   /** Açılıştaki iniş: kalan süre. */ tanitim = 0;
@@ -41,7 +41,7 @@ export class CikisCizim {
       for (let j = 0; j < n; j++) ko(`ada${a.no}`, a.x + 30 + j * w, (w + 0.6) / 64); ko(`adaU${a.no}`, a.x + 30, 1); ko(`adaU${a.no}`, a.x2 - 30, 1, true);
     });
     const dal = (z: number, y: number, r: number) => s.add.tileSprite(-1500, y, 4400, 640, 'dalga13').setOrigin(0, 0).setTileScale(PX).setDepth(z).setTint(r); this.denizA = dal(1.1, S.denizUst - 24, 0x9ad4d8); this.denizB = dal(5.2, S.denizUst - 6, 0xffffff); this.gemi = im('gemi0', 3.2).setOrigin(178 / 356, 14 / 224).setScale(PX * 1.08);
-    this.tram = im('tram0', 2.7).setOrigin(22 / 670, 6 / 176); this.dur = im('rayDur', 2.6).setOrigin(0.5, 98 / 104).setPosition(A.kart.x + 34, A.kart.y + 2);
+    this.tram = im('tram0', 2.7).setOrigin(22 / 670, 6 / 176); this.tramM = im('tramM', 2.71).setOrigin(-528 / 92, -18 / 108); this.dur = im('rayDur', 2.6).setOrigin(0.5, 98 / 104).setPosition(A.kart.x + 34, A.kart.y + 2);
     this.taht = im('semsiye', 8.5, 'dekor').setOrigin(0.5, 0.96).setScale(PX * 0.92); this.kart = S.kartlar.map((_, i) => im(['isk_siyah0', 'isk_kirmizi0', 'isk_siyah1', 'isk_kirmizi1', 'isk_siyah0', 'sonKart'][i], 3).setOrigin(0.5, 4 / 66)); this.hanim = im('hanim_dur0', 8.6, 'ekip').setOrigin(66 / 136, 166 / 172).setScale(PX * 0.62); this.pasa = im('pasa0', 8.8, 'dekor').setScale(PX * 0.62);
     this.kol = im('kol', 3.35, 'dekor').setOrigin(0.5, 0); this.avuc = im('avuc0', 3.4).setOrigin(170 / 380, 96 / 170); this.sb = im('sb_ugur', 3.6).setOrigin(0.5, 230 / 240).setScale(PX * 0.74); this.dugum = im('dugum13', 3.7).setOrigin(0.5, 20 / 60).setVisible(false);
     this.gece = s.add.rectangle(-2, -2, 10, 10, 0x05060f).setOrigin(0, 0).setScrollFactor(0).setDepth(3.2).setVisible(false); this.kapan = s.add.rectangle(-2, -2, 10, 10, 0x05060f).setOrigin(0, 0).setScrollFactor(0).setDepth(29).setVisible(false);
@@ -101,7 +101,7 @@ export class CikisCizim {
   }
   /** Feneri sönen dostun rengi. en: en karanlıkta bile kalan aydınlık. */
   private ton(kat: number, en = 0.3) { return karis(RENK.sonuk, 0xffffff, ara(en, 1, this.isikli[kat])); }
-  private gizle() { for (const q of this.sabit) q.g.setVisible(false); for (const g of [this.kuyu, this.ay, this.hale, this.huzme, ...this.fener, ...this.manzara, this.denizA, this.denizB, this.gemi, this.tram, this.dur, this.hanim, this.taht, ...this.kart, this.pasa, this.avuc, this.kol, this.sb, this.dugum, this.sokuk, this.gece, this.kapan, ...this.yolcu]) g.setVisible(false); this.lif.clear(); }
+  private gizle() { for (const q of this.sabit) q.g.setVisible(false); for (const g of [this.kuyu, this.ay, this.hale, this.huzme, ...this.fener, ...this.manzara, this.denizA, this.denizB, this.gemi, this.tram, this.tramM, this.dur, this.hanim, this.taht, ...this.kart, this.pasa, this.avuc, this.kol, this.sb, this.dugum, this.sokuk, this.gece, this.kapan, ...this.yolcu]) g.setVisible(false); this.lif.clear(); }
 
   /** Işık: uzaktayken ekranın tepesinde küçük bir ay, yaklaştıkça büyür; tepede gerçek yerindedir. Pililer hep ona toplanır. */
   private isikCiz(t: number, kx: number, ky: number, en: number, gorus: number, sabitEn: number, oran: number) {
@@ -123,8 +123,8 @@ export class CikisCizim {
     this.gemi.setPosition(q.x, q.y + 4 * sin(t * 1.6) + 16 * attı).setAngle(3 * sin(t * 1.3) + (q.hal === 'tutar' ? 5 * sin(q.t * 9) * Math.exp(-q.t * 1.6) : 0)).setFrame(q.hal !== 'bekler' || veda ? 'gemi1' : 'gemi0').setTint(this.ton(0)); if ((q.hal === 'tutar' || veda) && Math.random() < dt * 14) this.p.at('duman1', q.x + (Math.random() - 0.5) * 16, q.y - 8, { vy: -90, vx: (Math.random() - 0.5) * 50, omur: 0.9, olcek: 0.4, buyu: 1, derinlik: 3.1 });
   }
   private tramCiz(t: number, dt: number, gor: (x: number, y: number, w?: number, h?: number) => boolean) {
-    const C = this.d.cikis!, T = C.tram, x = T.yer.x, y = T.yer.y, v = gor(x + 300, y + 60, 380, 130), gider = T.hal === 'gider'; this.tram.setVisible(v); this.dur.setVisible(gor(this.dur.x, this.dur.y)).setTint(this.ton(2)); if (!v) return;
-    this.tram.setPosition(x, y + (gider ? 0 : 1.4 * sin(t * 2.4))).setAngle(gider ? 0.35 * sin(t * 11) : 0).setTint(this.ton(1)).setFrame(gider || (C.veda === 2 && C.vedaT < 2) ? 'tram1' : 'tram0');
+    const C = this.d.cikis!, T = C.tram, x = T.yer.x, y = T.yer.y, v = gor(x + 300, y + 60, 380, 130), gider = T.hal === 'gider'; const gul = gider || (C.veda === 2 && C.vedaT < 2); this.tram.setVisible(v); this.tramM.setVisible(v && gul); this.dur.setVisible(gor(this.dur.x, this.dur.y)).setTint(this.ton(2)); if (!v) return;
+    this.tram.setPosition(x, y + (gider ? 0 : 1.4 * sin(t * 2.4))).setAngle(gider ? 0.35 * sin(t * 11) : 0).setTint(this.ton(1)); this.tramM.setPosition(this.tram.x, this.tram.y).setAngle(this.tram.angle).setTint(this.ton(1));
     if (gider && (this.bulut -= dt) < 0) { this.bulut = 0.05; this.p.at('duman1', x + 40 + Math.random() * 480, y + 156, { vx: -170, vy: 30, omur: 0.8, olcek: 0.6, buyu: 0.7, derinlik: 2.6 }); this.p.at('yildiz', x - 10 - Math.random() * 40, y + 40 + Math.random() * 110, { vx: -90, vy: 10, omur: 1.3, olcek: 0.5, don: 260, buyu: -0.3, derinlik: 2.5 }); }
   }
   /** Yolda havada bekleyen kayıp eşyalar: değince çatıya atlayıp dizilirler. */
