@@ -39,7 +39,7 @@ export class Cikis {
     this.tram = { hal: 'bekler', t: 0, u: 0, yer: yer(s.tramvay.x, s.tramvay.y, s.tramvay.en) }; this.kartlar = s.kartlar.map(() => yer(UZAK, 0, K.kartEn)); this.kartT = s.kartlar.map(() => 0); this.tahtalar = s.tahtalar.map(([x, y]) => yer(x - K.tahtaEn / 2, y, K.tahtaEn)); this.tahtaT = s.tahtalar.map(() => 0); this.kollar = s.tramvay.kollar.map((q) => ({ hal: 0, y: q.y })); this.avuc = yer(s.tepe.x, s.tepe.y, s.tepe.en);
   }
   sifirla() {
-    const { d, s } = this, n = d.bayrak, T = this.tram, gecti = n > 1; this.birak(); this.kurtar = this.inis = undefined; this.binek = false; this.sonYer = undefined; this.veda = n; this.vedaT = 9;
+    const { d, s } = this, n = d.bayrak, T = this.tram, gecti = n > 1; this.birak(); this.kurtar = this.inis = undefined; this.binek = false; this.sonYer = this.kat[n]; this.sonPay = d.b.bayraklar[n].x - this.kat[n].x; /* lambadan doğar doğmaz atlayanı da Eldiven tutar */ this.veda = n; this.vedaT = 9;
     for (const q of this.gecitler) Object.assign(q, { hal: 'bekler', x: q.g.yer[0], y: q.g.yer[1], t: 9 });
     Object.assign(T, { hal: gecti ? 'durdu' : 'bekler', t: 0, u: gecti ? 1 : 0 }); T.yer.x = s.tramvay.x + (gecti ? s.tramvay.dx : 0); T.yer.y = s.tramvay.y + (gecti ? s.tramvay.dy : 0);
     this.kiz = { hal: n > 2 ? 'bitti' : 'bekler', serili: 0, ara: -1, t: 9 }; for (const q of this.kartlar) q.x = UZAK; this.ucus = { hal: n > 3 ? 'bitti' : 'bekler', t: 0, carpT: 0, yanT: 0 }; this.son = { hal: 'yok', t: 0 }; this.sersem = 0; this.kartT.fill(0); this.tahtaT.fill(0); this.tahtalar.forEach((q, i) => { q.x = s.tahtalar[i][0] - K.tahtaEn / 2; }); this.kollar.forEach((q, i) => { q.hal = 0; q.y = s.tramvay.kollar[i].y; });
@@ -126,7 +126,7 @@ export class Cikis {
       if (this.tutan === 'gecit') { const q = this.gecitler[this.no]; s.x = q.x; s.y = q.y; } else if (this.tutan === 'pasa') { s.x = S.ucus.pasa[0]; s.y = S.ucus.pasa[1] + 5 * sin(this.tutmaT * 5); }
       if (this.tutmaT > K.tutar && this.tutan !== 'isik') d.sapkaDon(); return true;
     }
-    const h = this.hedef; if (s.durum !== 'ucuyor' || !h) return false;
+    const h = this.hedef; if (s.durum === 'ucuyor' && !h && this.sonYer && s.y > this.sonYer.y + 520) { d.sapkaDon(); return true; } /* boşluğa atılan şapka çabuk döner */ if (s.durum !== 'ucuyor' || !h) return false;
     const dx = h.x - s.x, dy = h.y - s.y, l = hypot(dx, dy); if (l < 15) {
       s.x = h.x; s.y = h.y; this.tut(h.tut, h.no); if (h.tut === 'gecit') { const q = this.gecitler[h.no]; q.hal = 'tutar'; q.t = 0; d.duyur(q.g.kim === 'gemi' ? 'vapurAldi' : 'avucTuttu'); }
       else if (h.tut === 'kiz') { this.kiz.hal = 'tutar'; this.kiz.t = 0; this.ser(); d.duyur('dostTuttu'); } else if (h.tut === 'tepe') d.duyur('avucTuttu'); else if (h.tut === 'pasa') d.duyur('pasaKapti'); else { this.son.hal = 'isikta'; this.son.t = 0; d.duyur('isigaVardi'); } return true;
@@ -201,7 +201,11 @@ export class Cikis {
   private sokukIlerle() {
     const Q = this.sokuk, { d, s } = this, { m } = d, Z = K.sokuk, dur = d.durum !== 'oyun', T = this.tram.yer, kolay = 1 / (1 + this.alindi); if (Q.hal === 'yok' || dur) return;
     if (Q.hal === 'bekler') { if (abs(m.vx) > 30 || d.s.durum !== 'basta') { Q.hal = 'gelir'; d.duyur('sokulme'); } return; }
-    if (Q.hal === 'tutuldu') { const e = 5 * ADIM; if (Q.yan) Q.x += (this.tutX(this.veda) - Q.x) * e; else Q.y += (this.tutY(this.veda) - Q.y) * e; return; }
+    // Geride kalan dost söküğü tutarken örtünün ardına geçilmez: yandan geleni kenarı durdurur, altına düşeni Eldiven son kata geri atar
+    if (Q.hal === 'tutuldu') {
+      const e = 5 * ADIM; if (Q.yan) { Q.x += (this.tutX(this.veda) - Q.x) * e; if (!this.kurtar && m.x < Q.x + 30) { m.x = Q.x + 30; m.vx = max(0, m.vx); } return; }
+      Q.y += (this.tutY(this.veda) + (this.kurtar ? 120 : 0) - Q.y) * e; if (!this.kurtar && this.ucus.hal !== 'ucar' && m.y > this.tutY(this.veda) - 4) { this.sonYer = this.kat[this.veda]; this.sonPay = m.x - this.sonYer.x; this.dusen(); } return;
+    }
     if (Q.hal === 'sizar') { const S = this.son, u = S.hal === 'cikti' ? 1 : 0; if (S.hal === 'soz') Q.y += (s.tepe.y + 262 - Q.y) * 2.4 * ADIM; else Q.y = max(s.tepe.y - 60 * u + 66 * (1 - u), Q.y - (u ? 170 : 46) * ADIM); return; }
     if ((Q.bekle -= ADIM) > 0) { if (this.veda === 4) Q.y += (min(Q.y, s.katlar[4].y + 178) - Q.y) * 5 * ADIM; return; }
     if (Q.yan) {

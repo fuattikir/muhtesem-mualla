@@ -115,7 +115,7 @@ export class Derin {
     const uzakta = !!H && Math.abs(H.x - s.x) > 40; s.vy = yaklas(s.vy, uzakta ? sinirla((H!.y + 9 - s.y) * 6, -260, 260) : -D.sapkaCik, 2600 * ADIM);
     const dolu = (x: number, y: number) => d.yerler.find((k) => kati(k) && k.tur !== 'cam' && x + SAPKA.yari > k.x && x - SAPKA.yari < k.x + k.en && y > k.y + 0.01 && y - SAPKA.boy < k.y + k.boy);
     const x = s.x + s.vx * ADIM; if (dolu(x, s.y)) { if (Math.abs(s.vx) > 60 && s.sure - this.sektiT > 0.5) { this.sektiT = s.sure; d.duyur('sapkaSekti'); } s.vx *= -0.3; } else s.x = x;
-    const y = s.y + s.vy * ADIM, k = dolu(s.x, y); const kon = () => { s.vx = s.vy = 0; s.durum = 'yerde'; s.sure = 0; this.sapkaHedef = undefined; d.duyur('sapkaYuzdu'); };
+    const tavan = this.s.tavanlar.find(([a, b]) => s.x > a && s.x < b), y = tavan ? Math.max(s.y + s.vy * ADIM, Math.min(s.y, tavan[2] + SAPKA.boy)) : s.y + s.vy * ADIM, k = dolu(s.x, y); const kon = () => { s.vx = s.vy = 0; s.durum = 'yerde'; s.sure = 0; this.sapkaHedef = undefined; d.duyur('sapkaYuzdu'); };
     if (k && s.vy < 0) { s.y = k.y + k.boy + SAPKA.boy + 0.02; if (uzakta && s.sure < 1) s.vy = 0; else kon(); } else if (k) { s.y = k.y; s.vy = -60; } else { s.y = y; if (s.vy < 0 && !this.su(s.x, s.y - SAPKA.boy * 0.5)) kon(); else if (s.sure > D.sapkaSure) kon(); }
     return true;
   }

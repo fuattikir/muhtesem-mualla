@@ -241,7 +241,7 @@ export class Dunya {
     for (const y of this.yerler) if (kati(y) && this.kesisir(m.x, m.y, y)) {
       m.x = m.x < y.x + y.en / 2 ? y.x - YARI : y.x + y.en + YARI; m.vx = 0;
     }
-    const sol = (this.b.sol ?? 0) + YARI - 200; if (m.x < sol) m.x = sol;
+    const sol = (this.b.sol ?? 0) + YARI - 134, sag = this.b.en + 120 - YARI; if (m.x < sol) m.x = sol; else if (m.x > sag) m.x = sag; // kameranın gösterdiği yerden çıkılmaz
 
     const once = m.y, havada = !m.yerde, hiz = m.vy;
     m.y += m.vy * ADIM; m.yerde = false;
