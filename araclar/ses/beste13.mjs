@@ -1,6 +1,6 @@
 // 13. bölümün müziği. Tırmanış soluk soluğa bir veda valsidir: Mualla'nın ilk bölümdeki ezgisi; altında sökük yaklaştıkça kabaran bir koşu. Her dostun çalgısı ayrı kayıttır; vedalaşılan dostun çalgısı susar,
 // tepede yalnız müzik kutusu kalır. Sahnede aynı ezgi majöre döner ve şapkadan her çıkan kendi çalgısını geri getirir.
-const V = 60 / 174, VS = 60 / 112, { sin, PI, exp, random, max, min } = Math;
+const V = 60 / 152, VS = 60 / 112, { sin, PI, exp, random, max, min } = Math;
 export const SURE13 = 48 * V, SURE13S = 48 * VS;
 const KATLA = (m, a, b) => { while (m > b) m -= 12; while (m < a) m += 12; return m; };
 const TUR = { m: [0, 3, 7], M: [0, 4, 7], 7: [0, 4, 10] };

@@ -67,11 +67,11 @@ export const ISIK = { basta: 135, ucan: 150, yerde: 165, pervane: 160, lamba: 15
 
 /** Şapkadan Sihirbaz. tutar: dostun şapkayı bekletme süresi; kalkar: kaldırma süresi; atis: şapkanın dosta uçuş hızı; kart*: Karo Kızı'nın sıradaki kartı serişi, cepAra: son kartı arayışı; ucus*: Paşa'nın hızları, yorgun: tepeye yakın hızı; kurtar: düşeni tutma, çöküş, geri atma; soz: tepedeki sahnenin anları; yalniz: Mualla çıkınca geride kalana bakılan süre; yolcu: tramvayda eşyayı yakalama uzaklığı; sokuk*: söküğün ilk uzaklığı, ensesine geldiği uzaklık, oradaki hızı ve geride kalırsa yetişme hızı. */
 export const CIKIS = {
-  tutar: 12, kalkar: 0.4, atis: 860, atisIsik: 250, hop: 44, tramBekle: 0.3, /** Tramvay durmadan bu kadar önce şapka Karo Kızı'na atılabilir. */ tramAtis: 0.78, tramRampa: 0.8, kartEn: 118, kartGelir: 0.12, ucusYan: 400, ucusHiz: 318, ucusYorgun: 275, ucusHizli: 50, kurtar: [0.14, 0.34, 0.62],
+  tutar: 12, kalkar: 0.4, atis: 860, atisIsik: 250, hop: 44, tramBekle: 0.3, tramRampa: 0.8, kartEn: 118, kartGelir: 0.12, cepAra: 0.85, ucusYan: 400, ucusHiz: 315, ucusYorgun: 270, ucusHizli: 50, kurtar: [0.14, 0.34, 0.62],
   soz: { uzat: 0.2, dener: 0.5, hayir: 1.5, coz: 1.9, cozuldu: 2.7, indi: 3.1, vardi: 3.7, bagladi: 4.3, hazir: 5.1 }, sozKisa: 0.5, yalniz: 1.9, 
-  /** Bariyer kolu: çatıdan bu kadar yukarıdadır; yüksek olanı uzun zıplayış ister. kolUst: başın üstünden geçenin yeri, kolAlti: onun altında ne kadar zıplanabildiği. sersem: çarpınca kumandasız kalınan süre. */ kolBoy: 30, kolYuksek: 58, kolUst: 122, kolAlti: 26, sersem: 0.42,
-  /** Kırmızı kart: basınca bu kadar durur, bu kadar sonra yeniden serilir. */ kartDurur: 0.9, kartDoner: 1.5, /** Son koşunun tahtaları: eni, basınca durduğu süre; tahtaSon: şapkanın atıldığı tahta biraz daha dayanır. */ tahtaEn: 124, tahtaDurur: 0.5, tahtaSon: 1,
+  /** Bariyer kolu: çatıdan bu kadar yukarıdadır; yüksek olanı uzun zıplayış ister. sersem: çarpınca kumandasız kalınan süre. */ kolBoy: 30, kolYuksek: 58, sersem: 0.42,
+  /** Kırmızı kart: basınca bu kadar durur, bu kadar sonra yeniden serilir. */ kartDurur: 0.9, kartDoner: 1.5, /** Son koşunun tahtaları: eni, basınca durduğu süre. */ tahtaEn: 124, tahtaDurur: 0.5,
   /** Yoldaki dam parçasının kalınlığı ve çarpınca kumandasız kalınan süre. */ catiBoy: 62, catiSersem: 0.34,
   /** Söküğün huyu. yakin: ensede ağırlaştığı uzaklık, hiz: oradaki hızı, yetis: uzaktayken. */
-  sokuk: { yanYakin: 112, yanHiz: 15, yanYetis: 250, tramIlk: 230, tramYakin: 62, tramKapanir: 60, tramCarpma: 118, ucusIlk: 170, ucusCarpma: 42, kartIlk: 270, altYakin: 104, altHiz: 17, altYetis: 230, sonIlk: 215, sonYakin: 74, sonHiz: 18, sonYetis: 225, bekle: 1.3 },
+  sokuk: { yanYakin: 112, yanHiz: 15, yanYetis: 250, tramIlk: 230, tramYakin: 62, tramKapanir: 60, tramCarpma: 118, ucusIlk: 330, ucusCarpma: 70, kartIlk: 270, altYakin: 118, altHiz: 17, altYetis: 230, sonIlk: 270, sonYakin: 80, sonHiz: 18, sonYetis: 215, bekle: 1.7 },
 };

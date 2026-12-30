@@ -27,7 +27,7 @@ export type Olay =
   | 'kilicSaplandi' | 'kilicCikti' | 'kilicHamle' | 'batti' | 'yamayaKondu' | 'dikildi' | 'igneyeBindi' | 'sokulme' | 'sokukAldi' | 'sandikKapandi' | 'dansAdimi' | 'sandikBitti'
   | 'esyaGeldi' | 'esyaGitti' | 'nobetciUyandi' | 'nobetciUyudu' | 'nobetciItti' | 'nobetciDur' | 'askiyaTakildi' | 'pasaAldi' | 'pervaneGeldi' | 'pervaneKapti' | 'pervaneDagildi' | 'pervaneBirakti' | 'tanisma' | 'buyukKaybolus' | 'geriGetirdi' | 'pasaKaldirdi' | 'lambayaVardi' | 'isikGeldi'
   | 'dostTutar' | 'kolCarpti' | 'kolAsti' | 'kartTitredi' | 'kartDustu' | 'tahtaTitredi' | 'tahtaDustu' | 'catiCarpti'
-  | 'veda' | 'desteBitti' | 'parmaklar' | 'sozVerdi' | 'gitti' | 'avucGeldi' | 'avucTuttu' | 'avucAtti' | 'avucKurtardi' | 'vapurAldi' | 'vapurAtti' | 'tramKalkti' | 'tramDurdu' | 'dostTuttu' | 'dostAtti' | 'tepede' | 'mendilCozuldu' | 'hazir' | 'isigaVardi'
+  | 'veda' | 'desteBitti' | 'sonKart' | 'parmaklar' | 'sozVerdi' | 'gitti' | 'avucGeldi' | 'avucTuttu' | 'avucAtti' | 'avucKurtardi' | 'vapurAldi' | 'vapurAtti' | 'tramKalkti' | 'tramDurdu' | 'dostTuttu' | 'dostAtti' | 'tepede' | 'mendilCozuldu' | 'hazir' | 'isigaVardi'
   | 'kapida' | 'yanlisKapi' | 'dolapKapandi' | 'dolapAcildi'
   | 'kilPayi' | 'tuttu' | 'birakti' | 'savruldu' | 'telBitti' | 'sapkaTakildi' | 'ayrildi' | 'perdeAcildi'
   | 'kusKapti' | 'kusUrktu' | 'pasaKapti' | 'pasaUrktu' | 'bindi' | 'atladi' | 'carpti' | 'susam' | 'hamle' | 'simit' | 'sekti' | 'yaySekti' | 'golge' | 'elIndi' | 'elBuldu' | 'irkildi' | 'yakalandi' | 'dustu' | 'dogdu' | 'kovala' | 'oyalandi' | 'bitti';
