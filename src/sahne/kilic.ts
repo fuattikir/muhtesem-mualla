@@ -171,7 +171,7 @@ export class KilicCizim {
     if (this.atis.length < n) { if (this.saat - (this.atis.at(-1) ?? this.bekT) > (kendi ? 0.55 : this.atis.length ? 1.7 : 2.6)) this.atis.push(this.saat); return H; } return this.saat > this.atis[n - 1] + 0.62 ? son : H;
   }
   /** Dokunuş bitişte bir işe yaradıysa sahne geçilmez. */
-  dokun(ilkKez: boolean) { const o = this.atis.at(-1) ?? -9; if (this.bekT && this.atis.length < IGNE_Y.length) { if (this.saat - o > 0.12) this.atis.push(this.saat); return true; } return this.bekT ? this.saat - o < 1.8 : ilkKez; }
+  dokun() { if (this.bekT && this.atis.length < IGNE_Y.length && this.saat - (this.atis.at(-1) ?? -9) > 0.12) this.atis.push(this.saat); }
   /** Sıradaki kılıcın başı: künye onu gösterir. */
   get siradaki() { return this.bekT && this.atis.length < IGNE_Y.length ? { x: this.d.kilic!.s.sandik.delik, y: this.d.kilic!.s.sandik.ust - 116 } : undefined; }
   /** Yırtığın y'deki yarı eni: iğnelerin olduğu yerde büzülür. */

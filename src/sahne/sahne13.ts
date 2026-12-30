@@ -66,7 +66,7 @@ export class SonSahne {
     if (!this.bekT) this.bekT = this.saat; const uzat = D[0] === Z.uzat, sure = this.saat - this.bekT; if (sure > (kendi ? 0.9 : 6)) { if (uzat) this.kendiTut = true; this.basilan.push(this.saat); this.bekT = 0; } else if (uzat && tutar && sure > 0.12) { this.basilan.push(this.saat); this.bekT = 0; } /* yazıdan önce basmış olan da tutuyor sayılır */ return this.basilan.length > n ? D[0] + 0.001 : D[0];
   }
   /** Az erken dokunan da sayılır: hiçbir dokunuş boşa gitmez. */
-  dokun(ilkKez: boolean) { if (!this.bekT) return ilkKez || this.saat - (this.basilan.at(-1) ?? -9) < 1.4; if (this.saat - this.bekT > 0.08) { this.basilan.push(this.saat); this.bekT = 0; } return true; }
+  dokun() { if (this.bekT && this.saat - this.bekT > 0.08) { this.basilan.push(this.saat); this.bekT = 0; } }
   get siradaki(): { x: number; y: number; alt: boolean; yazi: string; dugme: 'sapka'; dolu?: number } | undefined {
     if (this.uzaniyor) return { x: this.q < Z.elK ? IctenPlan.X + 82 : ElPlan.X + 92, y: this.q < Z.elK ? 40 : 46, alt: false, yazi: this.birakT > 0.3 ? 'basılı tut: uzan' : '', dugme: 'sapka', dolu: (this.q - Z.uzat) / (Z.tut - Z.uzat) };
     const D = DUR[this.basilan.length]; if (!this.bekT || !D) return undefined; const a = D[0], [x, y] = a === Z.uzat ? [IctenPlan.X + 82, 40] : a === Z.at || a === Z.selam ? [X + 14, TY + 7] : [AX, -120]; return { x, y, alt: a === Z.at || a === Z.selam, yazi: D[1], dugme: 'sapka', dolu: a === Z.uzat ? 0 : undefined };
