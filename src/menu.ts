@@ -150,7 +150,7 @@ function programiYaz(sec: (no: number) => void) {
   el('programDurum').textContent = hazirSayisi() + (ekip.length ? `. Kumpanya: Mualla, ${ekip.join(', ')}` : ''); el('program').classList.toggle('altin', Array.from({ length: NUMARA_SAYISI }, (_, i) => defter.veri.biten[i + 1] ?? []).every((h) => h.filter(Boolean).length === 6)); // bütün harfleri bulanın biletleri yaldızlanır
   el('biletler').replaceChildren(...Array.from({ length: NUMARA_SAYISI }, (_, i) => {
     const no = i + 1, li = document.createElement('li'), acik = oynanir(no) && (no === 1 || !!defter.veri.biten[no - 1]), biten = defter.veri.biten[no], k = document.createElement(acik ? 'button' : 'div');
-    k.className = `bilet${acik ? '' : ' kapali'}${biten ? ' hazir' : ''}`; k.append(Object.assign(document.createElement('b'), { textContent: String(no) }), Object.assign(document.createElement('span'), { className: 'ad', textContent: acik ? numara(no).ad : 'Yakında' }));
+    k.className = `bilet${acik ? '' : ' kapali'}${biten ? ' hazir' : ''}`; k.append(Object.assign(document.createElement('b'), { textContent: String(no) }), Object.assign(document.createElement('span'), { className: 'ad', textContent: acik ? numara(no).ad : 'Sırası gelince' }));
     if (acik) { (k as HTMLButtonElement).type = 'button'; const h = document.createElement('span'); h.className = 'harfler'; harfleriYaz(h, biten ?? []); k.append(h); k.addEventListener('click', () => sec(no)); }
     li.append(k); return li;
   }));
