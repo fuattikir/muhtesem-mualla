@@ -1,11 +1,12 @@
 /** Kare kare bölünmüş resimler: yanlarında aynı adlı .json durur. */
-export const ATLASLAR = new Set(['dekor', 'ekip', 'kule', 'bardak', 'halka', 'ayna', 'tren', 'kutu', 'vapur', 'kilic', 'dip', 'cikis']);
+export const ATLASLAR = new Set(['dekor', 'ekip', 'kule', 'bardak', 'halka', 'ayna', 'tren', 'kutu', 'vapur', 'kilic', 'dip', 'cikis', 'sifir']);
 
 /** Her bölümde ve açılışta kullanılanlar. */
 export const ORTAK = ['dekor', 'arkaplan', 'istanbul', 'tepeler', 'perde', 'gokGece', 'gokKacis', 'kararti', 'doku'];
 
 /** Yalnızca o bölümde gereken resimler; bölüm açılmadan yüklenir, başka bölüme geçince bırakılır. */
 export const BOLUM_RESIMLERI: Record<number, string[]> = {
+  0: ['ekip', 'cikis', 'sifir', 'sokak0', 'sahne0', 'perde0', 'kulis0', 'seyirci0', 'seyirciB0', 'afis0', 'sahne13', 'perdeY13'], // Sıfırıncı gece
   1: ['dalga1', 'dalga2'],
   2: ['gokMor', 'ortu1', 'ortu2'],
   3: ['gokSafak', 'cati1', 'cati2'],

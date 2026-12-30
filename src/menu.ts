@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import { gecisiBirak } from './gecis';
+import { gecisiBirak, numarayaGec } from './gecis';
 import { defter } from './kayit';
 import { KUMPANYA, numara, NUMARA_SAYISI, oynanir } from './oyun/bolumler';
 import type { Kumanda } from './sahne/girdi';
@@ -7,7 +7,7 @@ import type { Resimlik } from './resimlik';
 import { el } from './sahne/ortak';
 import { calar } from './ses/calar';
 
-type Yer = 'giris' | 'acilis' | 'oyun' | 'bitis' | 'program';
+type Yer = 'giris' | 'acilis' | 'oyun' | 'sifir' | 'bitis' | 'program';
 const AZ_HAREKET = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** Giriş ekranı, duraklatma penceresi ve bölüm sonu arasındaki geçişleri yönetir. */
@@ -18,7 +18,7 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
   let yer: Yer = 'giris', donusteAc = false;
 
   // --- Durma: pencere açıkken, telefon dik tutulurken ya da uygulama arkadayken oyun ilerlemez ---
-  const oynaniyor = () => yer === 'acilis' || yer === 'oyun';
+  const oynaniyor = () => yer === 'acilis' || yer === 'oyun' || yer === 'sifir';
   const tazele = () => {
     const arkada = dik.matches || document.hidden;
     if (arkada && oynaniyor() && !pencere.open) donusteAc = true;
@@ -76,7 +76,7 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
 
   function anaEkran() {
     gecisiBirak(); el('bitis').hidden = true; kumanda.goster({ hareket: false, sapka: false }); calar.muzik('giris');
-    for (const s of ['Oyun', 'Acilis']) oyun.scene.stop(s);
+    for (const s of ['Oyun', 'Acilis', 'Sifir']) oyun.scene.stop(s);
     oyun.scene.start('Acilis'); gec('giris'); girisiYaz(); giris.classList.remove('gidiyor'); giris.classList.add('geliyor'); giris.hidden = false;
   }
 
@@ -97,11 +97,11 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
     el('durum').textContent = var_ ? [`${i.bolum}. bölüm`, i.bayrak ? `${i.bayrak}. lamba` : '', harf ? `${harf} harf` : ''].filter(Boolean).join(', ') : '';
   }
   /** Başlık dekor gibi yukarı çekilir; sahne ancak ondan sonra başlar. */
-  const sahneyiAc = (olay: 'basla' | 'devam', y: Yer) => {
+  const sahneyiAc = (olay: 'basla' | 'devam' | 'sifir', y: Yer) => {
     void calar.ac(); basla.blur(); bastan.blur(); vazgec();
     if (giris.classList.contains('gidiyor')) return;
     giris.classList.remove('geliyor'); giris.classList.add('gidiyor'); calar.cal('sahne'); oyun.events.emit('cekil');
-    setTimeout(() => { giris.hidden = true; gec(y); oyun.events.emit(olay); }, AZ_HAREKET.matches ? 220 : 820);
+    setTimeout(() => { giris.hidden = true; gec(y); if (olay === 'sifir') void numarayaGec(oyun, 0, {}); else oyun.events.emit(olay); }, AZ_HAREKET.matches ? 220 : 820);
   };
   basla.addEventListener('click', () => (defter.devamVar ? sahneyiAc('devam', 'oyun') : sahneyiAc('basla', 'acilis')));
   onayli(bastan, 'İlerleme silinsin mi?', () => true, () => { resimlik.indir(1); defter.bastan(1); sahneyiAc('basla', 'acilis'); });
@@ -109,12 +109,15 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
   // --- Bölüm sonu ---
   oyun.events.on('oyunbasladi', () => gec('oyun'));
   oyun.events.on('bolumbitti', () => gec('bitis'));
+  oyun.events.on('sifirbasladi', () => gec('sifir'));
+  oyun.events.on('sifirbitti', () => { defter.sifirGoruldu(); gec('bitis'); sifirBitisi(); });
+  const sifiriAc = () => { el('bitis').hidden = true; (document.activeElement as HTMLElement | null)?.blur(); void numarayaGec(oyun, 0, {}); };
   const bitistenCik = (olay: string) => { el('bitis').hidden = true; (document.activeElement as HTMLElement | null)?.blur(); oyun.events.emit(olay); };
-  el('tekrar').addEventListener('click', () => bitistenCik('bolumbastan'));
-  el('siradaki').addEventListener('click', () => { if (oynanir(defter.veri.ilerleme.bolum) && defter.veri.ilerleme.bolum > Number(el('bitis').dataset.no)) bitistenCik('siradaki'); else { el('bitis').hidden = true; anaEkran(); programAc(); } });
+  el('tekrar').addEventListener('click', () => (el('bitis').dataset.no === '0' ? sifiriAc() : bitistenCik('bolumbastan')));
+  el('siradaki').addEventListener('click', () => { if (el('bitis').dataset.sifir) sifiriAc(); else if (el('bitis').dataset.no !== '0' && oynanir(defter.veri.ilerleme.bolum) && defter.veri.ilerleme.bolum > Number(el('bitis').dataset.no)) bitistenCik('siradaki'); else { el('bitis').hidden = true; anaEkran(); programAc(); } });
 
   // --- Gösteri programı: hazır numaralar oynanır, gerisi yakında ---
-  function programAc() { programiYaz((no) => { resimlik.indir(no); if (defter.veri.ilerleme.bolum !== no) defter.bastan(no); el('program').hidden = true; giris.hidden = false; sahneyiAc('devam', 'oyun'); }); giris.hidden = true; el('program').hidden = false; }
+  function programAc() { programiYaz((no) => { resimlik.indir(no); if (!no) { el('program').hidden = true; giris.hidden = false; sahneyiAc('sifir', 'sifir'); return; } if (defter.veri.ilerleme.bolum !== no) defter.bastan(no); el('program').hidden = true; giris.hidden = false; sahneyiAc('devam', 'oyun'); }); giris.hidden = true; el('program').hidden = false; }
   el('programAc').addEventListener('click', () => { void calar.ac(); programAc(); });
   el('programGeri').addEventListener('click', () => { el('program').hidden = true; giris.hidden = false; girisiYaz(); });
   el('bitisAna').addEventListener('click', anaEkran);
@@ -134,26 +137,43 @@ const EK = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u', 'u', 'i', 'si
 /** Amacın neresindeyiz: "13 numaranın 2'si cepte". */
 const hazirSayisi = () => { const n = Object.keys(defter.veri.biten).length; return n >= NUMARA_SAYISI ? `${NUMARA_SAYISI} numaranın ${n}'${EK[n]} de cepte` : n ? `${NUMARA_SAYISI} numaranın ${n}'${EK[n]} cepte` : `${NUMARA_SAYISI} numaralık bir gösteri kuruluyor`; };
 
-/** Bölüm sonu ekranı. */
-export function bitisiYaz(no: number, harfler: boolean[], pul?: { ad: string; sayi: number; hepsi: number }) {
-  const P = el('bitisPul'); P.hidden = !pul; if (pul) { P.textContent = `${pul.ad} ${pul.sayi}/${pul.hepsi}`; P.classList.toggle('tamam', pul.sayi === pul.hepsi); }
-  const n = harfler.filter(Boolean).length, b = numara(no), sonra = oynanir(no + 1), s = el('siradaki');
-  el('bitis').dataset.no = String(no); el('bitisBaslik').textContent = b.ad; harfleriYaz(el('bitisHarf'), harfler);
-  const bilgi = Object.assign(document.createElement('small'), { textContent: `${hazirSayisi()}.${n < 6 && no < NUMARA_SAYISI ? ` Afişin renklenmesine ${6 - n} harf kaldı.` : ''}` }); el('bitisYazi').replaceChildren(b.son, bilgi);
-  const a = el<HTMLImageElement>('afis'); a.src = `resim/afis${no > 1 ? no : ''}.webp`; a.classList.toggle('soluk', n < 6 && no < NUMARA_SAYISI); // son numaranın afişi her zaman renklidir: gösteri tamamlandı
-  s.textContent = sonra ? 'Sıradaki numara' : 'Programa bak'; el('bitis').hidden = false; s.focus({ preventScroll: true });
+const HARF_HEPSI = NUMARA_SAYISI * 6;
+/** Ad tamam: 13 numara bitti, 78 harfin hepsi bulundu. */
+const adTamam = () => defter.harfSayisi >= HARF_HEPSI;
+
+/** Sıfırıncı gecenin sonu: yeni afiş. */
+function sifirBitisi() {
+  const b = el('bitis'), s = el('siradaki'), a = el<HTMLImageElement>('afis'); b.dataset.no = '0'; delete b.dataset.sifir; el('bitisPul').hidden = true; el('bitisBaslik').textContent = 'Sıfırıncı gece'; harfleriYaz(el('bitisHarf'), Array(6).fill(true));
+  el('bitisYazi').textContent = 'Meğer onu aramaya girmişim. İki bin gece kaçtım sandım, Eldiven de bir kere olsun söylemedi.'; a.src = 'resim/afis0.webp'; a.classList.remove('soluk'); el('tekrar').textContent = 'Yeniden izle'; s.textContent = 'Programa bak'; b.hidden = false; s.focus({ preventScroll: true });
 }
 
-/** 13 bilet: oynanabilenler düğmedir. */
+/** Bölüm sonu ekranı. */
+export function bitisiYaz(no: number, bulunan: boolean[], pul?: { ad: string; sayi: number; hepsi: number }) {
+  const harfler = Array.from({ length: 6 }, (_, i) => !!(bulunan[i] || defter.veri.biten[no]?.[i])); // önceki oynayışlarda bulunanlar da sayılır
+  const P = el('bitisPul'); P.hidden = !pul; if (pul) { P.textContent = `${pul.ad} ${pul.sayi}/${pul.hepsi}`; P.classList.toggle('tamam', pul.sayi === pul.hepsi); }
+  const n = harfler.filter(Boolean).length, b = numara(no), sonra = oynanir(no + 1), s = el('siradaki'), tamam = adTamam() && !defter.veri.sifir, bitti = Object.keys(defter.veri.biten).length >= NUMARA_SAYISI && !adTamam(); if (tamam) el('bitis').dataset.sifir = '1'; else delete el('bitis').dataset.sifir; el('tekrar').textContent = 'Tekrar oyna';
+  el('bitis').dataset.no = String(no); el('bitisBaslik').textContent = b.ad; harfleriYaz(el('bitisHarf'), harfler);
+  const bilgi = Object.assign(document.createElement('small'), { textContent: `${hazirSayisi()}.${n < 6 && no < NUMARA_SAYISI ? ` Afişin renklenmesine ${6 - n} harf kaldı.` : ''}${tamam ? ' Adımın bütün harfleri yerine oturdu, bir şey hatırlıyorum.' : bitti ? ` Adımdan ${HARF_HEPSI - defter.harfSayisi} harf hâlâ kayıp, tamamlansa bir şey hatırlayacağım.` : ''}` }); el('bitisYazi').replaceChildren(b.son, bilgi);
+  const a = el<HTMLImageElement>('afis'); a.src = `resim/afis${no > 1 ? no : ''}.webp`; a.classList.toggle('soluk', n < 6 && no < NUMARA_SAYISI); // son numaranın afişi her zaman renklidir: gösteri tamamlandı
+  s.textContent = tamam ? 'Sıfırıncı gece' : sonra ? 'Sıradaki numara' : 'Programa bak'; el('bitis').hidden = false; s.focus({ preventScroll: true });
+}
+
+/** 13 bilet ve Sıfırıncı gece: oynanabilenler düğmedir. */
 function programiYaz(sec: (no: number) => void) {
   const ekip = KUMPANYA.filter(([no]) => defter.veri.biten[no]).map(([, ad]) => ad);
-  el('programDurum').textContent = hazirSayisi() + (ekip.length ? `. Kumpanya: Mualla, ${ekip.join(', ')}` : ''); el('program').classList.toggle('altin', Array.from({ length: NUMARA_SAYISI }, (_, i) => defter.veri.biten[i + 1] ?? []).every((h) => h.filter(Boolean).length === 6)); // bütün harfleri bulanın biletleri yaldızlanır
+  el('programDurum').textContent = hazirSayisi() + (ekip.length ? `. Kumpanya: Mualla, ${ekip.join(', ')}` : ''); el('program').classList.toggle('altin', adTamam()); // bütün harfleri bulanın biletleri yaldızlanır
   el('biletler').replaceChildren(...Array.from({ length: NUMARA_SAYISI }, (_, i) => {
     const no = i + 1, li = document.createElement('li'), acik = oynanir(no) && (no === 1 || !!defter.veri.biten[no - 1]), biten = defter.veri.biten[no], k = document.createElement(acik ? 'button' : 'div');
     k.className = `bilet${acik ? '' : ' kapali'}${biten ? ' hazir' : ''}`; k.append(Object.assign(document.createElement('b'), { textContent: String(no) }), Object.assign(document.createElement('span'), { className: 'ad', textContent: acik ? numara(no).ad : 'Sırası gelince' }));
     if (acik) { (k as HTMLButtonElement).type = 'button'; const h = document.createElement('span'); h.className = 'harfler'; harfleriYaz(h, biten ?? []); k.append(h); k.addEventListener('click', () => sec(no)); }
     li.append(k); return li;
-  }));
+  }), sifirBileti(sec));
+}
+
+/** Son bilet: ad tamamlanana kadar kaç harf bulunduğunu gösterir, sonra eski bir film karesine döner. */
+function sifirBileti(sec: (no: number) => void) {
+  const acik = adTamam(), li = document.createElement('li'), k = document.createElement(acik ? 'button' : 'div'), yaz = (e: string, c: string, m: string) => Object.assign(document.createElement(e), { className: c, textContent: m });
+  k.className = `bilet sifir${acik ? '' : ' kapali'}`; k.append(yaz('b', '', '0'), yaz('span', 'ad', 'Sıfırıncı gece'), yaz('span', 'sayac', acik ? '' : `${defter.harfSayisi}/${HARF_HEPSI} harf`)); if (acik) { (k as HTMLButtonElement).type = 'button'; k.addEventListener('click', () => sec(0)); } li.append(k); return li;
 }
 
 /** Bulunan harfleri dolu, eksikleri soluk yazar. */

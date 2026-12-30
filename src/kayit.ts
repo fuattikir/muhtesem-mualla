@@ -1,7 +1,7 @@
 import { oynanir, yapisi } from './oyun/bolumler';
 
 export interface Ilerleme { bolum: number; bayrak: number; harfler: boolean[]; /** Kaydedildiğinde bölümün yapısı. */ yapi?: number }
-export interface Kayit { surum: 1; ilerleme: Ilerleme; biten: Record<string, boolean[]>; acilis: boolean; muzik: number; efekt: number }
+export interface Kayit { surum: 1; ilerleme: Ilerleme; biten: Record<string, boolean[]>; acilis: boolean; /** Sıfırıncı gece izlendi. */ sifir: boolean; muzik: number; efekt: number }
 type Depo = Pick<Storage, 'getItem' | 'setItem'>;
 
 const AD = 'mualla-kayit';
@@ -17,7 +17,7 @@ function coz(ham: string | null, eskiAcilis: boolean): Kayit {
   return {
     surum: 1, ilerleme: { bolum: tam(i.bolum, 1, 13, 1), bayrak: tam(i.bayrak, 0, 99, 0), harfler: harfListesi(i.harfler), yapi: tam(i.yapi, 1, 99, 1) },
     biten: Object.fromEntries(Object.entries(nesne(k.biten)).map(([b, h]) => [b, harfListesi(h)])),
-    acilis: k.acilis === true || eskiAcilis, muzik: tam(k.muzik, 0, 100, 80), efekt: tam(k.efekt, 0, 100, 80),
+    acilis: k.acilis === true || eskiAcilis, sifir: k.sifir === true, muzik: tam(k.muzik, 0, 100, 80), efekt: tam(k.efekt, 0, 100, 80),
   };
 }
 
@@ -43,6 +43,9 @@ export class Defter {
     this.veri.biten[bolum] = Array.from({ length: Math.max(eski.length, harfler.length) }, (_, n) => !!(eski[n] || harfler[n]));
     this.bastan(siradaki);
   }
+  /** Bitirilen bölümlerde bulunan harfler; 78 olunca ad tamamlanır. */
+  get harfSayisi() { return Object.values(this.veri.biten).reduce((n, h) => n + h.filter(Boolean).length, 0); }
+  sifirGoruldu() { this.veri.sifir = true; this.yaz(); }
   acilisGoruldu() { this.veri.acilis = true; this.yaz(); }
   ayar(muzik: number, efekt: number) { this.veri.muzik = muzik; this.veri.efekt = efekt; this.yaz(); }
 }

@@ -1,0 +1,47 @@
+// Sıfırıncı gece: eski bir sessiz film. Yağmurlu sokak, kulis, boş sahne; film şeridi, çevirme kolu, küçük Mualla'nın tenekeden şapkası ve son afiş.
+const SEPYA0 = '<filter id="sepya0" color-interpolation-filters="sRGB" x="-40%" y="-40%" width="180%" height="180%"><feColorMatrix values=".34 .56 .15 0 .03  .29 .49 .13 0 .015  .22 .39 .11 0 .005  0 0 0 1 0"/></filter>', SP0 = (s) => `${SEPYA0}<g filter="url(#sepya0)">${s}</g>`;
+const S0 = { duvar: '#7E5E52', duvarK: '#5A3F3A', duvarA: '#A07A68', tas: '#55606E', tasK: '#38414E', isik: '#FFE3A0', krem: '#F8EBCD', koyu: '#141B33', kirmizi: '#B5304C', altin: '#EDB648', yesil: '#2C6E6B' };
+/** Yağmurda tiyatronun arka sokağı. Kaldırım çizgisi y=262. Kapı x=360, afiş x=500. */
+function sokak0() {
+  const W = 660, H = 340; let s = '<defs><linearGradient id="gk0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2338"/><stop offset="1" stop-color="#5C6B80"/></linearGradient><radialGradient id="lm0"><stop offset="0" stop-color="#FFF3CE"/><stop offset=".3" stop-color="#FFE3A0" stop-opacity=".55"/><stop offset="1" stop-color="#FFE3A0" stop-opacity="0"/></radialGradient><linearGradient id="kp0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEFC4"/><stop offset="1" stop-color="#E9A94C"/></linearGradient></defs>' + R(0, 0, W, H, 'url(#gk0)');
+  // uzakta kule ve damlar
+  s += F('M70,262 V120 h-6 v-10 h6 v-14 h36 v14 h6 v10 h-6 V262Z M66,96 L88,46 L110,96Z', '#3A465C') + [[80, 130], [94, 130], [80, 160], [94, 160], [87, 190]].map(([x, y]) => R(x - 3, y, 6, 11, '#FFE3A0')).join('') + F('M0,262 V188 l26,-20 l26,20 V262Z M112,262 V176 h44 v-14 h10 v14 h30 V262Z', '#2C364A') + [[18, 206], [130, 194], [150, 194], [172, 212]].map(([x, y], i) => R(x, y, 9, 12, i % 2 ? '#FFE3A0' : '#18202F')).join('');
+  // tiyatronun cephesi
+  s += P('M214,34 H660 V262 H214Z', S0.duvar, 3.4) + F('M430,36 H660 V262 H520 C560,200 520,110 430,36Z', S0.duvarK, `${cr} opacity=".8"`); for (let y = 0; y < 14; y++) for (let x = 0; x < 13; x++) if ((x * 7 + y * 5) % 11 < 3) s += R(222 + x * 34 + (y % 2) * 17, 44 + y * 15.4, 26, 9, (x + y) % 2 ? S0.duvarA : S0.duvarK, 'opacity=".55"');
+  s += P('M206,22 H664 V40 H206Z', S0.krem, 3) + P('M214,30 H664 V36 H214Z', S0.altin, 1.6) + P('M206,254 H664 V266 H206Z', S0.tasK, 3);
+  // tabela: ampullerin yarısı yanmaz
+  s += P('M272,56 H452 V104 H272Z', S0.koyu, 3.4) + `<rect x="280" y="63" width="164" height="34" fill="none" stroke="${S0.altin}" stroke-width="2.4"/>` + YZ13(362, 91, 30, 'TİYATRO', S0.isik, 'letter-spacing="3"'); for (let i = 0; i < 14; i++) for (const y of [56, 104]) s += yv8(279 + i * 12.8, y, 3.6, (i * 5 + y) % 3 ? '#FFF3CE' : '#6B5A52', 1.6);
+  // tente ve ışıklı kapı
+  s += R(318, 140, 88, 122, 'url(#kp0)') + P('M318,140 H406 V262 H396 V150 H328 V262 H318Z', '#5E2C20', 3) + P('M328,150 L348,158 V258 L328,262Z', '#8A4A33', 3) + yv8(343, 210, 2.6, S0.altin, 1.4) + R(348, 150, 48, 112, 'url(#kp0)') + F('M356,262 q6,-46 14,-52 q12,10 16,52Z', '#E9A94C', 'opacity=".5"');
+  s += Array.from({ length: 8 }, (_, i) => F(`M${306 + i * 14},116 h14 L${300 + (i + 1) * 15.5 - 1},142 q-7.500,9 -15.500,0Z`, i % 2 ? S0.krem : S0.kirmizi)).join('') + L('M306,116 H418 L424,142 M306,116 L300,142', C.navy, 3) + L(Array.from({ length: 8 }, (_, i) => `M${300 + i * 15.5},142 q7.750,9 15.500,0`).join(' '), C.navy, 2.4);
+  // afiş: sihirbazın adı kocaman
+  s += P('M458,124 H548 V250 H458Z', '#4A2E22', 3) + P('M464,130 H542 V244 H464Z', '#F3E2BB', 1.8) + yv8(503, 184, 29, S0.kirmizi, 0) + `<clipPath id="af0"><rect x="465" y="150" width="76" height="70"/></clipPath><g clip-path="url(#af0)"><g transform="translate(503,248) scale(.52)">${sihirbaz12({ ...SIHIRBAZ12.gul, dugme: 1, saat: 1, eldiven: 1, eldivenS: 1 })}</g></g>` + YZ13(503, 147, 14.5, 'SİHİRBAZ', S0.koyu) + YZ13(503, 236, 9.5, 'BU GECE', S0.kirmizi, 'letter-spacing="1.5"');
+  // pencere, oluk, sandıklar
+  s += P('M588,96 h44 v62 h-44Z', S0.krem, 3) + R(592, 100, 36, 54, '#2B3550') + L('M610,100 v54 M592,127 h36', S0.krem, 3) + L('M566,40 V254', C.navy, 7) + L('M566,40 V254', '#6E7C8C', 3.4) + P('M232,222 h44 v40 h-44Z', '#8A5527', 3) + L('M232,235 h44 M232,248 h44 M254,222 v40', '#5A3316', 2) + P('M242,196 h30 v26 h-30Z', '#A66A34', 3) + L('M242,209 h30', '#5A3316', 2);
+  // ıslak yol
+  s += R(0, 262, W, 78, S0.tas) + Array.from({ length: 6 }, (_, y) => Array.from({ length: 17 }, (_, x) => `<ellipse cx="${x * 42 + (y % 2) * 21}" cy="${272 + y * 13}" rx="${17 + y}" ry="${4.6 + y * 0.5}" fill="${(x * 3 + y) % 4 ? '#627080' : '#48535F'}"/>`).join('')).join('') + F('M330,262 H414 L470,340 H262Z', '#FFE3A0', 'opacity=".42"') + `<ellipse cx="180" cy="308" rx="66" ry="9" fill="#8FA2B4" opacity=".7"/><ellipse cx="560" cy="318" rx="80" ry="9" fill="#8FA2B4" opacity=".55"/>`;
+  // sokak lambası
+  s += `<circle cx="176" cy="104" r="92" fill="url(#lm0)"/>` + L('M176,262 V112', C.navy, 9) + L('M176,262 V112', '#4A5666', 5) + P('M164,262 h24 l-4,-12 h-16Z', '#4A5666', 2.8) + P('M163,112 L167,86 H185 L189,112Z', '#FFF3CE', 2.8) + P('M160,86 H192 L176,70Z', '#4A5666', 2.8);
+  return SP0(s);
+}
+/** Kulisin önü: sahneyi yandan kapatan ağır perde, ip, kum torbası. Sağ kenarı düzensizdir. */
+const kulis0 = () => { let s = F('M0,0 H214 C200,90 226,180 206,340 H0Z', '#5A1A30') + [24, 62, 100, 138, 176].map((x, i) => F(`M${x},0 h18 C${x + 6},120 ${x + 26},220 ${x + 12},340 h-20 C${x + 6},220 ${x - 10},120 ${x},0Z`, i % 2 ? '#7E2A44' : '#3E1022')).join('') + L('M214,0 C200,90 226,180 206,340', C.navy, 4) + L('M209,0 C195,90 221,180 201,340', '#EDB648', 3);
+  s += L('M52,0 V196', C.navy, 7) + L('M52,0 V196', '#C9A56F', 3.6) + P('M34,196 q18,-14 36,0 q12,34 2,58 q-20,10 -40,0 q-10,-24 2,-58Z', '#A98A5E', 3) + L('M38,200 q14,8 28,0 M44,226 q10,6 20,0', '#6E5432', 2.4); return SP0(s); };
+/** Projektörden geçen şeridin kenarı; dikeyde döşenir. */
+const serit0 = () => R(0, 0, 40, 48, '#0B0A0C') + `<rect x="9" y="11" width="22" height="26" rx="6" fill="#EADFC6"/><rect x="9" y="11" width="22" height="26" rx="6" fill="none" stroke="#2A2422" stroke-width="2"/>`;
+/** Kadrajın yuvarlak köşesi: sol üst. */
+const kose0 = () => F('M0,0 H22 C8,2 2,8 0,22Z', '#0B0A0C');
+/** Projektörün kolu: basılı tuttukça döner. (0,0) mili. */
+const kol0 = () => K(L('M0,0 L0,-34', C.navy, 15) + L('M0,0 L0,-34', '#C9D2DE', 9) + L('M-1.500,-2 V-32', '#fff', 2, 'opacity=".7"') + yv8(0, 0, 13, '#8792A8', 3) + yv8(0, 0, 5, '#C9D2DE', 2) + P('M-9,-52 h18 q4,0 4,5 v14 q0,5 -4,5 h-18 q-4,0 -4,-5 v-14 q0,-5 4,-5Z', '#8E4A34', 3) + L('M-6,-47 v14', '#C97A58', 2.4));
+/** Film makarası. (0,0) ortası. */
+const makara0 = () => K(yv8(0, 0, 44, '#3A3F4E', 3.4) + yv8(0, 0, 37, '#15171F', 0) + yv8(0, 0, 33, '#8792A8', 2.6) + Array.from({ length: 5 }, (_, i) => yv8(20 * Math.cos(i * 1.2566), 20 * Math.sin(i * 1.2566), 8.4, '#15171F', 2.4)).join('') + yv8(0, 0, 6, '#C9D2DE', 2.4));
+/** Tenekeden şapka: ağzı aşağıda, başa geçer. (0,0) ağzının ortası. */
+const teneke0 = () => K(P('M-15,-2 L-14,-26 H14 L15,-2Z', '#9FB0BE', 2.8) + F('M4,-25 H13 L14,-3 H2 C7,-10 7,-18 4,-25Z', '#6C7E8E', cr) + P('M-14.500,-19 H14.500 V-9 H-14.500Z', '#C8503F', 2) + L('M-8,-14 h16', S0.krem, 2.4) + P('M-19,-4 Q0,3 19,-4 Q0,-10 -19,-4Z', '#B9C7D2', 2.6) + L('M-13,-27.500 q13,-5 26,0', C.navy, 2.4));
+const SIFIR = {
+  serit0: [40, 48, serit0()], kose0: [22, 22, kose0()], kol0: [80, 80, M99(kol0(), 40, 60)], makara0: [100, 100, M99(makara0(), 50, 50)], teneke0: [48, 42, M99(SP0(teneke0()), 24, 34)],
+  masa0: [176, 84, M99(SP0(masa13()), 88, 74)], tabure0: [60, 56, M99(SP0(tabure13()), 30, 52)], sapkaA0: [116, 88, M99(SP0(sahSapkaA()), 58, 22)], sapkaO0: [116, 88, M99(SP0(sahSapkaO()), 58, 22)], eldiven0: [84, 104, M99(SP0(eldivenB13()), 38, 60)], gul0: [34, 58, M99(SP0(gul13()), 17, 22)], guvercin0: [96, 72, `<g transform="translate(52,38) scale(.56)">${SP0(K(dove(0, 0, 1)))}</g>`],
+  ...Object.fromEntries(Object.entries({ selam: { ...SIHIRBAZ12.selam, bas: { goz: 'bak', kas: 'kalkik', agiz: 'gul', biyik: 1 } }, hazir: { ...SIHIRBAZ12.hazir, bas: { goz: 'mutlu', kas: 'kalkik', agiz: 'gul', biyik: 1 } }, goster: { sol: [[-42, -84], [-60, -104], -50, 'acik'], sag: [[30, -62], [22, -42], 170, 'yumuk'], bas: { goz: 'mutlu', kas: 'kalkik', agiz: 'gul', biyik: 1, don: -7 } }, egil: { sol: [[-38, -66], [-8, -58], 78, 'acik'], sag: [[44, -70], [58, -62], 110, 'acik'], egim: 24, bas: { goz: 'mutlu', kas: 'kalkik', agiz: 'gul', biyik: 1, don: 12 } }, atla: { sol: [[-34, -118], [-14, -152], 14, 'acik'], sag: [[34, -118], [14, -152], -14, 'acik'], bas: { goz: 'sik', kas: 'gayret', agiz: 'o', biyik: 1 } } }).map(([ad, o]) => [`s0_${ad}`, [190, 240, M99(SP0(sihirbaz12({ ...o, dugme: 1, saat: 1, eldiven: 1, eldivenS: 1 })), 95, 230)]])),
+};
+/** Son afiş: bu kez küçük yazı onundur. */
+const afis0C = () => { const eski = afis13C(), alt = R(0, 338, 300, 80, '#1D2A56') + R(0, 336, 300, 5, K13.altin); const i = eski.lastIndexOf(R(0, 338, 300, 80, '#1D2A56')), j = eski.lastIndexOf('</g><rect x="9" y="9"'); return eski.slice(0, i) + alt + yaz('MUHTEŞEM', 82, 355, 16.5, C.milk, 2.3) + yaz('MUALLA', 212, 349, 27, C.saf, 3) + YZ13(150, 398, 11, 've sihirbazı', K13.krem) + eski.slice(j); };
+const SIFIR_BUYUK = { sokak0: [660, 340, sokak0(), 1.7], sahne0: [1000, 520, SP0(sahne13()), 1.5], perde0: [216, 336, SP0(perdeY13()), 1.6], kulis0: [230, 340, kulis0(), 1.7], seyirci0: [480, 120, SP0(seyirci13(0)), 2], seyirciB0: [480, 120, SP0(seyirci13(1)), 2], afis0: [300, 420, afis0C(), 2.4] };

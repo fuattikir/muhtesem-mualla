@@ -1,0 +1,19 @@
+// Sıfırıncı gece: Mualla'nın ezgisi üç hâlde, üçü de aynı uzunlukta ve aynı vuruşta akar.
+// canli: sessiz filmlerin yanındaki akortsuz duvar piyanosu; huzun: aynı piyanoda tek el, yarım kalan cümleler; renk: bütün kumpanya. film: makinenin tıkırtısı.
+const V = 60 / 126, { sin, PI, exp, random } = Math;
+export const SURE0 = 48 * V;
+const KATLA = (m, a, b) => { while (m > b) m -= 12; while (m < a) m += 12; return m; }, TUR = { m: [0, 3, 7], M: [0, 4, 7], 7: [0, 4, 10] };
+const EZGI = 'A4:1 B4:.5 A4:.5 F#4:1  D5:2 C#5:1  B4:1 A4:.5 G4:.5 A4:1  F#4:3  G4:1 A4:.5 B4:.5 G4:1  E5:2 D5:1  C#5:1 B4:1 A4:1  A4:3  B4:1 C#5:.5 D5:.5 B4:1  G5:2 F#5:1  E5:1 D5:.5 C#5:.5 D5:1  A4:3  B4:1 A4:.5 G4:.5 B4:1  A4:1 G4:.5 F#4:.5 E4:1  F#4:1 A4:1 C#5:1  D5:3';
+const HUZUN = 'A4:1 Bb4:.5 A4:.5 F4:1  D5:3  Bb4:1 A4:.5 G4:.5 A4:1  F4:3  G4:1 A4:.5 Bb4:.5 G4:1  E5:3  r:3  A4:3  Bb4:1 C5:.5 D5:.5 Bb4:1  G5:3  F5:1 D5:1 E5:1  A4:3  Bb4:1 A4:.5 G4:.5 Bb4:1  A4:2 r:1  F4:1 A4:1 r:1  D4:3';
+const AM = '0M 0M 7M 0M 7M 2m 97 0M 7M 7M 97 0M 7M 97 97 0M', AH = '0m 0m 5m 0m 5m 97 97 0m 5m 5m 97 0m 5m 0m 97 0m';
+export function bolum0({ c, n, ezgi, el, guc }) {
+  const akor = (l) => l.split(' ').map((a) => { const r = /^(\d+?)([mM7])$/.exec(a), kok = n('D4') + (r[1] === '9' ? 7 : +r[1]); return [KATLA(kok, 38, 49), TUR[r[2]].map((q) => KATLA(kok + q, 57, 69)), KATLA(kok + 7, 40, 51)]; });
+  /** Akortsuz: her nota iki telden, biri birkaç sent kaçık. */
+  const pi = (k, m, sn, g, z, y = 0) => { k.ekle(c.piyano(m, sn, g), z, 0.62, y - 0.06); k.ekle(c.piyano(m + 0.13, sn * 0.9, g * 0.55), z + 0.006, 0.34, y + 0.1); };
+  return {
+    f_canli: [SURE0, (k) => { for (const [t, m, d] of ezgi(EZGI)) { const z = el(t * V, 0.01), g = guc(d >= 2 ? 0.98 : 0.84); pi(k, m, d * V * 0.96, g, z, 0.12); pi(k, m + 12, d * V * 0.8, g * 0.6, z + 0.01, 0.2); if (d >= 2) for (let q = 1; q < d * 2; q++) pi(k, m + 12 - (q % 2 ? 0 : 5), V * 0.3, 0.32, z + q * V * 0.5, 0.25); } akor(AM).forEach(([kok, us, bes], i) => { const b = i * 3; pi(k, i % 2 ? bes : kok, V * 0.7, guc(0.92), b * V, -0.25); pi(k, (i % 2 ? bes : kok) - 12, V * 0.6, guc(0.5), b * V, -0.3); for (const w of [1, 2]) us.forEach((m, j) => pi(k, m, V * 0.36, guc(0.52), (b + w) * V + j * 0.007, -0.1)); }); }, 0.2],
+    f_huzun: [SURE0, (k) => { for (const [t, m, d] of ezgi(HUZUN)) { const z = el(t * V, 0.03); pi(k, m, d * V * 1.3, guc(d >= 2 ? 0.66 : 0.54), z, 0.1); } akor(AH).forEach(([kok, us], i) => { if (i % 2 === 0) pi(k, kok, V * 4.6, guc(0.46), i * 3 * V, -0.25); else pi(k, us[1], V * 2.4, guc(0.3), (i * 3 + 1) * V, -0.1); if (i % 4 === 3) k.ekle(c.kutu(us[2] + 24, 0.3, 2.6), (i * 3 + 2) * V, 0.5, 0.35); }); }, 0.4],
+    f_renk: [SURE0, (k) => { for (const [t, m, d] of ezgi(EZGI)) { const z = el(t * V, 0.008), uz = d >= 2; k.ekle(c.keman(m, d * V * 1.04, guc(uz ? 1 : 0.86), uz ? -0.8 : -0.25), z, 0.8, 0.12); k.ekle(c.klarnet(m - (m > 74 ? 12 : 0), d * V * 0.94, guc(0.62), -0.2), z, 0.42, -0.3); k.ekle(c.kutu(m + 12, guc(0.42), 1.8), z, 0.5, 0.3); } akor(AM).forEach(([kok, us, bes], i) => { const b = i * 3; k.ekle(c.bas(i % 2 ? bes : kok, V * 1.3, guc(1)), b * V, 0.85); k.ekle(c.fagot(kok + 12, V * 0.7, guc(0.66)), b * V, 0.42, -0.2); for (const w of [1, 2]) { us.forEach((m, j) => k.ekle(c.piyano(m, V * 0.36, guc(0.66)), (b + w) * V + j * 0.006, 0.3, 0.2)); k.ekle(c.firca(0.1, guc(0.6)), (b + w) * V, 0.5, -0.3); } us.forEach((m, j) => k.ekle(c.yayli(m, 3 * V, 0.6), b * V, 0.26, j * 0.5 - 0.5)); }); }, 0.26],
+    f_film: [SURE0, (k) => { const h = 13; for (let i = 0; i < SURE0 * h; i++) { const z = i / h + (random() - 0.5) * 0.004; k.ekle(c.uret(0.02, (t) => (random() * 2 - 1) * exp(-t * 320) * (i % 2 ? 0.5 : 0.8)), z, 0.5, -0.1); k.ekle(c.uret(0.03, (t) => sin(2 * PI * (i % 2 ? 640 : 470) * t) * exp(-t * 190) * 0.4), z, 0.4, 0.1); } k.ekle(c.uret(SURE0, (t) => 0.05 * sin(2 * PI * 58 * t) + 0.035 * (random() * 2 - 1)), 0, 0.5); }, 0.05],
+  };
+}

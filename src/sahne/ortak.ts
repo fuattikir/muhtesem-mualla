@@ -47,12 +47,12 @@ interface Parca { g: Phaser.GameObjects.Image; vx: number; vy: number; ag: numbe
 export class Parcaciklar {
   private liste: Parca[] = [];
   constructor(private s: Phaser.Scene) {}
-  at(kare: string, x: number, y: number, o: Partial<Omit<Parca, 'g' | 't'>> & { derinlik?: number } = {}) {
+  at(kare: string, x: number, y: number, o: Partial<Omit<Parca, 'g' | 't'>> & { derinlik?: number; /** Düz renk. */ renk?: number; /** Üstüne düşen ışık. */ isik?: number } = {}) {
     const g = this.s.add.image(x, y, 'dekor', kare).setDepth(o.derinlik ?? 12), olcek = (o.olcek ?? 1) * PX;
-    g.setScale(olcek).setAngle(Math.random() * 60 - 30);
+    g.setScale(olcek).setAngle(Math.random() * 60 - 30); if (o.renk !== undefined) g.setTint(o.renk).setTintMode(Phaser.TintModes.FILL); else if (o.isik !== undefined) g.setTint(o.isik);
     this.liste.push({ g, vx: 0, vy: 0, ag: 0, omur: 0.5, don: 0, buyu: 0, ...o, olcek, t: 0 });
   }
-  duman(x: number, y: number, n = 5, olcek = 0.6, derinlik = 12) { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; this.at('duman1', x + Math.cos(a) * 9, y + Math.sin(a) * 6, { vx: Math.cos(a) * 60, vy: Math.sin(a) * 34 - 18, olcek: olcek * (0.6 + Math.random() * 0.5), omur: 0.32 + Math.random() * 0.16, buyu: -1.2, derinlik }); } }
+  duman(x: number, y: number, n = 5, olcek = 0.6, derinlik = 12, isik?: number) { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; this.at('duman1', x + Math.cos(a) * 9, y + Math.sin(a) * 6, { vx: Math.cos(a) * 60, vy: Math.sin(a) * 34 - 18, olcek: olcek * (0.6 + Math.random() * 0.5), omur: 0.32 + Math.random() * 0.16, buyu: -1.2, derinlik, isik }); } }
   konfeti(x: number, y: number, n = 9, guc = 1) { for (let i = 0; i < n; i++) { const a = -Math.PI * (0.12 + 0.76 * Math.random()), h = (120 + Math.random() * 150) * guc; this.at(['karo', 'kupa', 'yildiz'][i % 3], x, y, { vx: Math.cos(a) * h, vy: Math.sin(a) * h, ag: 460, omur: 0.75 + Math.random() * 0.35, don: Math.random() * 500 - 250, olcek: 0.6, derinlik: 7 }); } }
   toz(x: number, y: number, yon = 0) { this.at('duman1', x, y - 3, { vx: -yon * 40 + Math.random() * 20 - 10, vy: -18, olcek: 0.2 + Math.random() * 0.1, omur: 0.26, buyu: 0.6, derinlik: 8 }); }
   ilerle(dt: number) {

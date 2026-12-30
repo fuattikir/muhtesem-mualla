@@ -50,4 +50,7 @@ describe('kayıttan başlama', () => {
     const d = new Dunya(BOLUM1, { bayrak: 3, harfler: [true] }); for (let i = 0; i < 200; i++) d.adim({ ...BOS, sag: true });
     d.sonBayrak(); expect(d.m.x).toBe(BOLUM1.bayraklar[3].x); expect(d.durum).toBe('oyun'); expect(d.harfler[0]).toBe(true); expect(d.yakalanma).toBe(0);
   });
+  it('bulunan harfleri sayar, Sıfırıncı gece\'nin izlendiğini saklar', () => {
+    const s = depo(), d = new Defter(s); d.bolumBitti(1, [true, false, true], 2); d.bolumBitti(2, [true, true, true, true, true, true], 3); d.bolumBitti(1, [false, true, true], 2); expect(d.harfSayisi).toBe(9); expect(d.veri.sifir).toBe(false); d.sifirGoruldu(); expect(new Defter(s).veri.sifir).toBe(true);
+  });
 });

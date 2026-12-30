@@ -1,4 +1,4 @@
-// Oyunun görüntüsünü sesiyle birlikte kaydeder: BOLUM=2 node araclar/video.mjs [acilis|bolum] çıktı.mp4
+// Oyunun görüntüsünü sesiyle birlikte kaydeder: BOLUM=2 node araclar/video.mjs [acilis|bolum|sifir] çıktı.mp4
 // Sekmenin tamamı kaydedilir; tuvalin üstündeki düğmeler ve ipucu yazıları da görünür. INSAN=3: kusursuz değil, insan gibi oynar.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -12,6 +12,7 @@ const tarayici = await chromium.launch({ channel: 'chrome', args: ['--autoplay-p
 const s = await (await tarayici.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 1.5, isMobile: true, hasTouch: true })).newPage();
 await s.addInitScript(([k, no, bayrak]) => {
   if (k === 'bolum') localStorage.setItem('mualla-kayit', JSON.stringify({ surum: 1, ilerleme: { bolum: no, bayrak, harfler: [true], yapi: no === 13 ? 2 : 1 }, biten: {}, acilis: true, muzik: 80, efekt: 80 }));
+  if (k === 'sifir') localStorage.setItem('mualla-kayit', JSON.stringify({ surum: 1, ilerleme: { bolum: 1, bayrak: 1, harfler: [], yapi: 1 }, biten: Object.fromEntries(Array.from({ length: 13 }, (_, i) => [i + 1, Array(6).fill(true)])), acilis: true, muzik: 80, efekt: 80 }));
   // Oyunun sesini hoparlöre giderken kayda da bağla.
   const eski = AudioNode.prototype.connect;
   AudioNode.prototype.connect = function (hedef, ...r) { if (hedef instanceof AudioDestinationNode) { window.__sesAkisi ??= this.context.createMediaStreamDestination(); eski.call(this, window.__sesAkisi); } return eski.call(this, hedef, ...r); };
@@ -24,12 +25,15 @@ await s.addInitScript(([k, no, bayrak]) => {
 }, [kip, no, +(process.env.BAYRAK ?? 0)]); // BAYRAK=11: bölümü o lambadan kaydeder
 const cdp = await s.context().newCDPSession(s), kaydet = async () => { const r = await cdp.send('Runtime.evaluate', { expression: 'window.__kaydet()', userGesture: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? 'kayıt başlamadı'); };
 await s.goto(`${sunucu.resolvedUrls.local[0]}#bot${process.env.INSAN ? `-${process.env.INSAN}` : ''}`);
-await perdeyiAc(s); await s.tap('#basla'); await s.waitForFunction('window.__sesAkisi');
+await perdeyiAc(s); if (kip === 'sifir') { await s.tap('#programAc'); await s.waitForTimeout(300); await s.tap('#biletler li:last-child button'); } else await s.tap('#basla'); await s.waitForFunction('window.__sesAkisi');
 let kes = 0;
 if (kip === 'acilis') {
   await kaydet();
   await s.waitForFunction("document.querySelector('[data-dugme=sapka]').classList.contains('vurgu')", null, { timeout: 30000 }); await s.waitForTimeout(900);
   await s.tap('[data-dugme=sapka]', { force: true }); await s.waitForFunction("window.__oyun.scene.isActive('Oyun')"); await s.waitForTimeout(3200);
+} else if (kip === 'sifir') { // Sıfırıncı gece: film kolunu çevirir, şapkaya atlar
+  const S = "window.__oyun.scene.getScene('Sifir')"; await s.waitForFunction("window.__oyun.scene.isActive('Sifir')"); const bas = Date.now(); await kaydet(); await s.waitForTimeout(1900); await s.evaluate(`${S}.scene.restart()`); await s.waitForTimeout(150); kes = (Date.now() - bas) / 1000;
+  const bekler = () => s.waitForFunction(`${S}.bekT > 0.9`, null, { timeout: 90000, polling: 50 }); await bekler(); await s.mouse.move(420, 200); await s.mouse.down(); await s.waitForTimeout(1500); await s.mouse.up(); await s.waitForFunction(`${S}.no === 1`); await bekler(); await s.touchscreen.tap(420, 200); await s.waitForSelector('#bitis:not([hidden])', { timeout: 90000 }); await s.waitForTimeout(2600);
 } else {
   // Kayıt başlarken tarayıcı bir saniye kadar takılır; o kısım kesilip atılır.
   await s.waitForFunction("window.__oyun.scene.isActive('Oyun')"); await s.waitForTimeout(900); const bas = Date.now(); await kaydet(); await s.waitForTimeout(1900); await s.evaluate(`window.__oyun.events.emit('${process.env.BAYRAK ? 'sonlamba' : 'bolumbastan'}')`); await s.waitForTimeout(150); kes = (Date.now() - bas) / 1000;

@@ -37,7 +37,7 @@ export class Resimlik {
   hazirMi(no: number) { return bolumResimleri(no).every((ad) => this.doku.exists(ad)); }
 
   /** Arkada indirir, ekran kartına koymaz. Olmazsa susar: gerektiğinde yeniden denenir. */
-  indir(no: number) { if (oynanir(no)) for (const ad of bolumResimleri(no)) if (!this.doku.exists(ad)) this.al(ad).catch(() => {}); }
+  indir(no: number) { if (no === 0 || oynanir(no)) for (const ad of bolumResimleri(no)) if (!this.doku.exists(ad)) this.al(ad).catch(() => {}); }
 
   /** Bölümün eksik resimlerini kullanıma hazırlar. Arada başka bölüm istenirse false döner, bağlantı yoksa hata verir. */
   async hazirla(no: number, ilerle?: (oran: number) => void) {

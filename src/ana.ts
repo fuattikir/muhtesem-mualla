@@ -10,6 +10,7 @@ import { Acilis } from './sahne/acilis';
 import { Kumanda } from './sahne/girdi';
 import { el } from './sahne/ortak';
 import { Oyun } from './sahne/oyun';
+import { Sifir } from './sahne/sifir';
 import { tamEkranKur } from './tamekran';
 import { tuslariYaz } from './tuslar';
 
@@ -32,7 +33,7 @@ class Yukle extends Phaser.Scene {
 const oyun = new Phaser.Game({
   type: Phaser.WEBGL, parent: kutu, backgroundColor: '#0E5552', ...olcu(),
   scale: { mode: Phaser.Scale.NONE }, audio: { noAudio: true }, input: { keyboard: false, mouse: false, touch: false, gamepad: false },
-  render: { antialias: true, powerPreference: 'high-performance' }, banner: false, fps: { smoothStep: false }, scene: [Yukle, Acilis, Oyun],
+  render: { antialias: true, powerPreference: 'high-performance' }, banner: false, fps: { smoothStep: false }, scene: [Yukle, Acilis, Oyun, Sifir],
 });
 oyun.registry.set('kumanda', kumanda);
 const resimlik = new Resimlik(oyun.textures); oyun.registry.set('resimlik', resimlik);
