@@ -40,8 +40,8 @@ export const BARDAK = { agiz: 96, govde: 120, fincan: 46, yari: 36, yanHiz: 430,
 
 /** Halkalar. r: halkanın yarıçapı, aski: tutulan yerden ayağa; olagan, buyuk: salınımın kendiliğinden ve yön tuşuyla vardığı açı; guc: oraya varma gücü. itme, zip, enHiz: bırakınca fırlayış; onde: bu açıdan sonra öne savrulmuş sayılır; tepePayi: tepede kalan hız. tel*: telde kayış. enAz: tutunur tutunmaz bırakılmaz. ayirma, perde: Eldiven'in geçmiş halkaları ayırma süresi; asma: ayırdığını yeni yerine asması; yoklar: halkadaki şapkayı tuttuğu süre; kavrama: asılı Mualla'ya yetişme uzaklığı; niyet: az erken basılınca öne savrulana kadar beklenen süre; kilPayi: bu kadar yaklaşmışken kurtulmak sayılır. */
 export const HALKA = { r: 40, g: 1500, aski: 74, tutYan: 46, tutUst: 84, tutAlt: 50, olagan: 0.84, buyuk: 1.12, guc: 5, enAzHiz: 2.2, sapkaHizi: 2.6, itme: 1.34, zip: 300, onde: 0.3, tepePayi: 0.74, enHiz: 490, bekle: 0.45, enAz: 0.1, sapkaPay: 34, kilitPayi: 66, atisX: 470, atisY: 490, sapkaOmur: 6, telHiz: 430, telIvme: 900, telSavur: 3.4, telDonus: 0.7, telGeri: 620, ayirma: 0.7, asma: 0.55, yoklar: 1.3, perde: 0.7, kavrama: 95, kilPayi: 225, niyet: 0.34 };
-/** Dolunay. pay: kenarına tutunma payı; savur, zip: teğet ve yukarı fırlayış hızı; hafif: ondan ayrılınca bu kadar süre yerçekimi `cekim` katına iner, ayda zıplar gibi. */
-export const DOLUNAY = { pay: 34, savur: 470, zip: 150, hafif: 1.15, cekim: 0.5 };
+/** Dolunay. pay: kenarına tutunma payı; genis: aydan aya uçarken bu pay; savur, zip: teğet ve yukarı fırlayış hızı; enAzZip: ne zaman bırakılırsa bırakılsın yukarı en az bu hızla çıkılır; niyet: yükselirken erken basan bu kadar bekletilir; hafif: ondan ayrılınca bu kadar süre yerçekimi `cekim` katına iner, ayda zıplar gibi. */
+export const DOLUNAY = { pay: 34, genis: 58, savur: 470, zip: 150, enAzZip: 330, niyet: 0.6, hafif: 1.15, cekim: 0.5 };
 
 /** Aynalı dolap. yari, boy: ortadaki dolabın gövdesi; cam: camın kalınlığı; pay: kapıya dayanma payı; kavusma: ikisinin birlikte beklemesi gereken süre; dolap: içeride geçen süre. */
 export const AYNA = { yari: 44, boy: 136, cam: 16, pay: 5, kavusma: 0.06, dolap: 0.85 };

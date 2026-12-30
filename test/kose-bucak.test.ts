@@ -27,4 +27,11 @@ describe('köşe bucak', () => {
   it('10: şapka tavanı delip açık denize çıkarmaz', () => {
     for (const lamba of [0, 1, 3]) { const B = numara(10).bolum, d = new Dunya(B, { bayrak: lamba, harfler: [] }); let ust = 1e9, daldi = false; for (let i = 0; i < 120 * 40 && d.durum === 'oyun'; i++) { adim(d, { ...BOS, zipla: i % 30 < 20, sapka: i % 100 < 3 }); const t = B.derin!.tavanlar.find(([a, b]) => d.m.x > a && d.m.x < b); /* bölüm tavanın üstünden dalarak başlar */ if (t && d.m.y > t[2] + 90) daldi = true; if (t && daldi) ust = Math.min(ust, d.m.y - t[2]); } expect(ust).toBeGreaterThan(-300); }
   });
+  it('6: dolunayda düğme parlarken basan öbür yana varır, yanlış anda basan ölmez', () => {
+    const B = numara(6).bolum; for (const no of [0, 1]) for (let der = -180; der < 180; der += 10) {
+      const d = new Dunya(B, { bayrak: 5, harfler: [] }), H = d.halka, q = H.dolunaylar[no]; H.tut({ tur: 'dolunay', no, fi: (der * Math.PI) / 180 - q.a - q.d.hiz * 0.25, t: 0 }); d.m.yon = 1; for (let i = 0; i < 30; i++) adim(d, BOS); const parlak = H.iyiAn; let son = '', birakti = false;
+      for (let i = 0; i < 120 * 6 && !son; i++) { adim(d, { ...BOS, zipla: i < 20 }); if (!H.el) birakti = true; if (!birakti) continue; if (H.el) son = H.el.tur === 'dolunay' && H.el.no === no ? 'aynı ay' : 'geçti'; else if (d.m.yerde) son = d.m.x > q.d.x ? 'geçti' : 'geri'; else if (d.durum !== 'oyun') son = 'öldü'; }
+      expect(son).not.toBe('öldü'); if (parlak) expect(son).toBe('geçti');
+    }
+  });
 });
