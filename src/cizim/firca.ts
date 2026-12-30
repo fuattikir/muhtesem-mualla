@@ -2,6 +2,8 @@
 export type Nokta = [number, number];
 export interface Firca {
   grup(x: number, y: number, olcek: number, donus: number, ic: () => void): void;
+  /** İçindeki çizimi y0'dan yukarı doğru, boy kadar yolda derece derece büker: bel buradan kavis çizer. */
+  buk?(y0: number, boy: number, derece: number, ic: () => void): void;
   yol(d: string, dolgu: string | null, cizgi?: string | null, kalin?: number): void;
   cokgen(n: Nokta[], dolgu: string | null, cizgi?: string | null, kalin?: number): void;
   tara(d: string | Nokta[], renk: string): void;

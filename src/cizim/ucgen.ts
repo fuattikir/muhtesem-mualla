@@ -30,6 +30,9 @@ export class UcgenFirca implements Firca {
     ic(); this.a = a; this.b = b; this.e = e; this.f = f; this.olcek = olcek;
   }
 
+  private bukum?: { a: number; b: number; e: number; f: number; y0: number; boy: number; t: number };
+  buk(y0: number, boy: number, derece: number, ic: () => void) { const eski = this.bukum; if (Math.abs(derece) > 0.5) this.bukum = { a: this.a, b: this.b, e: this.e, f: this.f, y0, boy, t: (derece * Math.PI) / 180 }; ic(); this.bukum = eski; }
+
   yol(d: string, dolgu: string | null, cizgi?: string | null, k = 5) {
     const p = this.oku(d);
     if (dolgu) this.parcaDoldur(p, this.renk(dolgu)); if (cizgi) for (const q of p) this.cizgi(q.n, q.kapali, k / 2, this.renk(cizgi));
@@ -50,8 +53,13 @@ export class UcgenFirca implements Firca {
   }
   private koy(x: number, y: number, r: number) {
     if (this.kose >= EN_COK) return 0;
-    const i = this.kose * 5, q = this.f32; q[i] = this.a * x - this.b * y + this.e; q[i + 1] = this.b * x + this.a * y + this.f; q[i + 2] = x / 256; q[i + 3] = y / 256; this.u32[i + 4] = r;
+    const i = this.kose * 5, q = this.f32; q[i] = this.a * x - this.b * y + this.e; q[i + 1] = this.b * x + this.a * y + this.f; if (this.bukum) this.bukuk(i); q[i + 2] = x / 256; q[i + 3] = y / 256; this.u32[i + 4] = r;
     return this.kose++;
+  }
+  /** Yazılan köşeyi bükülen omurgaya oturtur. */
+  private bukuk(i: number) {
+    const { a, b, e, f, y0, boy, t } = this.bukum!, q = this.f32, k = a * a + b * b, dx = q[i] - e, dy = q[i + 1] - f, x = (a * dx + b * dy) / k, h = y0 - (a * dy - b * dx) / k; if (h <= 0) return;
+    const v = Math.min(1, h / boy), o = t * v, c = Math.cos(o), s = Math.sin(o), R = boy / t, ust = Math.max(0, h - boy), u = R * (1 - c) + x * c + ust * s, w = y0 - R * s + x * s - ust * c; q[i] = a * u - b * w + e; q[i + 1] = b * u + a * w + f;
   }
   private uc(a: number, b: number, c: number) { if (this.sira + 3 > this.s16.length) return; const s = this.s16; s[this.sira++] = a; s[this.sira++] = b; s[this.sira++] = c; }
   /** Yay bu açıyla bölününce köşesi göze çarpmaz. */

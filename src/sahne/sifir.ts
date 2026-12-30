@@ -1,6 +1,6 @@
 import * as Phaser from 'phaser';
 import type { Poz } from '../cizim/mualla';
-import { elYeri, sapkaYeri } from '../cizim/mualla';
+import { eleGore, elYeri, KARE, sapkaYeri } from '../cizim/mualla';
 import { ASILI, CIK, DOKUN, DUR, DUR_ACIK, HAVA, KORKU, KOS, REV, REV_DON, REV_SAPKA, REVERANS, SEVIN, SINSI, YUZ } from '../cizim/pozlar';
 import { defter } from '../kayit';
 import type { Kumanda } from './girdi';
@@ -16,26 +16,29 @@ import { ara, yum } from './yoldas';
  */
 const { sin, cos, PI, abs, max, min } = Math;
 /** Planların başladığı anlar (saniye). K: ara yazı. */
-const Z = { ad: 0, sayac: 5.4, k1: 9, sokak: 12.2, k2: 22.4, kulis: 26.4, k3: 39, kayip: 41.8, k4: 52, bos: 54.4, k5: 63.8, kenar: 66.6, cekis: 70.4, k6: 78, yanis: 81.6, renk: 83.9, jenerik: 97.4, son: 111 };
+const Z = { ad: 0, sayac: 5.4, k1: 9, sokak: 12.2, k2: 22.4, kulis: 26.4, k3: 39, kayip: 41.8, k4: 52, bos: 54.4, k5: 63.8, kenar: 66.6, cekis: 70.4, k6: 78, yanis: 81.6, kavus: 83.9, renk: 96.9, jenerik: 110.4, son: 124 };
 /** Filmin oyuncuyu beklediği anlar: kol basılı tutularak çevrilir, atlayış tek dokunuştur. */
 const DUR0: { an: number; yazi: string; tut: number }[] = [{ an: Z.sayac + 0.5, yazi: 'basılı tut: çevir', tut: 1.3 }, { an: Z.kenar + 0.9, yazi: 'içine atla', tut: 0 }];
 const YAZI: [number, number, string][] = [
   [Z.k1, Z.sokak, 'Yağmurlu bir geceydi.\nKapı aralıktı, içerisi sıcaktı.'], [Z.k2, Z.kulis, 'Ondan sonra her gece\nperdenin ardındaydım.\nBütün numaralarını ezberledim.'], [Z.k3, Z.kayip, 'Bir gece en büyük numarasını yaptı.'],
-  [Z.k4, Z.bos, 'Bekledik. Çıkmadı.'], [Z.k5, Z.kenar, 'Girer, bulur, çıkarırım dedim.'], [Z.k6, Z.renk, 'İki bin gece sonra\nneden girdiğimi çoktan unutmuştum.'],
+  [Z.k4, Z.bos, 'Bekledik. Çıkmadı.'], [Z.k5, Z.kenar, 'Girer, bulur, çıkarırım dedim.'], [Z.k6, Z.kavus, 'İki bin gece sonra\nneden girdiğimi çoktan unutmuştum.'],
 ];
 /** Kapanış yazıları: iş ve kim. */
 const JENERIK: [string, string][] = [['Şapkalara göz koyan', 'Paşa'], ['Kartlar ve merdiven', 'Karo Kızı'], ['Dikiş, düzen', 'Eldiven'], ['Kara ve deniz yolları', 'Tramvay, Vapur'], ['Seyirci', 'Sen']];
+/** Kavuşmanın anları: el bulunur, asılınır, şapkadan çıkar, sarılırlar. */
+const KV = { dal: 2.5, bul: 4.2, cek: 5.3, pat: 7.2, sar: 8.2 };
 type Resim = Phaser.GameObjects.Image; type Uret = (t: number) => Poz;
 const KOYU = 0x0b0a0c, KREM = 0xf8e6c4, FILM = 0xffe4bd, HARF = 'MUALLA';
 /** Küçük Mualla: kaşları yukarıda, yuvarlak; henüz kimseye diklenmiyor. */
 const yavru = (f: Uret, kararli = false): Uret => (t) => { const p = f(t), y = p.yuz; return { ...p, yavru: true, mendil: false, yuz: kararli || y.sasi > 0.7 ? y : { ...y, kapak: min(y.kapak, 0.08), b1: [-105, -112], b2: [-114, -107], yay: 9 } }; };
 /** Büyük Mualla'nın kulak ucundan ayağına boyu. */
 const BOYU = 121;
+const K_S = KARE.k;
 const hayran = { ...YUZ.korku, ag: 0.35, sasi: 0.35, dar: 0.4 };
 
 export class Sifir extends Phaser.Scene {
   private q = 0; private t = 0; private tutT = 0; private bekT = 0; private no = 0; private basili = false; private dokundu = false; private hizi = 1; private bitti = false; private kolA = 0; private kolYer = 0; /** Kol beklerken 2, çevrilirken 1: önce sessizlik, sonra yalnız makinenin tıkırtısı. */ private durdu = 0;
-  private en = 700; private depo = new Map<string, Resim>(); private yazi!: Phaser.GameObjects.Text; private altYazi!: Phaser.GameObjects.Text; private tabelaYazi!: Phaser.GameObjects.Text;
+  private en = 700; private depo = new Map<string, Resim>(); private yazi!: Phaser.GameObjects.Text; private altYazi!: Phaser.GameObjects.Text; private tabelaYazi!: Phaser.GameObjects.Text; private soz: Phaser.GameObjects.Text[] = [];
   private kartCiz!: Phaser.GameObjects.Graphics; private fircaCiz!: Phaser.GameObjects.Graphics; private cizik!: Phaser.GameObjects.Graphics; private kapak!: Phaser.GameObjects.Graphics; private karart!: Phaser.GameObjects.Rectangle; private titrek!: Phaser.GameObjects.Rectangle; private ortuk!: Phaser.GameObjects.Rectangle;
   private y!: Kukla; private m!: Kukla; private p!: Parcaciklar; private kunye!: Kunye; private once = 0; private serit: Phaser.GameObjects.TileSprite[] = []; private yagmur: [number, number, number][] = [];
   constructor() { super('Sifir'); }
@@ -44,7 +47,7 @@ export class Sifir extends Phaser.Scene {
     Object.assign(this, { q: 0, t: 0, tutT: 0, bekT: 0, no: 0, basili: false, dokundu: false, hizi: 1, bitti: false, kolA: 0, once: 0, serit: [] }); this.depo.clear(); this.cameras.main.setBackgroundColor(KOYU);
     this.p = new Parcaciklar(this); this.kunye = new Kunye(this, 34); this.y = new Kukla(this, 'yavru0', 6); this.m = new Kukla(this, 'mualla0', 9); this.yagmur = Array.from({ length: 70 }, () => [Math.random(), Math.random(), 0.7 + Math.random() * 0.6]);
     const yz = (b: number, r: string, z: number) => this.add.text(0, 0, '', { fontFamily: "'Jost', sans-serif", fontStyle: '700', fontSize: `${b}px`, color: r, resolution: 4, align: 'center', lineSpacing: 4 }).setOrigin(0.5).setDepth(z).setVisible(false);
-    this.yazi = yz(21, '#F8E6C4', 26); this.altYazi = yz(17, '#F4B52F', 61); this.tabelaYazi = yz(24, '#3A2A20', 15.1);
+    this.yazi = yz(21, '#F8E6C4', 26); this.altYazi = yz(17, '#F4B52F', 61); this.tabelaYazi = yz(24, '#3A2A20', 15.1); this.soz = ['Girdim.', 'Buldum.', 'Çıkardım.'].map((m) => yz(27, '#FFE9AE', 28).setText(m).setStroke('#151D38', 8));
     this.ortuk = this.add.rectangle(0, 0, 10, 10, 0x120b08).setDepth(12).setVisible(false); this.titrek = this.add.rectangle(0, 0, 10, 10, 0x1a0f08).setDepth(24); this.kartCiz = this.add.graphics().setDepth(25); this.fircaCiz = this.add.graphics().setDepth(7.1).setVisible(false); this.cizik = this.add.graphics().setDepth(27); this.karart = this.add.rectangle(0, 0, 10, 10, 0xffffff).setDepth(29).setVisible(false); this.kapak = this.add.graphics().setDepth(30);
     this.serit = [0, 1].map(() => this.add.tileSprite(0, 0, 40, 400, 'sifir', 'serit0').setDepth(31)); this.en = kur(this); const kum = this.registry.get('kumanda') as Kumanda; kum.goster({ hareket: false, sapka: false }); document.body.classList.add('sinema');
     const bas = (e: Event) => { if ((e.target as Element | null)?.closest?.('button, dialog')) return; this.basili = this.dokundu = true; }, birak = () => { this.basili = false; }, tus = (e: KeyboardEvent) => { if (['Escape', 'KeyP', 'Tab'].includes(e.code)) return; if (!e.repeat) this.dokundu = true; this.basili = true; }, gec = document.getElementById('gec')!, atla = () => this.bitir();
@@ -72,9 +75,9 @@ export class Sifir extends Phaser.Scene {
       if (this.tutT >= D.tut + 0.01 || this.bekT > 9) { this.no++; this.tutT = this.bekT = 0; bekliyor = false; this.q = D.an + 0.001; }
     } else { this.q += dt * this.hizi; this.dokundu = false; }
     this.hizi += (1 - this.hizi) * (1 - Math.exp(-dt * 5)); const hiz = bekliyor ? (D!.tut && this.basili ? 0.6 : 0) : 1; this.kolA += dt * 330 * hiz; this.durdu = bekliyor && !!D!.tut ? (this.basili ? 1 : 2) : 0;
-    for (const r of this.depo.values()) r.setVisible(false); for (const g of [this.yazi, this.altYazi, this.tabelaYazi, this.ortuk, this.karart, this.fircaCiz]) g.setVisible(false); this.kartCiz.clear().setDepth(25); this.cizik.clear(); this.y.resim.setVisible(false).setAlpha(1); this.m.resim.setVisible(false);
+    for (const r of this.depo.values()) r.setVisible(false); for (const g of [...this.soz, this.yazi, this.altYazi, this.tabelaYazi, this.ortuk, this.karart, this.fircaCiz]) g.setVisible(false); this.kartCiz.clear().setDepth(25); this.cizik.clear(); this.y.resim.setVisible(false).setAlpha(1); this.m.resim.setVisible(false);
     this.en = kur(this); this.cameras.main.setScroll(-this.en / 2, -165); const q = this.q;
-    if (q < Z.sayac) this.adPlani(q); else if (q < Z.k1) this.sayacPlani(bekliyor); else if (q >= Z.sokak && q < Z.k2) this.sokakPlani(q - Z.sokak, dt); else if (q >= Z.kulis && q < Z.k3) this.kulisPlani(q - Z.kulis, dt); else if (q >= Z.kayip && q < Z.k4) this.kayipPlani(q - Z.kayip, dt); else if (q >= Z.bos && q < Z.k5) this.bosPlani(q - Z.bos, dt); else if (q >= Z.kenar && q < Z.cekis) this.kenarPlani(q - Z.kenar, dt); else if (q >= Z.cekis && q < Z.k6) this.cekisPlani(q - Z.cekis, dt); else if (q >= Z.renk && q < Z.jenerik) this.renkPlani(q - Z.renk, dt); else if (q >= Z.jenerik) this.jenerikPlani(q - Z.jenerik, dt);
+    if (q < Z.sayac) this.adPlani(q); else if (q < Z.k1) this.sayacPlani(bekliyor); else if (q >= Z.sokak && q < Z.k2) this.sokakPlani(q - Z.sokak, dt); else if (q >= Z.kulis && q < Z.k3) this.kulisPlani(q - Z.kulis, dt); else if (q >= Z.kayip && q < Z.k4) this.kayipPlani(q - Z.kayip, dt); else if (q >= Z.bos && q < Z.k5) this.bosPlani(q - Z.bos, dt); else if (q >= Z.kenar && q < Z.cekis) this.kenarPlani(q - Z.kenar, dt); else if (q >= Z.cekis && q < Z.k6) this.cekisPlani(q - Z.cekis, dt); else if (q >= Z.kavus && q < Z.renk) this.kavusPlani(q - Z.kavus, dt); else if (q >= Z.renk && q < Z.jenerik) this.renkPlani(q - Z.renk, dt); else if (q >= Z.jenerik) this.jenerikPlani(q - Z.jenerik, dt);
     const kart = YAZI.find(([a, b]) => q >= a && q < b); if (kart) this.kartPlani(kart);
     this.sesler(); this.filmCiz(dt, bekliyor, hiz); this.p.ilerle(dt);
     for (const k of [this.y, this.m]) if (!k.resim.visible) k.yerlestir(9999, 9999);
@@ -84,7 +87,7 @@ export class Sifir extends Phaser.Scene {
 
   // --- Film ---
   /** Kadrajın eni ve boyu; sonunda film biter, renkli sahne bütün ekranı kaplar. */
-  private get kadraj() { const a = this.e(Z.yanis + 0.9, Z.renk + 0.5), w = min(500, this.en - 84); return { w: ara(w, this.en + 90, a), h: ara(284, 372, a), a }; }
+  private get kadraj() { const a = this.e(Z.yanis + 0.9, Z.kavus + 0.5), w = min(500, this.en - 84); return { w: ara(w, this.en + 90, a), h: ara(284, 372, a), a }; }
   private filmCiz(dt: number, bekliyor: boolean, hiz: number) {
     const { w, h, a } = this.kadraj, W = this.en / 2 + 60, K = this.kapak.clear(), t = this.t, eski = a < 1 && this.q > Z.sayac - 0.8; if (a < 1) { K.fillStyle(KOYU, 1).fillRect(-W, -240, W - w / 2, 480).fillRect(w / 2, -240, W, 480).fillRect(-W, -240, W * 2, 240 - h / 2).fillRect(-W, h / 2, W * 2, 240); }
     const gir = this.e(Z.sayac - 0.8, Z.sayac), sx = w / 2 + 15; this.serit.forEach((s, i) => { s.setVisible(eski).setPosition(i ? sx : -sx, 0).setSize(40, 760).setScale(0.6).setTileScale(PX).setAlpha(gir); s.tilePositionY -= dt * 620 * hiz; });
@@ -96,7 +99,7 @@ export class Sifir extends Phaser.Scene {
     if (this.q > Z.yanis) this.yanik(w, h);
   }
   /** Film ışıkta yanar: ortadan açılan kahverengi delik, sonra bembeyaz. */
-  private yanik(w: number, h: number) { const a = this.u(Z.yanis, Z.yanis + 0.9), g = this.cizik; if (this.q < Z.renk) for (const [k, r] of [[1.25, 0x3a1c0c], [1.12, 0x9a4a16], [1.04, 0xffb03a], [1, 0xfff6dd]] as const) for (let i = 0; i < 7; i++) g.fillStyle(r, 1).fillCircle(cos(i * 0.9 + 1) * 60 * a, sin(i * 2.1) * 34 * a, max(0, (a * a * 330 + 12 * sin(i * 3.7)) * k * min(1, a * 6))); const b = 1 - this.e(Z.renk - 0.1, Z.renk + 0.9); this.karart.setVisible(a > 0.85).setSize(w + 100, h + 100).setFillStyle(0xfff6dd).setAlpha(this.q < Z.renk ? sinirla((a - 0.85) * 8, 0, 1) : b); }
+  private yanik(w: number, h: number) { const a = this.u(Z.yanis, Z.yanis + 0.9), g = this.cizik; if (this.q < Z.kavus) for (const [k, r] of [[1.25, 0x3a1c0c], [1.12, 0x9a4a16], [1.04, 0xffb03a], [1, 0xfff6dd]] as const) for (let i = 0; i < 7; i++) g.fillStyle(r, 1).fillCircle(cos(i * 0.9 + 1) * 60 * a, sin(i * 2.1) * 34 * a, max(0, (a * a * 330 + 12 * sin(i * 3.7)) * k * min(1, a * 6))); const b = 1 - this.e(Z.kavus - 0.1, Z.kavus + 0.9); this.karart.setVisible(a > 0.85).setSize(w + 100, h + 100).setFillStyle(0xfff6dd).setAlpha(this.q < Z.kavus ? sinirla((a - 0.85) * 8, 0, 1) : b); }
   private kartPlani([a, b, m]: [number, number, string]) {
     const { w, h } = this.kadraj, g = this.kartCiz, gor = min(this.u(a, a + 0.35), 1 - this.u(b - 0.3, b)); g.fillStyle(0x17100c, 1).fillRect(-w / 2, -h / 2, w, h); for (const [k, l] of [[16, 1.6], [21, 0.8]] as const) g.lineStyle(l, KREM, 0.85).strokeRect(-w / 2 + k, -h / 2 + k, w - 2 * k, h - 2 * k);
     for (const [kx, ky] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const x = kx * (w / 2 - 18.5), y = ky * (h / 2 - 18.5); g.fillStyle(0x17100c, 1).fillCircle(x, y, 9).fillStyle(KREM, 0.9).fillPoints([[0, -6], [4.5, 0], [0, 6], [-4.5, 0]].map(([p, q]) => new Phaser.Math.Vector2(x + p, y + q)), true); } this.yazi.setVisible(true).setText(m).setPosition(0, 0).setAlpha(gor);
@@ -173,9 +176,33 @@ export class Sifir extends Phaser.Scene {
     if (u > 1.9) { const d = 1 - Math.exp(-(u - 1.9) * 6) * cos((u - 1.9) * 13), ty = ara(-230, -112, d), tx = min(158, this.kadraj.w / 2 - 76); this.kartCiz.fillStyle(0x2a1c12, 1).fillRoundedRect(tx - 66, ty - 24, 132, 48, 5).fillStyle(0xf3dfb4, 1).fillRoundedRect(tx - 63, ty - 21, 126, 42, 4).lineStyle(1.6, 0x9a6a3a, 1).strokeRoundedRect(tx - 58, ty - 16, 116, 32, 3).lineStyle(1.4, 0x2a1c12, 1).lineBetween(tx - 40, ty - 24, tx - 40, -200).lineBetween(tx + 40, ty - 24, tx + 40, -200); this.tabelaYazi.setVisible(true).setText(`${gece}. gece`).setPosition(tx, ty + 0.5).setScale(min(1, 104 / this.tabelaYazi.width) * (son ? 1 + 0.16 * Math.exp(-(u - 6.3) * 7) : 1)).setDepth(25.5).setAlpha(1).setAngle(0); }
     if (u > 1.88 && u < 2.02) this.karart.setVisible(true).setSize(620, 340).setFillStyle(0xfff6dd).setAlpha(0.8);
   }
-  /** Film yanınca bugünkü sahne: yeni afişe son iki kelimeyi Mualla uzun saplı fırçayla yazar, sihirbaz okuyunca kahkahayı basar. */
+  /** Sahneler arasında ekranı yıkayan sıcak ışık. */
+  private parla(a: number) { this.karart.setVisible(a > 0.01).setSize(this.en + 40, 360).setFillStyle(0xfff6dd).setAlpha(a); }
+  /** Film yanınca: aynı şapka, ama renkli. "Girer, bulur, çıkarırım" demişti; sözünü tutar. */
+  private kavusPlani(u: number, dt: number) {
+    const g = (a: number) => this.gecti(Z.kavus + a), e = (a: number, b: number) => this.e(Z.kavus + a, Z.kavus + b), t = this.t, YER = 134, k = 1.15, SX = -22, S = 1.45, H = k * 0.78, { dal: DAL, bul: BUL, cek: CEK, pat: PAT, sar: SAR } = KV, dal = e(DAL, DAL + 0.7), ek = K_S * S, TY = YER - 62 * k, HY = TY - 52 * H, sikis = u > CEK && u < PAT ? this.u(Z.kavus + CEK, Z.kavus + PAT) : 0, pat = max(0, u - PAT), y0 = pat > 0 ? Math.exp(-pat * 6) * sin(pat * 26) : 0;
+    const yak = 1 + 0.05 * e(0, 4) + 0.1 * e(SAR - 0.3, SAR + 1.4), c = this.cameras.main, gx = ara(0, 6, yak - 1), W = this.en / 2; c.setZoom(c.zoom * yak).setScroll(gx - W / yak, 6 * (yak - 1) * 4 - 165 / yak); if (g(PAT)) c.shake(220, 0.005);
+    this.im('sahneK', 'sahne13', undefined, -10, 106 - 330 * 1.1, 1, 0, [0.5, 0]).setDisplaySize(1100, 572); this.ortuk.setVisible(true).setSize(W * 2 + 40, 400).setPosition(0, 0).setDepth(2).setFillStyle(0x140c2a).setAlpha(0.52 - 0.24 * e(PAT, PAT + 0.5)); this.kartCiz.setDepth(2.1).fillStyle(0xffe2a0, 0.13 + 0.05 * e(PAT, PAT + 0.4)).fillTriangle(6, -260, -140, YER + 30, 156, YER + 30).fillEllipse(8, YER + 6, 300, 34);
+    const hs = (sikis > 0 ? 1.4 * sin(t * 42) * sikis : 0), sx = 1 - 0.1 * y0, sy = 1 + 0.16 * y0 + 0.05 * sikis; this.par('masaR', 'masa13', SX, YER, k, 4, [0.5, 74 / 84], 'cikis'); this.par('masaO', 'masa13', SX, YER, k, 4.7, [0.5, 74 / 84], 'cikis'); for (const [ad, z] of [['A', 4.2], ['O', 4.8]] as const) this.par(`sapR${ad}`, `sahSapka${ad}`, SX + hs, HY + 40 * (1 - sy), H, z, [0.5, 0.25], 'cikis').setScale(PX * H * sx, PX * H * sy); this.par('tabR', 'tabure13', 62, YER, 1.5, 4.9, [0.5, 52 / 56], 'cikis');
+    // Sihirbaz: önce yalnız eldivenli eli görünür, sonra beline kadar kendisi
+    const cik = e(CEK, CEK + 0.6), a2 = pat <= 0 ? 0 : 1 + 2.2 * (min(1, pat / 0.42) - 1) ** 3 + 1.2 * (min(1, pat / 0.42) - 1) ** 2, SB = 0.8, yb = ara(ara(HY + 172, HY + 138, cik), HY + 54, a2) - 5 * sikis + (sikis > 0 ? 1.8 * sin(t * 44) : 0), bx = SX + ara(-6, 2, a2), gen = ara(0.78, 1, a2), boy = ara(1.1, 1, a2), sar = u > SAR; const eli = { x: SX + ara(20, 24, cik) + (sikis > 0 ? 1.2 * sin(t * 40) : 0), y: ara(HY + 14, HY - 16, cik) - 5 * sikis };
+    if (u > CEK && !pat) this.par('elK', 'elS13', eli.x - 2, eli.y + 5, 0.2, 4.46, [88 / 190, 124 / 282], 'cikis').setAngle(10 + (sikis > 0 ? 3 * sin(t * 30) : 0));
+    if (pat) { const r = this.par('sbK', sar ? 'sb_saril' : 'sb_sevin', bx + (sar ? 1.6 * sin((u - SAR) * 1.9) : 0), yb, SB, 4.45, [0.5, 230 / 240], 'cikis'); r.setScale(PX * SB * gen, PX * SB * boy).setAngle(sar ? 2 * sin((u - SAR) * 1.9) : 0).setCrop(0, 0, 570, max(1, (230 + (HY + 44 - yb) / (SB * boy)) * 3)); }
+    // Mualla taburede: kolu şapkanın dibinde; bulur, asılır, sonra boynuna atlar
+    const atla = this.u(Z.kavus + SAR - 0.42, Z.kavus + SAR), MX = ara(62, SX + 60, atla), MY = ara(YER - 69, TY + 9, atla) - 46 * atla * (1 - atla) * 2, hedef = (x: number, y: number, eg: number, bk: number, arka = false) => eleGore((MX - x) / ek, KARE.ayak + (y - MY) / ek, eg, arka, bk);
+    const tut = u < CEK ? { x: SX + 20 - 9 * dal + (u < BUL ? 6 * sin(t * (dal > 0.5 ? 2.2 : 5)) : 0), y: HY + 14 + 8 * dal + (u < BUL ? 3 * sin(t * 8) : 0) } : eli, eg = ara(12 + 7 * dal, -13, e(CEK, CEK + 0.5)) - 3 * sikis * sin(t * 9), bk = ara(30 + 12 * dal, -20, e(CEK, CEK + 0.5)), h = hedef(tut.x, tut.y, eg, bk), h2 = hedef(tut.x + 5, tut.y + 3, eg, bk, true), bul = u >= BUL;
+    const asil = (w: number): Poz => ({ ...DUR_ACIK(w), mendil: false, egil: eg, buk: bk, bas: u < CEK ? (bul ? -16 : 6) : 8, k: bul ? [-6, -4] : [-30 - 34 * dal + 5 * sin(w * 5), 30 - 40 * dal], k2: bul ? [8, -2] : [-14 - 34 * dal + 5 * sin(w * 5), 34 - 40 * dal], yuz: !bul ? (dal > 0.5 ? { ...YUZ.korku, ag: 0, sasi: 0.2 } : { ...YUZ.gayret, kapak: 0.2 }) : u < CEK ? { ...YUZ.korku, ag: 0.5, sasi: 0.5, dar: 0.6 } : YUZ.gayret, aF: { e: [h[0] * 0.55 + (u < CEK ? 16 : 0), h[1] * 0.5 + (u < CEK ? -52 : 8)], h, r: u < CEK ? 150 : 96, o: 0 }, aB: u < CEK ? { e: [-20, 46], h: [22, 62], r: 150, o: 0.4 } : { e: [h2[0] * 0.5, h2[1] * 0.5 + 16], h: h2, r: 96, o: 0 } });
+    const poz: [string, Uret, number] = sar ? ['sarilir', (w) => ({ ...DUR_ACIK(w), mendil: false, govde: 9, bas: 10, yuz: { ...YUZ.sevinc, ag: 0.1 }, k: [-52, -20], k2: [-34, -24], aF: { e: [58, 6], h: [104, 0], r: 80, o: 0.6 }, aB: { e: [30, 10], h: [88, 26], r: 80, o: 0.6 } }), 0.12] : atla > 0 ? ['atlar', (w) => ({ ...HAVA(-160, w, false), mendil: false, yuz: YUZ.sevinc }), 0.08] : pat > 0 ? ['cikti', (w) => ({ ...SEVIN(w), mendil: false }), 0.1] : ['asilir', asil, 0.16];
+    this.m.resim.setVisible(true).setDepth(sar ? 5 : 4.5); this.m.guncelle(dt, poz[0], poz[1], { gecis: poz[2], yon: -1, bak: bul ? undefined : [0.6, 1] }); this.m.isik(0xfff3dc); this.m.yerlestir(MX + (sar ? 1.4 * sin((u - SAR) * 1.9) : 0), MY, S, S);
+    if (sar) for (const [ad, z] of [['kolSar13', 4.95], ['elSar13', 5.1]] as const) this.par(ad, ad, bx + 16, yb - 74 * SB / 0.8, 0.6, z, [14 / 96, 24 / 112], 'cikis').setAngle(-6 + 2 * sin(t * 2.6));
+    if (g(PAT)) { this.p.duman(SX, HY - 4, 14, 1); this.p.konfeti(SX, HY - 20, 26, 1.5); } if (g(SAR + 0.9)) for (const x of [-20, 26]) this.p.at('kupa', SX + 26 + x, HY - 96, { vy: -22, vx: x * 0.3, omur: 2, don: 20, olcek: 0.85, derinlik: 10 });
+    // Söz kelime kelime tutulur
+    const en3 = this.soz.reduce((n, s) => n + s.width, 0) + 2 * 14; let x = -en3 / 2 / yak + gx; for (const [i, a] of [0.9, BUL, PAT].entries()) { const s = this.soz[i], v = sinirla((u - a) / 0.22, 0, 1), gen2 = s.width / yak; s.setVisible(v > 0).setPosition(x + gen2 / 2, -134 / yak + 24 * (yak - 1)).setAlpha(v * (1 - e(Z.renk - Z.kavus - 0.5, Z.renk - Z.kavus - 0.15))).setScale((1 + 0.35 * sin(PI * v) * (1 - v * 0.5)) / yak); x += gen2 + 14 / yak; }
+    if (u > 1) this.parla(e(Z.renk - Z.kavus - 0.35, Z.renk - Z.kavus));
+  }
+  /** Sonra bugünkü sahne: yeni afişe son iki kelimeyi Mualla uzun saplı fırçayla yazar, sihirbaz okuyunca kahkahayı basar. */
   private renkPlani(u: number, dt: number) {
-    const YER = 96, k = 0.74, W = this.en / 2, AX = 78, AW = 100, AH = 140, AY = YER - 6, g = this.kartCiz.setDepth(4), ust = AY - 14, yy = ust - AH * (1 - 394 / 420), yx0 = AX - 20, yx1 = AX + 20;
+    this.parla(1 - this.e(Z.renk, Z.renk + 0.7)); const YER = 96, k = 0.74, W = this.en / 2, AX = 78, AW = 100, AH = 140, AY = YER - 6, g = this.kartCiz.setDepth(4), ust = AY - 14, yy = ust - AH * (1 - 394 / 420), yx0 = AX - 20, yx1 = AX + 20;
     this.im('sahneR', 'sahne13', undefined, 0, YER - 26 - 330 * k, 1, 0, [0.5, 0]).setDisplaySize(1000 * k, 520 * k); for (const [a, b] of [[AX - 34, AX - 46], [AX + 34, AX + 46]]) g.lineStyle(6, 0x151d38, 1).lineBetween(a, AY - 60, b, AY + 8).lineStyle(3, 0xb9743f, 1).lineBetween(a, AY - 60, b, AY + 8);
     // Sessizce, afişin dibinde başlar; yazı bitince kamera açılır, ötekiler ancak o zaman görünür
     const yak = 1 - this.e(Z.renk + 5, Z.renk + 6), b = 1 + 2.7 * yak, c = this.cameras.main, gx = ara(0, AX + 4, yak), gy = ara(0, yy - 13, yak); c.setZoom(c.zoom * b).setScroll(gx - W / b, gy - 165 / b);
@@ -188,7 +215,7 @@ export class Sifir extends Phaser.Scene {
     const hal = selam ? REV_SAPKA(rv) : 'basta', P = REVERANS(rv); let h = { x: this.m.sapka.x, y: this.m.sapka.y - 9, a: -this.m.sapka.r }; if (hal === 'elde') { const w = elYeri(P); h = { x: w.x, y: w.y, a: -REV_DON(rv) }; } else if (hal === 'havada') { const w = sinirla((rv - REV.at) / (REV.kon - REV.at), 0, 1), a = elYeri(P), q = sapkaYeri(P); h = { x: ara(a.x, q.x, w), y: ara(a.y, q.y, w) - 9 - 180 * w * (1 - w), a: -360 * w }; } this.im('sapM', 'dekor', 'sapka', MX - h.x, MY + h.y, PX * 0.54, 7.2).setAngle(h.a); // sihirbazın selamına selamla karşılık
     const kiz = this.e(Z.renk + 5.7, Z.renk + 6.5), pasa = this.e(Z.renk + 6, Z.renk + 7), el2 = this.e(Z.renk + 6.3, Z.renk + 7.2); this.par('kizR', kiz < 1 ? (sin(this.t * 14) > 0 ? 'hanim_dur0' : 'hanim_dur1') : sin(this.t * 7) > 0 ? 'hanim_gul' : 'hanim_dur1', ara(-W - 50, -128, kiz), YER + 6 - 9 * abs(sin(kiz * 14)), 0.6, 6.1, [66 / 136, 166 / 172], 'ekip');
     this.im('pasaR', 'dekor', pasa < 1 ? (sin(this.t * 24) > 0 ? 'pasa1' : 'pasa2') : 'pasa0', ara(W + 50, AX + 6, pasa), ara(-150, ust - AH - 11, pasa) - 30 * sin(PI * pasa), PX * 0.66, 5.2); this.par('elR', 'eldivenB', ara(-W - 50, -78, el2), ara(-120, -56, el2) + 4 * sin(this.t * 2.6), 0.6, 6.3, [38 / 84, 60 / 104], 'cikis').setAngle(14 * sin(this.t * 7));
-    this.par('oyT', 'oyTram1', -176, YER + 34, 0.46, 8, [78 / 188, 108 / 116], 'cikis'); this.par('oyG', 'oyGemi1', 206, YER + 36, 0.46, 8, [80 / 168, 126 / 132], 'cikis'); if (u > 7 && Math.random() < dt * 16) this.p.at(['yildiz', 'kupa', 'karo'][Math.floor(Math.random() * 3)], (Math.random() - 0.5) * 460, -160, { vy: 50, vx: (Math.random() - 0.5) * 40, ag: 70, omur: 2.1, don: 240, olcek: 0.7, derinlik: 9 });
+    this.par('oyT', 'oyTram1', -176, YER + 34, 0.46, 8, [78 / 188, 108 / 116], 'cikis'); this.par('oyG', 'oyGemi1', min(264, W - 42), YER + 36, 0.46, 8, [80 / 168, 126 / 132], 'cikis'); if (u > 7 && Math.random() < dt * 16) this.p.at(['yildiz', 'kupa', 'karo'][Math.floor(Math.random() * 3)], (Math.random() - 0.5) * 460, -160, { vy: 50, vx: (Math.random() - 0.5) * 40, ag: 70, omur: 2.1, don: 240, olcek: 0.7, derinlik: 9 });
     this.perdeler(this.e(Z.jenerik - 1.2, Z.jenerik - 0.05));
   }
   private perdeler(k: number) { if (k <= 0) return; const w = this.en / 2 + 16, f = this.textures.get('perde').getSourceImage(); for (const i of [0, 1]) { const r = this.im(`prd${i}`, 'perde', undefined, i ? this.en / 2 - k * w + 2 : -this.en / 2 + k * w - 2, -166, 1, 40, [i ? 0 : 1, 0]).setFlipX(!!i); r.setScale((w / f.width), 334 / f.height); } }
@@ -203,16 +230,16 @@ export class Sifir extends Phaser.Scene {
 
   /** Piyano neşeliyken tek başına kalır, salon boşalınca yarım cümleler çalar; film yanınca bütün kumpanya girer. */
   private muzikle() {
-    const q = this.q, D = this.durdu ? [0, 0, 0, this.durdu === 1 ? 1 : 0] : q < Z.sayac ? [0, 0.55, 0, 0] : q < Z.kayip + 3.4 ? [1, 0, 0, 1] : q < Z.kayip + 4.2 ? [0.25, 0, 0, 1] : q < Z.kayip + 6 ? [1, 0, 0, 1] : q < Z.cekis + 0.4 ? [0, 1, 0, 1] : q < Z.k6 ? [1, 0, 0, 1] : q < Z.yanis ? [0, 0.9, 0, 0.8] : q < Z.renk + 0.5 ? [0, 0, 0, 0] : q < Z.renk + 5 ? [0, 0, 0.34, 0] : [0, 0, 1, 0];
-    calar.sazlar('f', { canli: D[0], huzun: D[1], renk: D[2], film: D[3] * (q < Z.sokak ? 1 : 0.55) }, q < Z.sayac ? 1.2 : q > Z.renk ? 1.5 : 0.3);
+    const q = this.q, D = this.durdu ? [0, 0, 0, this.durdu === 1 ? 1 : 0] : q < Z.sayac ? [0, 0.55, 0, 0] : q < Z.kayip + 3.4 ? [1, 0, 0, 1] : q < Z.kayip + 4.2 ? [0.25, 0, 0, 1] : q < Z.kayip + 6 ? [1, 0, 0, 1] : q < Z.cekis + 0.4 ? [0, 1, 0, 1] : q < Z.k6 ? [1, 0, 0, 1] : q < Z.yanis ? [0, 0.9, 0, 0.8] : q < Z.kavus + KV.dal ? [0, 0, 0, 0] : q < Z.kavus + KV.bul ? [0, 0.7, 0, 0] : q < Z.kavus + KV.pat ? [0, 0, 0.32, 0] : q < Z.renk ? [0, 0, 0.8, 0] : q < Z.renk + 5 ? [0, 0, 0.55, 0] : [0, 0, 1, 0];
+    calar.sazlar('f', { canli: D[0], huzun: D[1], renk: D[2], film: D[3] * (q < Z.sokak ? 0.9 : q > Z.kayip + 5 && q < Z.cekis + 0.4 ? 0.1 : q >= Z.k6 ? 0.1 : 0.42) }, q < Z.sayac ? 1.2 : q > Z.renk ? 1.5 : q > Z.kavus ? 0.6 : 0.5);
   }
   private sesler() {
     this.muzikle();
     const g = (a: number) => this.gecti(a), c = (ad: string, h = 1, v = 1) => calar.cal(ad, h, v); for (let i = 0; i < 13; i++) if (g(0.4 + i * 0.12)) c('harf', 2 ** (([0, 2, 4, 7, 9][i % 5] + 12 * Math.floor(i / 5)) / 12) * 0.7, 0.3); if (g(2.3)) c('bayrak', 1, 0.9);
     if (g(Z.sokak + 3)) c('kanat', 1.4, 0.6); if (g(Z.sokak + 7.6)) c('hatira', 1, 0.8); if (g(Z.sokak + 8.8)) c('kapiAcildi', 0.9, 0.5); if (g(Z.kulis + 1.8) || g(Z.kulis + 8.4)) c('alkis13', 1, 0.5); if (g(Z.kulis + 3.2)) c('pasaKapti', 1.2, 0.5); if (g(Z.kulis + 3.3)) c('sapkaKondu', 1.5, 0.7); if (g(Z.kulis + 7.6 + REV.kon - REV.sol)) c('sapkaDondu', 1.4, 0.7);
-    if (g(Z.kayip + 1.6)) c('trampet13', 1, 0.7); if (g(Z.kayip + 3.2)) c('at', 0.8); if (g(Z.kayip + 4.25)) { c('puf'); c('kaybolus12', 1, 0.7); } if (g(Z.kayip + 4.5)) c('cosku13', 1, 0.7); if (g(Z.kayip + 7.3)) c('oksuruk13'); if (g(Z.kayip + 8.4)) c('mirilti13', 1, 0.7); if (g(Z.kayip + 10)) c('sonme', 1, 0.7);
-    if (g(Z.bos + 1)) c('parmaklar', 1.2, 0.8); if (g(Z.bos + 2.5)) c('arar12', 1, 0.8); if (g(Z.bos + 4.2)) c('bosEl13', 1, 0.9); for (let i = 0; i < 6; i++) if (g(Z.bos + 2.2 + i * 0.5)) c('adim', 1.3, 0.8); if (g(Z.bos + 5.5)) c('zipla', 1.3, 0.7); if (g(Z.bos + 5.95)) c('indi', 1.4, 0.7); if (g(Z.bos + 6.8)) c('bosluk', 1, 0.7); if (g(Z.bos + 8.6)) c('nazik9', 1.1, 0.8);
-    if (g(Z.kenar + 0.95)) c('zipla', 1.2); if (g(Z.kenar + 1.6)) { c('cik', 0.8); c('puf', 1.3, 0.6); } if (g(Z.kenar + 1.8)) c('irkildi', 1.2, 0.8); if (g(Z.kenar + 3)) c('elBuldu', 1, 0.8); if (g(Z.cekis + 0.5)) { c('pat13', 1, 0.8); c('cik', 1.2); } if (g(Z.cekis + 1.9)) { c('foto9', 1, 0.9); c('tekAlkis13'); } for (const i of [0, 1, 2, 4, 7]) if (g(Z.cekis + 2.9 + 3.4 * ((i + 0.62) / 13) ** (1 / 1.5))) c('cik', 1.1, 0.34 - 0.04 * i); if (g(Z.cekis + 6.3)) { c('bayrak', 0.9, 0.7); c('alkis13', 1, 0.5); }
-    if (g(Z.yanis)) c('sonme', 0.7); if (g(Z.renk - 0.2)) c('sahne'); for (let i = 0; i < 3; i++) if (g(Z.renk + 2.4 + i * 0.6)) c('firca', 0.85 + 0.06 * i, 0.5); if (g(Z.renk + 6.4)) c('alkis13', 1, 0.45); if (g(Z.renk + 8.2)) c('cosku13', 1.05, 0.8); if (g(Z.jenerik - 1.2)) c('sahne', 0.9, 0.9); if (g(Z.jenerik + 8.4)) c('kalp13'); if (g(Z.jenerik + 10.9)) c('buldu12', 1, 0.8);
+    if (g(Z.kayip + 1.6)) c('trampet13', 1, 0.7); if (g(Z.kayip + 3.2)) c('at', 0.8); if (g(Z.kayip + 4.25)) c('puf', 0.9, 0.7); if (g(Z.kayip + 4.5)) c('cosku13', 1, 0.7); if (g(Z.kayip + 7.3)) c('oksuruk13'); if (g(Z.kayip + 8.4)) c('mirilti13', 1, 0.7);
+    if (g(Z.bos + 1)) c('parmaklar', 1.2, 0.8); if (g(Z.bos + 2.5)) c('arar12', 1, 0.8); if (g(Z.bos + 4.2)) c('bosEl13', 1, 0.9); for (let i = 0; i < 6; i++) if (g(Z.bos + 2.2 + i * 0.5)) c('adim', 1.3, 0.8); if (g(Z.bos + 5.5)) c('zipla', 1.3, 0.7); if (g(Z.bos + 5.95)) c('indi', 1.4, 0.7); if (g(Z.bos + 8.6)) c('nazik9', 1.1, 0.8);
+    if (g(Z.kenar + 0.95)) c('zipla', 1.2); if (g(Z.kenar + 1.6)) { c('cik', 0.8); c('puf', 1.3, 0.6); } if (g(Z.kenar + 1.8)) c('irkildi', 1.2, 0.8); if (g(Z.kenar + 3)) c('elBuldu', 1, 0.8); if (g(Z.cekis + 0.5)) { c('pat13', 1, 0.8); c('cik', 1.2); } if (g(Z.cekis + 1.9)) { c('foto9', 1, 0.9); c('tekAlkis13'); } if (g(Z.cekis + 6.3)) { c('bayrak', 0.9, 0.7); c('alkis13', 1, 0.5); }
+    if (g(Z.yanis)) c('sonme', 0.7); if (g(Z.kavus + KV.bul)) c('nazik9', 1, 0.8); if (g(Z.kavus + KV.cek + 0.1)) c('cek13', 0.9, 0.6); if (g(Z.kavus + KV.cek + 1.1)) c('cek13', 1.1, 0.5); if (g(Z.kavus + KV.pat)) { c('pat13', 1, 0.7); c('cosku13', 1, 0.5); } if (g(Z.kavus + KV.sar - 0.4)) c('zipla', 1.1, 0.5); if (g(Z.kavus + KV.sar + 0.1)) c('kalp13', 1, 0.8); for (let i = 0; i < 3; i++) if (g(Z.renk + 2.5 + i * 0.55)) c('harf', 0.84 * 2 ** ([0, 4, 7][i] / 12), 0.2); if (g(Z.renk + 6.4)) c('alkis13', 1, 0.45); if (g(Z.renk + 8.2)) c('cosku13', 1.05, 0.8); if (g(Z.jenerik - 1.2)) c('sahne', 0.9, 0.9); if (g(Z.jenerik + 8.4)) c('kalp13'); if (g(Z.jenerik + 10.9)) c('buldu12', 1, 0.8);
   }
 }

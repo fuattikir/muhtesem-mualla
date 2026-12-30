@@ -91,20 +91,21 @@ export const REV_DON = (t: number) => 158 * gec(t, REV.kaldir - 0.05, REV.egil -
 /** Şapka elde mi, havada mı, başta mı? */
 export const REV_SAPKA = (t: number): 'basta' | 'elde' | 'havada' => (t > REV.el + 0.14 && t < REV.at ? 'elde' : t >= REV.at && t < REV.kon ? 'havada' : 'basta');
 export function REVERANS(t: number): Poz {
-  const d: Poz = { ...DUR(t), mendil: false, k: [-14 + 4 * sin(t * 5), -10], k2: [4 + 4 * sin(t * 5), -8], yuz: YUZ.sevinc };
+  const d: Poz = { ...DUR(t), mendil: false, buk: 0, k: [-14 + 4 * sin(t * 5), -10], k2: [4 + 4 * sin(t * 5), -8], yuz: YUZ.sevinc };
   if (t < REV.sol) { // sola: eli göğsünde, hafifçe eğilir
-    const a = gec(t, 0, 0.3) * (1 - gec(t, 0.6, 0.92)), s = 24 * a; return { ...d, egil: s, bas: 14 * a, k: [-14 + 34 * a, -10 + 40 * a], k2: [4 + 34 * a, -8 + 40 * a], kuyruk: -18 * a, aF: karistir(d.aF, kol(48, 18, -30, 34, -84, 0.2), a), aB: karistir(d.aB, kol(-62, -10, -104, 10, -80, 1), a), lB: karistir(d.lB, bck(-26, 66, -44, 137, 4), a) };
+    const a = gec(t, 0, 0.3) * (1 - gec(t, 0.6, 0.92)), s = 24 * a; return { ...d, egil: 0.45 * s, buk: 0.75 * s, bas: 10 * a, k: [-14 + 34 * a, -10 + 40 * a], k2: [4 + 34 * a, -8 + 40 * a], kuyruk: -18 * a, aF: karistir(d.aF, kol(48, 18, -30, 34, -84, 0.2), a), aB: karistir(d.aB, kol(-62, -10, -104, 10, -80, 1), a), lB: karistir(d.lB, bck(-26, 66, -44, 137, 4), a) };
   }
   const uzan = gec(t, REV.sol, REV.el), kalk = gec(t, REV.el, REV.kaldir), in_ = gec(t, REV.kaldir - 0.06, REV.egil), don = gec(t, REV.dogrul, REV.at + 0.06), e = in_ * (1 - don), dip = max(0, t - REV.egil), nefes = in_ >= 1 && don <= 0 ? sin(dip * 3.2) : 0;
-  const egil = 66 * e + 3 * nefes * e - 5 * kalk * (1 - in_) - 8 * sin(Math.PI * don) * 0.4;
+  // Eğilişin yarısı kalçadan, yarısı sırtın kavisinden gelir; dizler hafif kırılır, başı en son iner
+  const tum = 78 * e + 3 * nefes * e - 5 * kalk * (1 - in_) - 8 * sin(Math.PI * don) * 0.4, egil = 0.4 * tum, buk = 0.72 * tum;
   // Ön el şapkayla geniş bir yay çizer: yukarıdan öne, önden yere
   const aci = (-104 + 176 * in_ - 176 * don) * (Math.PI / 180), R0 = 150 + 26 * sin(Math.PI * in_), mx = 64 + 10 * e, my = -104 + 40 * e, hx = mx + R0 * cos(aci) * (0.72 + 0.28 * e), hy = my + R0 * sin(aci) * (1 - 0.1 * e);
-  const el = eleGore(hx, hy, egil), dirsek: Nokta = [el[0] * 0.5 + 22 * (1 - e), el[1] * 0.5 + 14 * e], yay = kol(dirsek[0], dirsek[1], el[0], el[1], (aci * 180) / Math.PI + 90 - egil, 0), sapkada = kol(106, -60, 74, -152, -22, 0);
-  const son = gec(t, REV.at, REV.at + 0.3), acik = kol(72, -8, 108, -70, 28, 1), kanat = kol(-64, -34, -96, -92, -30, 1), gBul = eleGore(-112, -96 + 10 * nefes, egil, true);
+  const el = eleGore(hx, hy, egil, false, buk), dirsek: Nokta = [el[0] * 0.5 + 22 * (1 - e), el[1] * 0.5 + 14 * e], yay = kol(dirsek[0], dirsek[1], el[0], el[1], (aci * 180) / Math.PI + 90 - egil - buk, 0), sapkada = kol(106, -60, 74, -152, -22, 0);
+  const son = gec(t, REV.at, REV.at + 0.3), acik = kol(72, -8, 108, -70, 28, 1), kanat = kol(-64, -34, -96, -92, -30, 1), gBul = eleGore(-112, -96 + 10 * nefes, egil, true, buk);
   const kulakSal = dip > 0 && don <= 0 ? 26 * sek(dip, 11, 2.6) : 0, geriSal = don > 0 ? -34 * sek(max(0, t - REV.dogrul - 0.18), 10, 3) : 0;
-  return { ...d, egil, bas: (-12 * kalk) * (1 - in_) + 16 * e - 10 * sin(Math.PI * min(1, don)) * 0.6 + 3 * nefes, govde: -3 * kalk * (1 - in_),
-    k: [-14 + 30 * e + geriSal, -10 + 74 * e + kulakSal + geriSal], k2: [4 + 26 * e + geriSal, -8 + 78 * e + kulakSal * 0.8 + geriSal], kuyruk: -14 * e - 34 * gec(t, REV.egil - 0.1, REV.egil + 0.5) * (1 - don) + 20 * (dip > 0 ? sek(dip, 13, 3) : 0), kb: 16 * e, cok: 15 * e, pon: 5 * e * sin(t * 9),
+  return { ...d, egil, buk, bas: (-12 * kalk) * (1 - in_) + 8 * e + 14 * (gec(t, REV.egil - 0.2, REV.egil + 0.35) * (1 - don)) - 10 * sin(Math.PI * min(1, don)) * 0.6 + 3 * nefes, govde: -3 * kalk * (1 - in_),
+    k: [-14 + 30 * e + geriSal, -10 + 74 * e + kulakSal + geriSal], k2: [4 + 26 * e + geriSal, -8 + 78 * e + kulakSal * 0.8 + geriSal], kuyruk: -14 * e - 34 * gec(t, REV.egil - 0.1, REV.egil + 0.5) * (1 - don) + 20 * (dip > 0 ? sek(dip, 13, 3) : 0), kb: 16 * e, cok: 22 * e, pon: 5 * e * sin(t * 9),
     yuz: t > REV.kon + 0.08 ? YUZ.goz : e > 0.4 ? { ...YUZ.sevinc, ag: 0.15 } : uzan < 1 || kalk < 1 ? YUZ.goz : YUZ.sevinc,
-    aF: karistir(kalk <= 0 ? karistir(d.aF, sapkada, uzan) : karistir(sapkada, yay, kalk), acik, son), aB: karistir(karistir(karistir(d.aB, kanat, kalk), { e: [gBul[0] * 0.5 - 14, gBul[1] * 0.5], h: gBul, r: -64 - egil * 0.5, o: 1 }, in_), kol(-66, 4, -40, 66, 150, 0), don),
+    aF: karistir(kalk <= 0 ? karistir(d.aF, sapkada, uzan) : karistir(sapkada, yay, kalk), acik, son), aB: karistir(karistir(karistir(d.aB, kanat, kalk), { e: [gBul[0] * 0.5 - 14, gBul[1] * 0.5], h: gBul, r: -64 - (egil + buk) * 0.5, o: 1 }, in_), kol(-66, 4, -40, 66, 150, 0), don),
     lB: karistir(d.lB, bck(-52, 70, -112, 132, 16), e), lF: karistir(d.lF, bck(44, 60, 34, 138, 0), e), zip: -26 * sin(Math.PI * max(0, min(1, (t - REV.at) / 0.34))) * (t < REV.at + 0.34 ? 1 : 0) + d.zip };
 }
