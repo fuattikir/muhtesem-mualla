@@ -12,6 +12,10 @@ import { ara, yum } from './yoldas';
 export const ISIK13 = 0xfff3cc;
 type Resim = Phaser.GameObjects.Image; type Doseme = Phaser.GameObjects.TileSprite; type Poze = [string, (t: number) => Poz, number];
 const RENK = { koyu: 0x151d38, altin: 0xedb648, hic: 0x070a1c, ip: 0xe23b52, sonuk: 0x3d3a6c }, { sin, cos, abs, max, min, PI, hypot } = Math, A = ADA13, S13 = BOLUM13.cikis!, TP = S13.tepe, OX = TP.x + TP.en / 2;
+/** Görünen rayın x'teki yüksekliği. Tramvayın kalktığı durakta ön tekerinin altına kadar düzdür. */
+const RAY = S13.tramvay, rayY = (x: number) => { const p = x - RAY.x - RAY.en / 2; return RAY.y + (rayda(RAY, sinirla(p / RAY.dx, 0, 1)).y - RAY.y) * yum(sinirla((p - 170) / 260, 0, 1)); };
+/** Arka ve ön teker takımının ortası, tekerin raya değdiği yer; çatının sol ucundan. */
+const TEKER = { arka: 105, on: 465, alt: 159 };
 /** Her katın ışığı: dostun fenerinin rengi, yeri ve yayıldığı alan. Son iki sayı uzaktaki manzaranın kapladığı x aralığı. */
 const FENER: [renk: number, x: number, y: number, r: number][] = [[0x58d6dc, 330, 210, 560], [0xffc46a, 1900, -160, 900], [0xff7d6a, A.kart.x2 + 560, A.kart.y - 260, 940], [0xffa27a, A.dam.x2 + 200, A.dam.y - 320, 680], [0xfff0c0, OX, TP.y - 40, 420]];
 /** Uzaktaki manzara: o katın dostu oradayken görünür, vedadan sonra karanlığa karışır. */
@@ -46,7 +50,7 @@ export class CikisCizim {
     // Paşa'nın yolundaki dam parçaları: bir uçları yırtık, öbür uçları kadrajın dışında; üstlerinde bacalar
     S.ucus.catilar.forEach((c, ci) => { const no2 = [3, 4, 8][ci % 3], sag = c.acik < 0, uc = sag ? c.x + 30 : c.x2 - 30, ko = (ad: string, x: number, f: boolean) => { const g = im(ad, 7.2).setOrigin(ad.startsWith('adaU') ? (f ? 1 - 39 / 40 : 39 / 40) : 0, 2 / 92).setPosition(x, c.y).setFlipX(f); this.sabit.push({ g, x: x - 40, en: 110, y: c.y, kat: 3 }); }; for (let j = 0; j < 14; j++) ko(`ada${no2}`, sag ? uc + j * 64 : uc - (j + 1) * 64, false); ko(`adaU${no2}`, uc, !sag); if (no2 !== 4) for (const q of [74, 214]) { const x = sag ? c.x + q : c.x2 - q, g = im('baca', 7.1, 'dekor').setOrigin(0.5, 1).setPosition(x, c.y + 3).setScale(PX * (q > 100 ? 0.9 : 0.74)); this.sabit.push({ g, x: x - 30, en: 60, y: c.y - 60, kat: 3 }); } });
     // Ray: tramvayın altından akar, hızı o gösterir
-    { const T = S.tramvay; for (let x = T.x - 60; x < T.x + T.dx + T.en + 20; x += 96) { const u = sinirla((x + 48 - 300 - T.x) / T.dx, 0, 1), a = rayda(T, max(0, u - 0.012)), b = rayda(T, min(1, u + 0.012)), g = im('ray13', 2.4).setOrigin(0.5, 0).setPosition(x + 48, rayda(T, u).y + 157).setAngle((Math.atan2(b.y - a.y, max(1, b.x - a.x)) * 180) / PI); this.sabit.push({ g, x, en: 100, y: g.y - 20, kat: 1 }); } }
+    { const T = S.tramvay; for (let x = T.x - 60; x < T.x + T.dx + T.en + 20; x += 96) { const a = Math.atan2(rayY(x + 76) - rayY(x + 20), 56), g = im('ray13', 2.4).setOrigin(0.5, 0).setPosition(x + 48, rayY(x + 48) + 157).setRotation(a).setScale(PX * (1 / cos(a) + 0.03), PX); /* yokuşta parçalar uzar, araları açılmaz */ this.sabit.push({ g, x, en: 100, y: g.y - 20, kat: 1 }); } }
     this.ruzgar = s.add.graphics().setDepth(8.2);
     this.harfZemin = this.d.b.harfler.map((h) => s.add.circle(h.x, h.y, 19, 0x1b2146, 0.5).setDepth(4.9));
     this.bariyer = S.tramvay.kollar.map(() => ({ k: im('barKol', 8.6).setOrigin(0.5, 19 / 44), d: im('barDirek', 8.55).setOrigin(0.5, 0.06) })); this.cagri = isik(2.9, 0).setTint(0xffe2a8); this.yerSapka = im('dikisSapka', 9.9).setVisible(false); this.yerZemin = s.add.circle(0, 0, 30, 0x1b2146, 1).setDepth(9.88).setVisible(false); this.tahta = S.tahtalar.map(() => im('tahta13', 3).setOrigin(68 / 136, 4 / 56)); this.hayal = im('isk_siyah0', 2.98).setOrigin(0.5, 4 / 66).setPosition(...S.kartlar[0]).setVisible(false);
@@ -135,10 +139,26 @@ export class CikisCizim {
     this.denizA.tilePositionX = -t * 26 * 3; this.denizB.tilePositionX = t * 34 * 3; this.denizA.y = S13.denizUst - 24 + 3 * sin(t * 1.4); this.denizB.y = S13.denizUst - 6 + 2.4 * sin(t * 1.8 + 1); const attı = q.hal === 'atar' ? cos(q.t * 16) * Math.exp(-q.t * 4) : 0, veda = C.veda === 1 && C.vedaT < 2.2;
     this.gemi.setPosition(q.x, q.y + 4 * sin(t * 1.6) + 16 * attı).setAngle(3 * sin(t * 1.3) + (q.hal === 'tutar' ? 5 * sin(q.t * 9) * Math.exp(-q.t * 1.6) : 0)).setFrame(q.hal !== 'bekler' || veda ? 'gemi1' : 'gemi0').setTint(this.ton(0)); if ((q.hal === 'tutar' || veda) && Math.random() < dt * 14) this.p.at('duman1', q.x + (Math.random() - 0.5) * 16, q.y - 8, { vy: -90, vx: (Math.random() - 0.5) * 50, omur: 0.9, olcek: 0.4, buyu: 1, derinlik: 3.1 });
   }
+  /** Tramvayın raydaki duruşu: ön ve arka tekerleri raya değecek biçimde eğilir. x, y: çatının sol ucu. */
+  private durus() {
+    const { x } = this.d.cikis!.tram.yer, o = RAY.en / 2; let a = 0, px = x, y1 = 0;
+    for (let i = 0; i < 5; i++) { px = x + o * (1 - cos(a)); const x1 = px + TEKER.arka * cos(a) - TEKER.alt * sin(a), x2 = px + TEKER.on * cos(a) - TEKER.alt * sin(a); y1 = rayY(x1); a = Math.atan2(rayY(x2) - y1, x2 - x1); }
+    return { a, x: px, y: y1 + TEKER.alt * (1 - cos(a)) - TEKER.arka * sin(a) };
+  }
+  /** Kurallarda çatı düzdür, yalnız görüntüsü eğilir. Çatıdaki her şey x'teki bu kayma kadar aşağı ya da yukarı çizilir. hep: Mualla çatıda değilken de. */
+  kay(x: number, hep = false) { const C = this.d.cikis!, T = C.tram; if (T.hal !== 'gider' || (!hep && !C.binek)) return 0; const q = this.durus(); return q.y + (sinirla(x, T.yer.x, T.yer.x + RAY.en) - q.x) * Math.tan(q.a) - T.yer.y; }
+  /** Çatının eğimi, derece. */
+  get egim() { const C = this.d.cikis!; return C.binek && C.tram.hal === 'gider' ? (this.durus().a * 180) / PI : 0; }
+  /** Havadaki harf, Mualla yanından geçerken onunla birlikte kayar. */
+  harfKay(x: number) { const { m } = this.d; return this.kay(m.x) * yum(sinirla(1 - (abs(x - m.x) - 40) / 220, 0, 1)); }
+  /** Yazı, işaret ettiği şeyin göründüğü yerde durur. */
+  yaziYeri<Y extends { x: number; y: number }>(q: Y): Y { const i = RAY.kollar.findIndex((k) => k.x === q.x); return { ...q, y: i < 0 ? q.y + this.kay(q.x) : this.kolY(i) + 44 }; }
+  /** Bariyer kolunun karşıladığı yükseklik: tramvay altına girince çatısı, öncesinde ve sonrasında ray. */
+  private kolY(i: number) { const { x } = RAY.kollar[i], T = this.d.cikis!.tram, r = rayY(x); return T.hal !== 'gider' ? r : r + (T.yer.y + this.kay(x, true) - r) * yum(sinirla(min(x - T.yer.x + 60, T.yer.x + RAY.en + 60 - x) / 60, 0, 1)); }
   private tramCiz(t: number, dt: number, gor: (x: number, y: number, w?: number, h?: number) => boolean) {
     const C = this.d.cikis!, T = C.tram, x = T.yer.x, y = T.yer.y, v = gor(x + 300, y + 60, 380, 130), gider = T.hal === 'gider'; const gul = gider || (C.veda === 2 && C.vedaT < 2); this.tram.setVisible(v); this.tramM.setVisible(v && gul); this.dur.setVisible(gor(this.dur.x, this.dur.y)).setTint(this.ton(2)); if (!v) return;
-    this.tram.setPosition(x, y + (gider ? 0 : 1.4 * sin(t * 2.4))).setAngle(gider ? 0.35 * sin(t * 11) : 0).setTint(this.ton(1)); this.tramM.setPosition(this.tram.x, this.tram.y).setAngle(this.tram.angle).setTint(this.ton(1));
-    if (gider && (this.bulut -= dt) < 0) { this.bulut = 0.05; this.p.at('duman1', x + 40 + Math.random() * 480, y + 156, { vx: -170, vy: 30, omur: 0.8, olcek: 0.6, buyu: 0.7, derinlik: 2.6 }); this.p.at('yildiz', x - 10 - Math.random() * 40, y + 40 + Math.random() * 110, { vx: -90, vy: 10, omur: 1.3, olcek: 0.5, don: 260, buyu: -0.3, derinlik: 2.5 }); }
+    const q = gider ? this.durus() : { a: 0, x, y: y + 1.4 * sin(t * 2.4) }; this.tram.setPosition(q.x, q.y).setAngle((q.a * 180) / PI + (gider ? 0.35 * sin(t * 11) : 0)).setTint(this.ton(1)); this.tramM.setPosition(this.tram.x, this.tram.y).setAngle(this.tram.angle).setTint(this.ton(1));
+    if (gider && (this.bulut -= dt) < 0) { this.bulut = 0.05; const bx = x + 40 + Math.random() * 480; this.p.at('duman1', bx, rayY(bx) + 156, { vx: -170, vy: 30, omur: 0.8, olcek: 0.6, buyu: 0.7, derinlik: 2.6 }); this.p.at('yildiz', x - 10 - Math.random() * 40, y + 40 + Math.random() * 110, { vx: -90, vy: 10, omur: 1.3, olcek: 0.5, don: 260, buyu: -0.3, derinlik: 2.5 }); }
   }
   /** Karo Kızı: şapkayı tutar, Mualla'nın önüne kart serer; deste bitince cebini yoklar, son kartını da serer. */
   private kizCiz(t: number, dt: number, gor: (x: number, y: number, w?: number, h?: number) => boolean) {
@@ -183,7 +203,7 @@ export class CikisCizim {
   private dusenler: { g: Resim; t: number; yon: number }[] = []; private siper = 0;
   /** Bariyer kolları: çatıyla aynı boyda karşılar, direği arkadadır. */
   private engelCiz(t: number, _dt: number, gor: (x: number, y: number, w?: number, h?: number) => boolean) {
-    const C = this.d.cikis!; C.kollar.forEach((q, i) => { const { k, d } = this.bariyer[i], { x, yuk } = C.s.tramvay.kollar[i], v = gor(x, q.y, 60, 200), on = C.binek && !q.hal && x - this.d.m.x < 700; k.setVisible(v); d.setVisible(v); if (!v) return; const r = this.ton(1); k.setPosition(x, q.y - yuk + 3 + (on ? 0.8 * sin(t * 30) : 0)).setScale(PX * 1.12).setAngle(q.hal === 2 ? 14 : 0).setTint(on && sin(t * 11) > 0 ? 0xffffff : r); d.setPosition(x, q.y - yuk + 9).setTint(r); });
+    const C = this.d.cikis!; C.kollar.forEach((q, i) => { const { k, d } = this.bariyer[i], { x, yuk } = C.s.tramvay.kollar[i], v = gor(x, q.y, 60, 280), on = C.binek && !q.hal && x - this.d.m.x < 700; k.setVisible(v); d.setVisible(v); if (!v) return; const r = this.ton(1), ky = this.kolY(i); k.setPosition(x, ky - yuk + 3 + (on ? 0.8 * sin(t * 30) : 0)).setScale(PX * 1.12).setAngle(q.hal === 2 ? 14 : 0).setTint(on && sin(t * 11) > 0 ? 0xffffff : r); d.setPosition(x, ky - yuk + 9).setScale(PX, (PX * (rayY(x) + 157 + 16 - ky + yuk - 9)) / 180).setTint(r); /* direk raya kadar iner */ });
   }
   /** Şapkanın atılacağı yer hep aynı işareti taşır: dikişle çizilmiş boş bir şapka, arkasında usulca açılıp kapanan ışık. */
   private cagriCiz(t: number) {
@@ -193,7 +213,7 @@ export class CikisCizim {
   private cagriA = 0; private hayalA = 0;
   /** Son koşunun tahtaları: basınca sarsılır, sonra boşluğa düşer. */
   private tahtaCiz(t: number, gor: (x: number, y: number, w?: number, h?: number) => boolean) {
-    this.harfZemin.forEach((g, i) => g.setVisible(!this.d.harfler[i] && this.tanitim <= 0)); // harfler parlak ışıkta kaybolmasın
+    this.harfZemin.forEach((g, i) => g.setVisible(!this.d.harfler[i] && this.tanitim <= 0).setY(this.d.b.harfler[i].y + this.harfKay(g.x))); // harfler parlak ışıkta kaybolmasın
     const C = this.d.cikis!; C.tahtalar.forEach((q, i) => { const [x, y] = C.s.tahtalar[i], g = this.tahta[i], v = q.x > -1e5 && gor(x, y, 90, 70), u = C.tahtaT[i] > 0 ? C.tahtaT[i] / K.tahtaDurur : 0; g.setVisible(v); if (v) g.setPosition(x + u * 2 * sin(t * 57), y + 5 * u * u + (u ? 0 : 1.6 * sin(t * 1.8 + i))).setAngle(u ? (2 + 4 * u) * sin(t * 49) : 0).setTint(this.ton(4)); });
   }
   private sokukCiz(t: number, dt: number, kx: number, ky: number, en: number, gorus: number) {
@@ -206,6 +226,7 @@ export class CikisCizim {
   /** Şapka bir dosttayken ya da ışığa uçarken nasıl durur. */
   sapkaDuzelt(sp: Resim, t: number) {
     const C = this.d.cikis!, { s } = this.d; if (C.son.hal === 'cikti') { sp.setVisible(false); return; } if (s.durum === 'tutuldu') { if (C.tutan === 'isik') { sp.setVisible(true).setFrame('sapka').setOrigin(0.5, 0.5).setPosition(TP.isik.x, TP.isik.y + 3 * sin(t * 4)).setScale(PX * 0.34).setAngle(t * 90).setDepth(-18.8); return; } sp.setDepth(8).setAngle(C.tutan === 'pasa' ? 8 * sin(t * 12) : 3 * sin(t * 5)); if (C.tutan === 'pasa') sp.setY(s.y + 34); if (C.tutan === 'kiz') sp.setPosition(this.hanim.x + 34, this.hanim.y - 4); }
+    else if (s.durum !== 'basta' && C.binek) sp.y += this.kay(s.x);
     else if (s.durum === 'ucuyor' && C.son.hal === 'hazir') { const u = sinirla((TP.y - s.y) / (TP.y - TP.isik.y), 0, 1); sp.setScale(PX * ara(0.8, 0.34, u)); }
   }
 }
