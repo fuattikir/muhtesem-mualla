@@ -16,6 +16,6 @@ export async function araYazi(no: number) {
   const n = numara(no), k = el('arayazi');
   el('araNo').textContent = `${no}. numara`; el('araAd').textContent = n.ad; el('araSoz').textContent = n.giris;
   k.classList.remove('gidiyor'); k.hidden = false;
-  await bekle(500); await dokunusBekle(3900);
+  await bekle(500); await dokunusBekle(Math.max(3900, 1600 + 52 * n.giris.length)); // uzun yazıya uzun süre
   k.classList.add('gidiyor'); await bekle(260); k.hidden = true;
 }

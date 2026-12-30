@@ -40,7 +40,7 @@ export class Kunye {
   private metin = ''; private hedef: Yer2 = { x: 0, y: 0 }; private yer: Yer2 = { x: 0, y: 0 }; private acik = 0; private en = 0; private ters = false;
   constructor(s: Phaser.Scene) {
     this.zemin = s.add.graphics(); this.simge = s.add.graphics(); this.sapka = s.add.image(0, 0, 'dekor', 'sapka').setScale(PX * 0.54);
-    this.yazi = s.add.text(0, 0, '', { fontFamily: "'Josefin Sans', sans-serif", fontStyle: '700', fontSize: '17px', color: '#151D38', resolution: 4 }).setOrigin(0, 0.5);
+    this.yazi = s.add.text(0, 0, '', { fontFamily: "'Jost', sans-serif", fontStyle: '700', fontSize: '17px', color: '#151D38', resolution: 4 }).setOrigin(0, 0.5);
     this.kutu = s.add.container(0, 0, [this.zemin, this.simge, this.sapka, this.yazi]).setDepth(13.5).setVisible(false);
   }
   goster(metin: string, simge: Simge, hedef?: Yer2) {

@@ -59,7 +59,7 @@ export class Acilis extends Phaser.Scene {
     this.grup = this.add.container(0, 0); // yalnızca ortalamak için konum tutar
     this.data.set('ortalanan', [this.isik, this.mualla, masa, this.sapka, this.eldiven]);
     this.perde = [this.add.image(0, 0, 'perde').setOrigin(1, 0).setDepth(20), this.add.image(0, 0, 'perde').setOrigin(1, 0).setFlipX(true).setDepth(20)];
-    this.yazi = this.add.text(0, 214, '', { fontFamily: "'Josefin Sans', sans-serif", fontStyle: '700', fontSize: '32px', color: '#151D38', resolution: 3 }).setOrigin(0.5);
+    this.yazi = this.add.text(0, 214, '', { fontFamily: "'Jost', sans-serif", fontStyle: '700', fontSize: '32px', color: '#151D38', resolution: 3 }).setOrigin(0.5);
     const ip = (x: number) => this.add.rectangle(x, 190, 1.8, 420, RENK.ip).setOrigin(0.5, 1);
     this.tabela = this.add.container(0, TABELA.yukari, [ip(-72), ip(72), this.add.image(0, 210, 'dekor', 'tabela').setScale(PX), this.yazi]).setDepth(21);
     this.susY = 0; this.suslar = ([[0.352, 44, 'yildizB', 0.9], [0.4, 118, 'yildizK', 1], [0.915, 40, 'para', 0.9], [0.962, 92, 'hilal', 0.9]] as const).map(([oran, boy, ad, k], i) => ({ oran, faz: i * 1.9, g: this.add.container(0, -8, [this.add.rectangle(0, 0, 1.2, boy + 8, RENK.ip).setOrigin(0.5, 0), this.add.image(0, boy, 'dekor', ad).setOrigin(0.5, 0.04).setScale(PX * k)]).setDepth(20.5) }));

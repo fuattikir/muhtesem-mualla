@@ -131,15 +131,15 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
 }
 
 const EK = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u', 'u', 'i', 'si', 'ü'];
-/** Amacın neresindeyiz: "13 numaranın 2'si hazır". */
-const hazirSayisi = () => { const n = Object.keys(defter.veri.biten).length; return n >= NUMARA_SAYISI ? `Gösteri tamam: ${NUMARA_SAYISI} numaranın ${n}'${EK[n]} de hazır` : n ? `${NUMARA_SAYISI} numaranın ${n}'${EK[n]} hazır` : `${NUMARA_SAYISI} numaralık bir gösteri kuruluyor`; };
+/** Amacın neresindeyiz: "13 numaranın 2'si cepte". */
+const hazirSayisi = () => { const n = Object.keys(defter.veri.biten).length; return n >= NUMARA_SAYISI ? `${NUMARA_SAYISI} numaranın ${n}'${EK[n]} de cepte` : n ? `${NUMARA_SAYISI} numaranın ${n}'${EK[n]} cepte` : `${NUMARA_SAYISI} numaralık bir gösteri kuruluyor`; };
 
 /** Bölüm sonu ekranı. */
 export function bitisiYaz(no: number, harfler: boolean[], pul?: { ad: string; sayi: number; hepsi: number }) {
   const P = el('bitisPul'); P.hidden = !pul; if (pul) { P.textContent = `${pul.ad} ${pul.sayi}/${pul.hepsi}`; P.classList.toggle('tamam', pul.sayi === pul.hepsi); }
   const n = harfler.filter(Boolean).length, b = numara(no), sonra = oynanir(no + 1), s = el('siradaki');
   el('bitis').dataset.no = String(no); el('bitisBaslik').textContent = b.ad; harfleriYaz(el('bitisHarf'), harfler);
-  el('bitisYazi').textContent = `${b.son} ${hazirSayisi()}.${n < 6 && no < NUMARA_SAYISI ? ` Afişin renklenmesi için ${6 - n} harf daha lazım.` : ''}`;
+  const bilgi = Object.assign(document.createElement('small'), { textContent: `${hazirSayisi()}.${n < 6 && no < NUMARA_SAYISI ? ` Afişin renklenmesine ${6 - n} harf kaldı.` : ''}` }); el('bitisYazi').replaceChildren(b.son, bilgi);
   const a = el<HTMLImageElement>('afis'); a.src = `resim/afis${no > 1 ? no : ''}.webp`; a.classList.toggle('soluk', n < 6 && no < NUMARA_SAYISI); // son numaranın afişi her zaman renklidir: gösteri tamamlandı
   s.textContent = sonra ? 'Sıradaki numara' : 'Programa bak'; el('bitis').hidden = false; s.focus({ preventScroll: true });
 }

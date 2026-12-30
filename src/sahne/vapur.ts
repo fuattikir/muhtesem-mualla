@@ -203,7 +203,7 @@ export class VapurCizim {
    * Afişteki elin biri eldivenli, öteki çıplaktır; Eldiven o çıplak ele dokunur. Sonra duvarı dışarıdan bir kılıç deler, bir daha, bir daha. Eldiven Mualla'nın üstüne kapanır.
    */
   bitis(q: number, once: number, t: number, dt: number) {
-    const { d, p, s, yoldas: Y } = this, gecti = (a: number) => once < a && q >= a, e = (a: number, b: number) => yum(sinirla((q - a) / (b - a), 0, 1)), yz = (m: string, x: number, y: number, boy: number, renk: string) => s.add.text(x, y, m, { fontFamily: "'Josefin Sans', sans-serif", fontStyle: '700', fontSize: `${boy}px`, color: renk, resolution: 6 }).setOrigin(0.5);
+    const { d, p, s, yoldas: Y } = this, gecti = (a: number) => once < a && q >= a, e = (a: number, b: number) => yum(sinirla((q - a) / (b - a), 0, 1)), yz = (m: string, x: number, y: number, boy: number, renk: string) => s.add.text(x, y, m, { fontFamily: "'Jost', sans-serif", fontStyle: '700', fontSize: `${boy}px`, color: renk, resolution: 6 }).setOrigin(0.5);
     if (!this.son) {
       Y.elle = true; Y.hanim.setVisible(false); Y.sirt.setVisible(false); this.fanus.setVisible(false); const afis = this.afis!; const k = [[12250, -1150, 180], [11690, -1310, 90], [11590, -1290, 41]] as const;
       this.son = { x0: d.m.x, afis, kiliclar: k.map(([x, y, a]) => ({ y: s.add.image(x, y, 'vapur', 'yirtik10').setScale(PX * 0.8).setDepth(-6).setVisible(false), k: s.add.image(x, y, 'vapur', 'kilic10').setOrigin(0, 0.5).setScale(PX * 1.15).setDepth(a === 90 ? 8.2 : 9.6).setAngle(a).setVisible(false) })) };
@@ -237,6 +237,6 @@ export class VapurCizim {
     if (metin === 'ağdan at') return x < 8000 ? { x: 5800, y: 250 } : { x: x < 9000 ? 8460 : 10320, y: -64 };
     return undefined;
   }
-  afisKur() { const { s } = this, yz = (m: string, y: number, boy: number, renk: string) => s.add.text(0, y, m, { fontFamily: "'Josefin Sans', sans-serif", fontStyle: '700', fontSize: `${boy}px`, color: renk, resolution: 4 }).setOrigin(0.5); this.afis = s.add.container(AX, AY, [s.add.rectangle(3, 4, 300, 420, 0x05060f, 0.35).setOrigin(0.5, 1), s.add.image(0, 0, 'afisSon10').setDisplaySize(300, 420).setOrigin(0.5, 1), yz('SON NUMARA', -379, 34, '#FBF3DC'), yz('BU GECE', -51, 20, '#CB3A4E'), yz('KENDİMİ YOK EDECEĞİM', -26, 20, '#151D38')]).setScale(AO).setDepth(-10); this.sabit.push({ g: this.afis, x: AX - 120, en: 240 }); }
+  afisKur() { const { s } = this, yz = (m: string, y: number, boy: number, renk: string) => s.add.text(0, y, m, { fontFamily: "'Jost', sans-serif", fontStyle: '700', fontSize: `${boy}px`, color: renk, resolution: 4 }).setOrigin(0.5); this.afis = s.add.container(AX, AY, [s.add.rectangle(3, 4, 300, 420, 0x05060f, 0.35).setOrigin(0.5, 1), s.add.image(0, 0, 'afisSon10').setDisplaySize(300, 420).setOrigin(0.5, 1), yz('SON NUMARA', -379, 34, '#FBF3DC'), yz('BU GECE', -51, 20, '#CB3A4E'), yz('KENDİMİ YOK EDECEĞİM', -26, 20, '#151D38')]).setScale(AO).setDepth(-10); this.sabit.push({ g: this.afis, x: AX - 120, en: 240 }); }
 }
 void GORUS;
