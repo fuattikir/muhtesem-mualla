@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import { defineConfig } from 'vite';
-/** Her resmin içeriğinden kısa bir damga: adresin sonuna eklenir, resim değişince telefon yenisini indirir. */
-const resimler = new URL('./public/resim/', import.meta.url);
-const damga = Object.fromEntries(fs.readdirSync(resimler).filter((d) => /\.(webp|json)$/.test(d)).map((d) => [d, createHash('sha1').update(fs.readFileSync(new URL(d, resimler))).digest('hex').slice(0, 8)]));
+/** Her resim ve sesin içeriğinden kısa bir damga: adresin sonuna eklenir, dosya değişince telefon yenisini indirir. sw.js de saklarken bunu denetler. */
+const damga = Object.fromEntries(['resim', 'ses'].flatMap((k) => { const yer = new URL(`./public/${k}/`, import.meta.url); return fs.readdirSync(yer).filter((d) => /\.(webp|json)$/.test(d)).map((d) => [`${k}/${d}`, createHash('sha1').update(fs.readFileSync(new URL(d, yer))).digest('hex').slice(0, 8)]); }));
+/** Sayfadaki resimlerin adresine de damga ekler. */
+const damgala = { name: 'damgala', transformIndexHtml: { order: 'post' as const, handler: (h: string) => h.replace(/(src="(?:\.\/)?)(resim\/[^"?]+)"/g, (_, bas: string, yol: string) => `${bas}${yol}?${damga[yol]}"`) } };
 // base './' : oyun hem GitHub Pages alt klasöründe hem de başka bir adreste çalışsın.
-export default defineConfig({ base: './', define: { __RESIM__: JSON.stringify(damga) }, build: { target: 'es2022', chunkSizeWarningLimit: 2000 } });
+export default defineConfig({ base: './', define: { __DAMGA__: JSON.stringify(damga) }, plugins: [damgala], build: { target: 'es2022', chunkSizeWarningLimit: 2000 } });

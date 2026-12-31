@@ -22,5 +22,7 @@ export const BOLUM_RESIMLERI: Record<number, string[]> = {
   13: ['ekip', 'cikis', 'isikDip', 'sokuk13', 'dalga13', 'sahne13', 'seyirciA13', 'seyirciB13', 'perdeY13', 'sapkaIc13', 'kuyu13', 'elM13', 'elB13', 'tutus13', 'icten13', 'tavan13', 'salon13', 'siraA13', 'siraB13', 'siraC13', 'koltukO13', 'denizA', 'sehir8a', 'sehir8b', 'petek1', 'cati1', 'cati2', 'bulut6a', 'bulut6b'],
 };
 
+/** Bölüm numarası yerine verilirse yalnız ortak resimler yüklenir: ana ekran için bunlar yeter. */
+export const YALNIZ_ORTAK = -1;
 export const bolumResimleri = (no: number) => [...ORTAK, ...(BOLUM_RESIMLERI[no] ?? [])];
 export const HEPSI = [...new Set([...ORTAK, ...Object.values(BOLUM_RESIMLERI).flat()])];

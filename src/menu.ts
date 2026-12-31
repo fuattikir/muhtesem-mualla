@@ -1,4 +1,5 @@
 import type * as Phaser from 'phaser';
+import { afisi } from './adres';
 import { gecisiBirak, numarayaGec } from './gecis';
 import { defter } from './kayit';
 import { KUMPANYA, numara, NUMARA_SAYISI, oynanir } from './oyun/bolumler';
@@ -109,10 +110,10 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
   onayli(bastan, silinsinMi, () => true, () => { resimlik.indir(1); defter.bastan(1); sahneyiAc('basla', 'acilis'); });
 
   // --- Bölüm sonu ---
-  oyun.events.on('oyunbasladi', () => gec('oyun'));
+  oyun.events.on('oyunbasladi', () => { gec('oyun'); new Image().src = afisi(oyun.registry.get('bolumNo')); }); // afiş önceden iner: bölüm internetsiz biterse de görünür
   oyun.events.on('bolumbitti', (final: boolean) => gec(final ? 'final' : 'bitis'));
   oyun.events.on('sonuc', () => { kapat(); gec('bitis'); });
-  oyun.events.on('sifirbasladi', () => gec('sifir'));
+  oyun.events.on('sifirbasladi', () => { gec('sifir'); new Image().src = afisi(0); });
   oyun.events.on('sifirbitti', () => { defter.sifirGoruldu(); gec('bitis'); sifirBitisi(); });
   const sifiriAc = () => { el('bitis').hidden = true; (document.activeElement as HTMLElement | null)?.blur(); void numarayaGec(oyun, 0, {}); };
   const bitistenCik = (olay: string) => { el('bitis').hidden = true; (document.activeElement as HTMLElement | null)?.blur(); oyun.events.emit(olay); };
@@ -125,12 +126,20 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
       resimlik.indir(no); if (no && defter.veri.ilerleme.bolum !== no) defter.bastan(no);
       el('program').hidden = true; giris.hidden = false; if (no) sahneyiAc('devam', 'oyun'); else sahneyiAc('sifir', 'sifir');
     };
-    programiYaz((no, bilet) => { if (no && defter.yarim && defter.yarim.bolum !== no) biletiSor(no, bilet, () => biletSec(no)); else biletSec(no); });
+    programiYaz(async (no, bilet) => {
+      if (!navigator.onLine && !(await resimlik.indiMi(no))) return inmemis(no); // kayıt yerinde kalsın diye açmadan söyler
+      if (no && defter.yarim && defter.yarim.bolum !== no) biletiSor(no, bilet, () => biletSec(no)); else biletSec(no);
+    });
     giris.hidden = true; el('program').hidden = false;
   }
   /** Yarım bir bölüm varken başka bilet: önce neyin silineceğini söyler, aynı bilete ikinci dokunuşta açar. Başka yere dokununca vazgeçer. */
   let sorulan: { no: number; t: number; geri: () => void } | undefined;
   const biletVazgec = () => { sorulan?.geri(); sorulan = undefined; };
+  function inmemis(no: number) {
+    biletVazgec(); const durum = el('programDurum'), eski = durum.textContent; durum.classList.add('uyari');
+    durum.textContent = `İnternet yok. ${no ? `${no}. bölüm` : 'Sıfırıncı gece'} daha inmemiş, internet gelince açılır.`;
+    sorulan = { no: -1, t: 0, geri: () => { durum.textContent = eski; durum.classList.remove('uyari'); } };
+  }
   function biletiSor(no: number, bilet: HTMLElement, ac2: () => void) {
     if (sorulan?.no === no) { if (performance.now() - sorulan.t > 450) { biletVazgec(); ac2(); } return; } // çift dokunuş onay sayılmaz
     biletVazgec(); const i = defter.yarim!, h = i.harfler.filter(Boolean).length, ad = bilet.querySelector('.ad')!, durum = el('programDurum'), eski = [ad.textContent, durum.textContent];
@@ -141,7 +150,7 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
   el('program').addEventListener('click', (e) => { if (!(e.target as Element).closest('button.bilet')) biletVazgec(); });
   el('programAc').addEventListener('click', () => { void calar.ac(); programAc(); });
   el('programGeri').addEventListener('click', () => { biletVazgec(); el('program').hidden = true; giris.hidden = false; girisiYaz(); });
-  el('bitisAna').addEventListener('click', anaEkran);
+  el('bitisAna').addEventListener('click', anaEkran); el('hazirlikAna').addEventListener('click', anaEkran);
 
   sesiYaz(); tazele();
   return {
@@ -165,7 +174,7 @@ const adTamam = () => defter.harfSayisi >= HARF_HEPSI;
 /** Sıfırıncı gecenin sonu: yeni afiş. */
 function sifirBitisi() {
   const b = el('bitis'), s = el('siradaki'), a = el<HTMLImageElement>('afis'); b.dataset.no = '0'; delete b.dataset.sifir; el('bitisPul').hidden = true; el('bitisBaslik').textContent = 'Sıfırıncı gece'; harfleriYaz(el('bitisHarf'), Array(6).fill(true));
-  el('bitisYazi').textContent = 'Meğer onu aramaya girmişim. İki bin gece kaçtım sandım, Eldiven de bir kere olsun söylemedi.'; a.src = 'resim/afis0.webp'; a.classList.remove('soluk'); el('tekrar').textContent = 'Yeniden izle'; s.textContent = 'Programa bak'; b.hidden = false; s.focus({ preventScroll: true });
+  el('bitisYazi').textContent = 'Meğer onu aramaya girmişim. İki bin gece kaçtım sandım, Eldiven de bir kere olsun söylemedi.'; a.src = afisi(0); a.classList.remove('soluk'); el('tekrar').textContent = 'Yeniden izle'; s.textContent = 'Programa bak'; b.hidden = false; s.focus({ preventScroll: true });
 }
 
 /** Bölüm sonu ekranı. */
@@ -175,7 +184,7 @@ export function bitisiYaz(no: number, bulunan: boolean[], pul?: { ad: string; sa
   const n = harfler.filter(Boolean).length, b = numara(no), sonra = oynanir(no + 1), s = el('siradaki'), tamam = adTamam() && !defter.veri.sifir, bitti = Object.keys(defter.veri.biten).length >= NUMARA_SAYISI && !adTamam(); if (tamam) el('bitis').dataset.sifir = '1'; else delete el('bitis').dataset.sifir; el('tekrar').textContent = 'Tekrar oyna';
   el('bitis').dataset.no = String(no); el('bitisBaslik').textContent = b.ad; harfleriYaz(el('bitisHarf'), harfler);
   const bilgi = Object.assign(document.createElement('small'), { textContent: `${hazirSayisi()}.${n < 6 && no < NUMARA_SAYISI ? ` Afişin renklenmesine ${6 - n} harf kaldı.` : ''}${tamam ? ' Adımın bütün harfleri yerine oturdu, bir şey hatırlıyorum.' : bitti ? ` Adımdan ${HARF_HEPSI - defter.harfSayisi} harf hâlâ kayıp, tamamlansa bir şey hatırlayacağım.` : ''}` }); el('bitisYazi').replaceChildren(b.son, bilgi);
-  const a = el<HTMLImageElement>('afis'); a.src = `resim/afis${no > 1 ? no : ''}.webp`; a.classList.toggle('soluk', n < 6 && no < NUMARA_SAYISI); // son numaranın afişi her zaman renklidir: gösteri tamamlandı
+  const a = el<HTMLImageElement>('afis'); a.src = afisi(no); a.classList.toggle('soluk', n < 6 && no < NUMARA_SAYISI); // son numaranın afişi her zaman renklidir: gösteri tamamlandı
   s.textContent = tamam ? 'Sıfırıncı gece' : sonra ? 'Sıradaki numara' : 'Programa bak'; el('bitis').hidden = false; s.focus({ preventScroll: true });
 }
 

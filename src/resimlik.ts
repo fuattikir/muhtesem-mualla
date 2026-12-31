@@ -1,17 +1,15 @@
 import type * as Phaser from 'phaser';
+import { adres, afisi } from './adres';
 import { bolumResimleri, HEPSI, ATLASLAR } from './resimler';
 import { oynanir } from './oyun/bolumler';
 
-declare const __RESIM__: Record<string, string>;
-/** Adresin sonundaki damga dosyanın içeriğinden gelir: resim değişince telefon saklanmış eskisini göstermez. */
-const adres = (dosya: string) => `resim/${dosya}?${__RESIM__[dosya] ?? ''}`;
 const bekle = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 interface Ham { resim: Blob; kareler?: object }
 
 async function getir<T>(dosya: string, oku: (r: Response) => Promise<T>): Promise<T> {
   for (let i = 0; ; i++) {
-    try { const r = await fetch(adres(dosya)); if (!r.ok) throw new Error(`${dosya}: ${r.status}`); return await oku(r); } catch (e) { if (i >= 2) throw e; await bekle(400 * 3 ** i); }
+    try { const r = await fetch(adres(`resim/${dosya}`)); if (!r.ok) throw new Error(`${dosya}: ${r.status}`); return await oku(r); } catch (e) { if (i >= 2) throw e; await bekle(400 * 3 ** i); }
   }
 }
 async function getirHam(ad: string): Promise<Ham> {
@@ -36,8 +34,15 @@ export class Resimlik {
 
   hazirMi(no: number) { return bolumResimleri(no).every((ad) => this.doku.exists(ad)); }
 
+  /** Bölümün bütün resimleri cihazda mı? İnternet yokken bölüm açılmadan önce bakılır. */
+  async indiMi(no: number) {
+    if (!('caches' in globalThis)) return false;
+    const l = bolumResimleri(no).filter((ad) => !this.doku.exists(ad)).flatMap((ad) => [`${ad}.webp`, ...(ATLASLAR.has(ad) ? [`${ad}.json`] : [])]);
+    return (await Promise.all(l.map((q) => caches.match(new URL(adres(`resim/${q}`), location.href).href)))).every(Boolean);
+  }
+
   /** Arkada indirir, ekran kartına koymaz. Olmazsa susar: gerektiğinde yeniden denenir. */
-  indir(no: number) { if (no === 0 || oynanir(no)) for (const ad of bolumResimleri(no)) if (!this.doku.exists(ad)) this.al(ad).catch(() => {}); }
+  indir(no: number) { if (no !== 0 && !oynanir(no)) return; new Image().src = afisi(no); for (const ad of bolumResimleri(no)) if (!this.doku.exists(ad)) this.al(ad).catch(() => {}); }
 
   /** Bölümün eksik resimlerini kullanıma hazırlar. Arada başka bölüm istenirse false döner, bağlantı yoksa hata verir. */
   async hazirla(no: number, ilerle?: (oran: number) => void) {

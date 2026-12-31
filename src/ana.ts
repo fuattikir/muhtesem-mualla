@@ -4,8 +4,10 @@ import { hizKur } from './hiz';
 import { defter } from './kayit';
 import { menuKur } from './menu';
 import { oynanir } from './oyun/bolumler';
+import { YALNIZ_ORTAK } from './resimler';
 import { Resimlik } from './resimlik';
 import { calar } from './ses/calar';
+import { saklayiciKur } from './sakla';
 import { Acilis } from './sahne/acilis';
 import { Kumanda } from './sahne/girdi';
 import { el } from './sahne/ortak';
@@ -25,8 +27,12 @@ class Yukle extends Phaser.Scene {
   create() { void this.kur(); }
   private async kur() {
     const d = el('kapiYazi'), b = defter.veri.ilerleme.bolum;
-    try { await resimlik.hazirla(oynanir(b) ? b : 1, (p) => { d.textContent = `Yükleniyor %${Math.round(p * 100)}`; }); } catch { d.textContent = 'Yüklenemedi, sayfayı yenile'; return; }
-    hizKur(this.game); this.scene.launch('Acilis'); void menu.hazir();
+    for (;;) {
+      try { await resimlik.hazirla(oynanir(b) ? b : 1, (p) => { d.textContent = `Yükleniyor %${Math.round(p * 100)}`; }); break; } catch { d.textContent = 'İnternet bekleniyor'; }
+      if (await resimlik.hazirla(YALNIZ_ORTAK).catch(() => false)) break; // kalınan bölüm inmemişse de ana ekran ve inmiş bölümler açılır
+      await new Promise<void>((r) => { const t = () => { clearTimeout(s); removeEventListener('online', t); r(); }, s = setTimeout(t, 5000); addEventListener('online', t); }); // ana ekrandan açılan oyunda sayfa yenilenemez: kendi dener
+    }
+    hizKur(this.game); this.scene.launch('Acilis'); void menu.hazir().then(() => saklayiciKur(calar.indi));
   }
 }
 

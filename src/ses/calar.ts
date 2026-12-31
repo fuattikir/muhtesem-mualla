@@ -1,3 +1,4 @@
+import { adres } from '../adres';
 import bilgi from './parcalar.json';
 
 /** muzik: müziğin çarpanı, kacis: kovalamaca katmanının ayrıca çarpanı; ses: efektlerin çarpanı; ara: aynı efektin iki çalışı arasındaki en kısa süre. */
@@ -27,6 +28,8 @@ class Calar {
 
   /** Açılışta yalnızca giriş müziği, efektler, açılış müziği ve kalınan bölümün müziği iner; ötekiler sırası gelince. */
   indir(bolum = 1) { this.paketIndir('giris'); this.paketIndir('efekt', ['bitis', ...bilgi.sesler]); this.paketIndir('acilis'); this.bolumIndir(bolum); }
+  /** İstenmiş bütün ses dosyaları inince (ya da inemeyince) biter. */
+  get indi() { return Promise.allSettled([...this.ham.values()]); }
   /** Bölümün müziğini önceden indirir; yoksa bir şey yapmaz. */
   bolumIndir(no: number) { this.paketIndir(`muzik${no > 1 ? no : ''}`); this.paketIndir(`ek${no}`); if (no === 13) this.paketIndir('muzik13s'); }
   /** Bölümün bir kez çalınan uzun parçaları: müzik sussa da bitişe kadar hazır durur. */
@@ -34,7 +37,7 @@ class Calar {
   private paketIndir(paket: string, adlar = (bilgi.paket as Record<string, string[]>)[paket]) {
     if (!adlar || this.ham.has(adlar[0])) return;
     // Sesler JSON içinde gelir: indirme yöneticileri .mp3 isteklerini kapıp oyunu sessiz bırakabiliyor.
-    const p = fetch(`ses/${paket}.json`).then((r) => r.json() as Promise<Record<string, string>>).catch(() => { for (const ad of adlar) this.ham.delete(ad); return null; });
+    const p = fetch(adres(`ses/${paket}.json`)).then((r) => r.json() as Promise<Record<string, string>>).catch(() => { for (const ad of adlar) this.ham.delete(ad); return null; });
     for (const ad of adlar) this.ham.set(ad, p.then((v) => (v?.[ad] ? Uint8Array.from(atob(v[ad]), (h) => h.charCodeAt(0)).buffer : null)));
   }
 
