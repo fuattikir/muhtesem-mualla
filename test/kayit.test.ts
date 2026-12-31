@@ -24,6 +24,9 @@ describe('kayıt', () => {
     const s = depo(), d = new Defter(s); d.bolumBitti(1, [true], 2); d.ayar(30, 0); d.lamba(2, 4, [true]); d.bastan(2);
     expect(new Defter(s).veri).toMatchObject({ ilerleme: { bolum: 2, bayrak: 0, harfler: [] }, biten: { 1: [true] }, muzik: 30, efekt: 0 });
   });
+  it('bölümün ortasında kalınmışsa yarım sayılır; bölümün başında ya da bitince sayılmaz', () => {
+    const d = new Defter(depo()); expect(d.yarim).toBeUndefined(); d.harf(2, [true]); expect(d.yarim).toMatchObject({ bolum: 2, bayrak: 0 }); d.lamba(2, 3, []); expect(d.yarim).toMatchObject({ bolum: 2, bayrak: 3 }); d.bolumBitti(2, [true], 3); expect(d.yarim).toBeUndefined();
+  });
   it('bozuk ya da yabancı kayıt oyunu açılmaz hale getirmez', () => {
     for (const ham of ['', '{', 'null', '[]', '{"ilerleme":5}', '{"surum":1,"ilerleme":{"bolum":"x","bayrak":-3,"harfler":"abc"},"muzik":999,"efekt":null}']) {
       const d = new Defter(depo({ 'mualla-kayit': ham })); expect(d.veri.ilerleme.bolum).toBe(1); expect(d.veri.ilerleme.bayrak).toBe(0); expect(d.veri.muzik).toBeLessThanOrEqual(100); expect(d.veri.efekt).toBe(80);

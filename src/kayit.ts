@@ -34,6 +34,8 @@ export class Defter {
   }
   private yaz() { try { this.depo?.setItem(AD, JSON.stringify(this.veri)); } catch { /* gizli pencere: yalnızca bellekte kalır */ } }
 
+  /** Bölümün ortasında kalınmış: başka bir bölüm açılırsa bu yer kaybolur. */
+  get yarim() { const i = this.veri.ilerleme; return i.bayrak > 0 || i.harfler.some(Boolean) ? i : undefined; }
   get devamVar() { const i = this.veri.ilerleme; return i.bolum > 1 || i.bayrak > 0 || i.harfler.some(Boolean); }
   lamba(bolum: number, bayrak: number, harfler: boolean[]) { this.veri.ilerleme = { bolum, bayrak, harfler: [...harfler], yapi: yapisi(bolum) }; this.yaz(); }
   harf(bolum: number, harfler: boolean[]) { const i = this.veri.ilerleme; this.lamba(bolum, i.bolum === bolum ? i.bayrak : 0, harfler); }

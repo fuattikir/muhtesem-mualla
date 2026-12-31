@@ -150,6 +150,8 @@ export class CikisCizim {
   /** Çatının eğimi, derece. */
   get egim() { const C = this.d.cikis!; return C.binek && C.tram.hal === 'gider' ? (this.durus().a * 180) / PI : 0; }
   /** Havadaki harf, Mualla yanından geçerken onunla birlikte kayar. */
+  /** Daha önce bulunmuş harfin arkasındaki koyuluk da onunla soluklaşır. */
+  soldur(eski: boolean[]) { eski.forEach((e, i) => { if (e) this.harfZemin[i].setAlpha(0.3); }); }
   harfKay(x: number) { const { m } = this.d; return this.kay(m.x) * yum(sinirla(1 - (abs(x - m.x) - 40) / 220, 0, 1)); }
   /** Yazı, işaret ettiği şeyin göründüğü yerde durur. */
   yaziYeri<Y extends { x: number; y: number }>(q: Y): Y { const i = RAY.kollar.findIndex((k) => k.x === q.x); return { ...q, y: i < 0 ? q.y + this.kay(q.x) : this.kolY(i) + 44 }; }

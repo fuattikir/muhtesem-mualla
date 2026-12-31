@@ -1,7 +1,7 @@
 // Sıfırıncı gece'yi sınar: node araclar/sifir-testi.mjs [görüntü klasörü]
 import { chromium, devices, webkit } from 'playwright';
 import { preview } from 'vite';
-import { perdeyiAc } from './perde.mjs';
+import { perdeyiAc, biletAc } from './perde.mjs';
 
 const cikti = process.argv[2], v = await preview({ preview: { port: 4322, strictPort: false }, logLevel: 'error' }), U = v.resolvedUrls.local[0], S = "window.__oyun.scene.getScene('Sifir')", D = "window.__oyun.scene.getScene('Oyun').d";
 let kotu = 0; const say = (ad, ok, ek = '') => { if (!ok) kotu++; console.log(ok ? 'GEÇTİ' : 'KALDI', ad, ok ? '' : ek); }, hatalar = [];
@@ -28,7 +28,7 @@ await Promise.all([(async () => { // bir harf eksikken kapalıdır; 12. bölüm�
   await s.evaluate(`${S}.q = 66.2`); await bekler(s); await s.touchscreen.tap(400, 200); await s.waitForTimeout(400); say('dokununca şapkaya atlar', (await s.evaluate(`${S}.no`)) === 2); await s.evaluate(`${S}.q = 116`); await s.waitForSelector('#bitis:not([hidden])', { timeout: 20000 });
   say('film bitince yeni afiş durur, izlendiği kaydolur', (await s.getAttribute('#afis', 'src')).includes('afis0') && (await s.textContent('#bitisBaslik')) === 'Sıfırıncı gece' && (await s.evaluate("JSON.parse(localStorage.getItem('mualla-kayit')).sifir")) === true); await cek(s, 'sifir-bitis');
   await s.tap('#tekrar'); await s.waitForFunction(`document.getElementById('bitis').hidden && ${S}.q < 3`, null, { timeout: 8000 }); await s.waitForTimeout(300); say('yeniden izlerken "Geç" vardır', await acik(s, 'gec')); await s.tap('#gec'); await s.waitForSelector('#bitis:not([hidden])', { timeout: 4000 }); await s.waitForTimeout(400); await s.tap('#siradaki'); await s.waitForTimeout(400); say('Programa bak programı açar', await acik(s, 'program'));
-  await s.tap('#biletler li:nth-child(3) button'); await s.waitForFunction("window.__oyun.scene.isActive('Oyun')", null, { timeout: 25000 }); say('filmden sonra bölüm oynanır', (await s.evaluate(`${D}.durum`)) === 'oyun' && !(await s.evaluate("window.__oyun.scene.isActive('Sifir')"))); await s.waitForTimeout(700);
+  await biletAc(s, 3); await s.waitForFunction("window.__oyun.scene.isActive('Oyun')", null, { timeout: 25000 }); say('filmden sonra bölüm oynanır', (await s.evaluate(`${D}.durum`)) === 'oyun' && !(await s.evaluate("window.__oyun.scene.isActive('Sifir')"))); await s.waitForTimeout(700);
   await s.evaluate("document.getElementById('arayazi').click()"); await s.waitForTimeout(900); if (await acik(s, 'durdur')) { await s.tap('#durdur'); await s.tap('#anaEkran'); await s.waitForTimeout(500); say('oradan ana ekrana dönülür', await acik(s, 'giris')); await film(s); say('ana ekrandan film yeniden açılır', true); await s.waitForTimeout(500); await s.tap('#durdur'); await s.tap('#anaEkran'); await s.waitForTimeout(600); say('filmin ortasından ana ekrana dönülür', (await acik(s, 'giris')) && !(await s.evaluate("window.__oyun.scene.isActive('Sifir')")) && !(await s.evaluate("document.body.classList.contains('sinema')"))); } else say('bölümde duraklatma görünür', false);
 })()].map((p) => p.catch((e) => { say('deneme yarıda kaldı', false, e.message); })));
 say('sayfa hatası yok', !hatalar.length, [...new Set(hatalar)].join(' | ')); await w.close(); await c.close(); process.exit(kotu ? 1 : 0);

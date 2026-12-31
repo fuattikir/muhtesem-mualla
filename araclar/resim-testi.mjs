@@ -1,5 +1,5 @@
 // Resimlerin bölüm bölüm yüklendiğini, eskilerin bırakıldığını ve bağlantı sorunlarını sınar: node araclar/resim-testi.mjs [webkit|chrome] [görüntü klasörü]
-import { chromium, webkit } from 'playwright'; import { preview } from 'vite'; import { perdeyiAc } from './perde.mjs';
+import { chromium, webkit } from 'playwright'; import { preview } from 'vite'; import { perdeyiAc, biletAc } from './perde.mjs';
 const [motor = 'webkit', cikti] = process.argv.slice(2), v = await preview({ preview: { port: motor === 'webkit' ? 4571 : 4572, strictPort: false }, logLevel: 'error' }), U = v.resolvedUrls.local[0], t = await (motor === 'webkit' ? webkit.launch() : chromium.launch({ channel: 'chrome' }));
 let kotu = 0; const say = (ad, ok, ek = '') => { if (!ok) kotu++; console.log(ok ? 'GEÇTİ' : 'KALDI', ad, ek); }, hatalar = [];
 const kayit = (no) => JSON.stringify({ surum: 1, ilerleme: { bolum: no, bayrak: 1, harfler: [true], yapi: no === 13 ? 2 : 1 }, biten: Object.fromEntries(Array.from({ length: 10 }, (_, i) => [i + 1, [true]])), acilis: true, muzik: 0, efekt: 0 });
@@ -7,7 +7,7 @@ const ac = async (no) => { const b = await t.newContext({ viewport: { width: 844
 /** Ekran kartındaki resimler ve tuttukları yer. */
 const kart = (s) => s.evaluate(() => { const L = Object.values(window.__oyun.textures.list).filter((d) => !d.key.startsWith('__') && !/^(kukla|el[A-Z])/.test(d.key)); return { ad: L.map((d) => d.key), mb: Math.round(L.reduce((n, d) => n + d.source.reduce((a, q) => a + q.width * q.height * 4, 0), 0) / 1048576) }; });
 const oyunda = (s, no) => s.waitForFunction((no) => { const o = window.__oyun.scene.getScene('Oyun'); return window.__oyun.scene.isActive('Oyun') && o.no === no && document.getElementById('hazirlik').hidden; }, no, { timeout: 20000, polling: 50 });
-const programdan = async (s, no) => { await s.tap('#programAc'); await s.waitForSelector('#program:not([hidden])'); await s.tap(`#biletler li:nth-child(${no}) button`); };
+const programdan = async (s, no) => { await s.tap('#programAc'); await s.waitForSelector('#program:not([hidden])'); await biletAc(s, no); };
 /** Ara yazı açıksa dokunup geçer. */
 const yaziyiGec = async (s) => { if (await s.evaluate("document.getElementById('arayazi').hidden")) return; await s.waitForTimeout(600); await s.tap('#arayazi').catch(() => {}); await s.waitForSelector('#arayazi', { state: 'hidden', timeout: 6000 }); };
 const anaEkran = async (s) => { await s.evaluate("document.getElementById('anaEkran').click()"); await s.waitForSelector('#giris:not([hidden]):not(.gidiyor)'); await s.waitForTimeout(900); };
