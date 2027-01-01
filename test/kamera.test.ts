@@ -3,7 +3,7 @@ import { BOLUM1 } from '../src/oyun/bolum1';
 import { BOLUM3 } from '../src/oyun/bolum3';
 import { oyna } from '../src/oyun/bot';
 import { BOS, Dunya } from '../src/oyun/dunya';
-import { EN_GENIS, izlenen, kadraj, TABAN } from '../src/oyun/kamera';
+import { EN_GENIS, izlenen, kadraj, kusGorus, kusSol, TABAN } from '../src/oyun/kamera';
 
 const bak = (x: number, y: number, yon = 1) => kadraj(BOLUM1.yerler, { x, y, yon });
 /** Yüksekliğin ekrandaki yeri: 0 en üst, 1 en alt. */
@@ -14,6 +14,9 @@ describe('kamera', () => {
     const d = new Dunya(BOLUM3, { bayrak: 6, harfler: [] }); Object.assign(d.kus.simitler[0], { ...BOLUM3.simitler![0].hedef, durum: 'kondu' });
     d.m.x = 6240; let gordu = 0;
     for (let i = 0; i < 600; i++) { d.adim(BOS); const h = izlenen(d); if (h) { gordu++; expect(Math.abs(h.x - d.m.x)).toBeLessThan(400); } } expect(gordu).toBeGreaterThan(100);
+  });
+  for (const [ad, oran, uzak] of [['telefon', 2.17, 1000], ['tablet', 1.44, 620]] as const) it(`kuş şapkayı götürürken Mualla hep ekrandadır, ${uzak} birime kadar şapka da (${ad})`, () => {
+    for (let u = -1400; u <= 1400; u += 20) { const g = kusGorus(0, u, oran), en = g * oran, x = kusSol(0, u, en); expect(-x).toBeGreaterThan(en * 0.08); expect(-x).toBeLessThan(en * 0.92); if (Math.abs(u) <= uzak) { expect(u - x).toBeGreaterThan(30); expect(u - x).toBeLessThan(en - 30); } }
   });
   it('3. bölüm boyunca izlediği şey yerinden sıçramaz', () => {
     const d = new Dunya(BOLUM3), bot = oyna(d, 3); let once: { x: number; y: number } | undefined;

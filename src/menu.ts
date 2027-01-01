@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import { afisi } from './adres';
+import { biletciKur } from './biletci';
 import { gecisiBirak, numarayaGec } from './gecis';
 import { defter } from './kayit';
 import { KUMPANYA, numara, NUMARA_SAYISI, oynanir } from './oyun/bolumler';
@@ -35,7 +36,7 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
   function ac() {
     if (pencere.open) return;
     pencere.dataset.yer = yer;
-    el('duraklatBaslik').textContent = yer === 'giris' ? 'Ses' : 'Perde arası';
+    el('duraklatBaslik').textContent = yer === 'giris' ? 'Ayarlar' : 'Perde arası';
     el('duraklatDevam').textContent = yer === 'giris' ? 'Tamam' : 'Devam et';
     harfleriYaz(el('duraklatHarf'), bulunanlar(oyun.registry.get('bolumNo'))); sesiYaz(); vazgec();
     pencere.showModal(); tazele();
@@ -75,6 +76,8 @@ export function menuKur(oyun: Phaser.Game, kumanda: Kumanda, resimlik: Resimlik)
   el('sonLamba').addEventListener('click', () => { kapat(); oyun.events.emit('sonlamba'); });
   onayli(el<HTMLButtonElement>('bolumBastan'), silinsinMi, () => defter.devamVar, () => { defter.bastan(defter.veri.ilerleme.bolum); kapat(); oyun.events.emit('bolumbastan'); });
   onayli(el<HTMLButtonElement>('anaEkran'), silinsinMi, () => yer === 'final', () => { kapat(); anaEkran(); });
+  const biletiAc = biletciKur(onayli, () => { girisiYaz(); resimlik.indir(defter.veri.ilerleme.bolum); });
+  el('yedekAc').addEventListener('click', () => { kapat(); biletiAc(); });
   el('ayarlar').addEventListener('click', () => { void calar.ac(); ac(); });
 
   function anaEkran() {

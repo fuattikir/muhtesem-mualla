@@ -441,9 +441,9 @@ export class Dunya {
 
   private topla() {
     const { m, s } = this; this.pullar?.ilerle();
-    this.b.harfler.forEach((h, i) => {
-      if (this.harfler[i] || (h.dususte && !this.kule?.dusuyor)) return;
-      const pay = h.postaci ? 18 : 0, degdi = Math.abs(h.x - m.x) < 32 + pay && h.y > m.y - this.boy - 16 - pay && h.y < m.y + 16 + pay, ust = this.ikiye?.ayri && Math.abs(h.x - this.ikiye.u.x) < 32 && Math.abs(h.y - this.ikiye.u.y + 20) < 36;
+    this.b.harfler.forEach((sabit, i) => {
+      if (this.harfler[i] || (sabit.dususte && !this.kule?.dusuyor)) return; const h = sabit.dususte ? { ...sabit, ...this.kule!.harf } : sabit;
+      const pay = h.postaci ? 18 : h.dususte ? 8 : 0, degdi = Math.abs(h.x - m.x) < 32 + pay && h.y > m.y - this.boy - 16 - pay && h.y < m.y + 16 + pay, ust = this.ikiye?.ayri && Math.abs(h.x - this.ikiye.u.x) < 32 && Math.abs(h.y - this.ikiye.u.y + 20) < 36;
       const sapka = (s.durum === 'ucuyor' || s.durum === 'kusta') && Math.abs(h.x - s.x) < 30 && Math.abs(h.y - s.y + 9) < 30;
       if (degdi || sapka || ust) { this.harfler[i] = true; this.olaylar.push('harf'); if (!degdi && this.kule) this.sapkaDon(); } // kulede şapka harfi kapıp hemen döner
     });

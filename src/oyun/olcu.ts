@@ -33,7 +33,7 @@ export const KUS = { hiz: 345, donus: 520, kapma: 72, atilma: 145, atilmaHizi: 6
 export const UCUS = { hiz: 262, hizli: 312, yavas: 205, dikey: 285, kaldir: 1150, dusur: 860, sersem: 1.15, araIlk: 330, araOlagan: 275, araKayip: 66, araKazanc: 34, hamleArasi: 3.3, hamleBoyu: 165, kavrama: 50 };
 
 /** İskambil kulesi. titrer: basılan kırmızı kartın düşmesine kalan süre; yenisi, gelir: yeni kartın gelişi; acik: çevrilen takımın açık kaldığı süre; domino: takımın sırayla açılması. el*: alttan gelen Eldiven. dusus, suzul: düşüş hızları. */
-export const KULE = { titrer: 0.8, titrerKacis: 1.1, yenisi: 1.1, gelir: 0.3, acik: 5.5, domino: 0.11, kapaliYari: 44, onden: 200, elIlk: 400, elHiz: 44, elYan: 150, enUzak: 215, yetis: 250, tepeBekle: 1.15, hamleArasi: 2.4, hamleBoyu: 88, dususYan: 260, dusus: 470, suzul: 235 };
+export const KULE = { titrer: 0.8, titrerKacis: 1.1, yenisi: 1.1, gelir: 0.3, acik: 5.5, domino: 0.11, kapaliYari: 44, onden: 200, elIlk: 400, elHiz: 44, elYan: 150, enUzak: 215, yetis: 250, tepeBekle: 1.15, hamleArasi: 2.4, hamleBoyu: 88, dususYan: 260, dusus: 470, suzul: 235, /** Düşüşteki harf: Mualla bu kadar üstündeyken süzülmeye başlar; ortadan iki yana bu kadar salınır. */ harfOnce: 170, harfSalin: 190 };
 
 /** Bardaklar. agiz: ağız çapı, govde: boy, yari: dik bardakta içine düşülen yarım en. *Hiz: en az çıkış hızları; daha hızlı giren o hızla, çaprazdan kat kadar hızlı çıkar. gecis: içeride geçen süre. */
 export const BARDAK = { agiz: 96, govde: 120, fincan: 46, yari: 36, yanHiz: 430, yukariHiz: 650, egikHiz: 600, kat: 1.15, gecis: 0.13, kayma: 0.5, haber: 0.6, goster: 1.1, yanlis: 0.8, dogru: 0.75 };

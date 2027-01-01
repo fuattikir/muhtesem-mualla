@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BOLUM4 } from '../src/oyun/bolum4';
 import { oyna, tirman, type Beceri } from '../src/oyun/bot';
-import { BOS, Dunya } from '../src/oyun/dunya';
+import { BOS, Dunya, type Girdi } from '../src/oyun/dunya';
 
 const rasgele = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
 describe('4. bölüm', () => {
@@ -39,6 +39,10 @@ describe('4. bölüm', () => {
   it('düşüşte ceza yoktur: hiçbir şeye basmayan da dibe iner ve bölüm biter; basılı tutan daha yavaş iner', () => {
     const sure = (g: Partial<typeof BOS>) => { const d = baslat(5); d.kule!.evre = 'tepe'; d.kule!.t = 0; Object.assign(d.m, { x: 430, y: BOLUM4.kule!.tepe }); let t = 0; while (d.durum === 'oyun' && t < 40) { d.adim({ ...BOS, ...g }); t += 1 / 120; } expect(d.durum).toBe('bitti'); expect(d.m.y).toBe(BOLUM4.kule!.dip); return t; };
     const hizli = sure({}), yavas = sure({ zipla: true }); expect(hizli).toBeGreaterThan(7); expect(hizli).toBeLessThan(14); expect(yavas).toBeGreaterThan(hizli * 1.5);
+  });
+  it('düşüşteki harf yanında süzülür: hiç tuşa basmayan da alır, en az dört saniye yetişilecek yerdedir', () => {
+    const dus = (g: Partial<Girdi>) => { const K = BOLUM4.kule!, d = new Dunya(BOLUM4, { bayrak: 5, harfler: [] }); Object.assign(d.m, { x: 430, y: K.tepe, vx: 0, vy: 0, yerde: true }); Object.assign(d.kule!, { evre: 'tepe', t: 0 }); let sn = 0; while (d.durum !== 'bitti' && d.t < 40) { d.adim({ ...BOS, ...g }); const H = d.kule!.harf; if (H.t > 0.6) { sn += 1 / 120; expect(H.x).toBeGreaterThan(K.sol + 40); expect(H.x).toBeLessThan(K.sag - 40); } } return { d, sn }; };
+    expect(dus({}).d.harfler[5]).toBe(true); const yapisan = dus({ sag: true }); expect(yapisan.d.harfler[5]).toBe(false); expect(yapisan.sn).toBeGreaterThan(3.9);
   });
   it('düşüşteki işaretler ve harf kulenin içindedir, seken kartlardan uzaktır', () => { const K = BOLUM4.kule!, h = BOLUM4.harfler[5]; for (const [x, y] of K.pullar) { expect(x).toBeGreaterThan(K.sol + 30); expect(x).toBeLessThan(K.sag - 30); expect(Math.hypot(x - h.x, y - h.y)).toBeGreaterThan(60); } for (const [x, y] of K.engeller) for (const [a, b] of K.pullar) expect(Math.hypot(x - a, y - b)).toBeGreaterThan(70); });
   for (const [ad, b, enUzun, kacis] of [['orta oyuncu', { tepki: [0.1, 0.34], sapma: 18, erken: 0.07, harfler: true }, 130, 0.7], ['acemi', { tepki: [0.18, 0.6], sapma: 30, erken: 0.16, harfler: true }, 230, 0.4]] as [string, Beceri, number, number][]) it(`${ad} takılmadan bitirir`, () => {

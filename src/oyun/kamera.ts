@@ -24,6 +24,11 @@ export function izlenen(d: Dunya): { x: number; y: number } | undefined {
   return d.s.durum === 'kusta' ? d.s : undefined;
 }
 
+/** Şapkayı kuş götürürken kadrajın sol kenarı ve görünen yükseklik. oran: ekranın eni / boyu. İkisi birden sığana kadar açılır; yine sığmazsa Mualla kenarda kalır, ekrandan çıkmaz. */
+export const KUS_KENAR = 0.085, KUS_GENIS = 570;
+export function kusGorus(mx: number, hx: number, oran: number) { const u = Math.abs(hx - mx); return Math.min(KUS_GENIS, Math.max(Math.min(500, 420 + u * 0.16), (u + 70) / (oran * (1 - KUS_KENAR)))); }
+export function kusSol(mx: number, hx: number, en: number) { return Math.max(mx - en * (1 - KUS_KENAR), Math.min(mx - en * KUS_KENAR, mx + (hx - mx) * 0.62 + 40 - en * 0.44)); }
+
 /** Yaklaşılan bardağın eşi yukarıdaysa ikisini birlikte gösterecek kadraj. */
 export function esKadraj(d: Dunya): Kadraj | undefined {
   const { m, bardak: { liste } } = d; let ust = 1e9;

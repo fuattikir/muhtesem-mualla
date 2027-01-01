@@ -156,7 +156,7 @@ export function* tirman(d: Dunya, b: Beceri = USTA, r: () => number = () => 0.5)
 /** Düşüşte işaretlerin yolunu izler. */
 function* dus(d: Dunya, b: Beceri, r: () => number): Oyna {
   let hedef = d.m.x, bekle = 0;
-  while (d.kule!.dusuyor) { if ((bekle -= 1 / 120) <= 0) { bekle = b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]); const y = d.m.y + d.m.vy * 0.22, n = [...d.b.kule!.pullar, ...d.b.harfler.slice(5).map((h) => [h.x, h.y] as [number, number])].filter((p) => p[1] > y).sort((p, q) => p[1] - q[1])[0]; hedef = n ? n[0] : 430; } yield { ...BOS, sag: hedef - d.m.x > 14, sol: hedef - d.m.x < -14 }; }
+  while (d.kule!.dusuyor) { if ((bekle -= 1 / 120) <= 0) { bekle = b.tepki[0] + r() * (b.tepki[1] - b.tepki[0]); const y = d.m.y + d.m.vy * 0.22, n = [...d.b.kule!.pullar, ].filter((p) => p[1] > y).sort((p, q) => p[1] - q[1])[0], H = d.kule!.harf; hedef = !d.harfler[5] && b.harfler && H.y < d.m.y + 420 ? H.x : n ? n[0] : 430; } yield { ...BOS, sag: hedef - d.m.x > 14, sol: hedef - d.m.x < -14 }; }
 }
 const oyna4 = (d: Dunya) => tirman(d);
 

@@ -2,6 +2,7 @@ import { oynanir, yapisi } from './oyun/bolumler';
 
 export interface Ilerleme { bolum: number; bayrak: number; harfler: boolean[]; /** Kaydedildiğinde bölümün yapısı. */ yapi?: number }
 export interface Kayit { surum: 1; ilerleme: Ilerleme; biten: Record<string, boolean[]>; acilis: boolean; /** Sıfırıncı gece izlendi. */ sifir: boolean; muzik: number; efekt: number }
+type Gelen = Pick<Kayit, 'ilerleme' | 'biten' | 'acilis' | 'sifir'>;
 type Depo = Pick<Storage, 'getItem' | 'setItem'>;
 
 const AD = 'mualla-kayit';
@@ -44,6 +45,14 @@ export class Defter {
     const eski = this.veri.biten[bolum] ?? [];
     this.veri.biten[bolum] = Array.from({ length: Math.max(eski.length, harfler.length) }, (_, n) => !!(eski[n] || harfler[n]));
     this.bastan(siradaki);
+  }
+  /** Başka cihazdan gelen kayıt buradakinden ileride mi: kalınan yer o zaman ondan alınır. */
+  ileride(g: Gelen) { const a = g.ilerleme, b = this.veri.ilerleme; return oynanir(a.bolum) && (a.bolum > b.bolum || (a.bolum === b.bolum && a.bayrak > b.bayrak)); }
+  /** Gelen kaydı buradakiyle birleştirir: iki tarafta bulunan harfler de kalır, kalınan yer hangisi ilerideyse odur. */
+  birlestir(g: Gelen) {
+    for (const [no, h] of Object.entries(g.biten)) this.veri.biten[no] = Array.from({ length: 6 }, (_, n) => !!(h[n] || this.veri.biten[no]?.[n]));
+    if (this.ileride(g)) { const eski = g.ilerleme.yapi !== yapisi(g.ilerleme.bolum); this.veri.ilerleme = { bolum: g.ilerleme.bolum, bayrak: eski ? 0 : g.ilerleme.bayrak, harfler: eski ? [] : [...g.ilerleme.harfler], yapi: yapisi(g.ilerleme.bolum) }; }
+    this.veri.acilis ||= g.acilis; this.veri.sifir ||= g.sifir; this.yaz();
   }
   /** Bitirilen bölümlerde bulunan harfler; 78 olunca ad tamamlanır. */
   get harfSayisi() { return Object.values(this.veri.biten).reduce((n, h) => n + h.filter(Boolean).length, 0); }

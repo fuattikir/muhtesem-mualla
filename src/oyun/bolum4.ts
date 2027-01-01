@@ -10,7 +10,7 @@ const D = (n: number) => F3 - n * KAT, DY = D(2) - YUKSEK, F4 = DY - 3 * KAT, Y 
 
 /** Düşerken izlenecek yol: bir o yana bir bu yana salınan işaretler. */
 const salin = (y: number) => 430 + 250 * Math.sin((y - TEPE) / 330);
-const HARF6 = -180;
+const HARF6 = -780;
 const pullar: [number, number][] = []; for (let y = TEPE + 420; y < DIP - 260; y += 62) if (Math.abs(y - HARF6) > 70 && Math.abs(y - ASTAR) > 60) pullar.push([salin(y), y]);
 
 export const BOLUM4: Bolum = {

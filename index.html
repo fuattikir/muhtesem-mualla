@@ -37,7 +37,7 @@
   <div>
     <h1><img src="resim/baslik.webp" alt="Muhteşem Mualla" width="420" height="170"></h1>
     <p class="dugmeler"><button id="basla" class="tus" type="button" disabled>Başla</button><button id="bastan" class="tus ikinci" type="button" hidden>Baştan başla</button></p>
-    <p class="dugmeler kucuk"><button id="tamekran" class="tus ikinci" type="button" hidden>Tam ekran</button><button id="programAc" class="tus ikinci" type="button" hidden>Program</button><button id="ayarlar" class="tus ikinci" type="button" hidden>Ses</button></p>
+    <p class="dugmeler kucuk"><button id="tamekran" class="tus ikinci" type="button" hidden>Tam ekran</button><button id="programAc" class="tus ikinci" type="button" hidden>Program</button><button id="ayarlar" class="tus ikinci" type="button" hidden>Ayarlar</button></p>
     <p id="durum"></p>
     <p id="ipucu" class="tuslar"></p>
   </div>
@@ -74,6 +74,7 @@
       <button id="sonLamba" class="tus ikinci" type="button">Son lambaya dön</button>
       <button id="bolumBastan" class="tus ikinci" type="button">Bölüme baştan başla</button>
       <button id="anaEkran" class="tus ikinci" type="button">Ana ekran</button>
+      <button id="yedekAc" class="tus ikinci" type="button">Kayıt bileti</button>
     </div>
     <div class="ayar">
       <label for="muzik">Müzik <output id="muzikDeger" for="muzik"></output></label>
@@ -86,6 +87,22 @@
     </div>
   </div>
   <p id="duraklatTus" class="tuslar"></p>
+</dialog>
+<dialog id="yedek" aria-labelledby="yedekBaslik">
+  <header><h2 id="yedekBaslik">Kayıt bileti</h2><button id="yedekKapat" class="tus ikinci" type="button">Kapat</button></header>
+  <div class="iki">
+    <div class="secenek">
+      <div class="kod"><p class="kocan"><b id="yedekSayi"></b>harf</p><div><p id="yedekYer"></p><p id="yedekKod"></p></div></div>
+      <p class="ikili"><button id="yedekKopyala" class="tus" type="button">Kopyala</button><button id="yedekGonder" class="tus ikinci" type="button">Gönder</button></p>
+      <p class="not">Kodu bir yere sakla: telefonun değişse de kaldığın yer onda durur. İlerledikçe kod da değişir.</p>
+    </div>
+    <div class="secenek">
+      <label for="yedekGir">Başka cihazın kodu</label>
+      <input id="yedekGir" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Kodu buraya yapıştır">
+      <p class="ikili"><button id="yedekYapistir" class="tus ikinci" type="button">Yapıştır</button><button id="yedekGetir" class="tus" type="button" disabled>Getir</button></p>
+      <p id="yedekSonuc" class="not" aria-live="polite"></p>
+    </div>
+  </div>
 </dialog>
 <dialog id="rehber" aria-labelledby="rehberBaslik">
   <h2 id="rehberBaslik">iPhone'da tam ekran</h2>

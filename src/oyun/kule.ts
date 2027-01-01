@@ -22,6 +22,8 @@ export class Kule {
   /** Eldiven'in hamlesi: 0 yok, 1 tam uzanmış. hazirlik: yumruğunu sıkıp geriliyor. */
   hamle = 0;
   hazirlik = false;
+  /** Düşüşteki harf: Mualla hizasına gelince kâğıt gibi onunla birlikte süzülür, bir o yana bir bu yana salınır. t: süzülmeye başladığından beri. */
+  harf = { x: 0, y: 0, t: 0 };
   private katlar: { yer: Yer; coktu: boolean }[];
   private dagitilan = 0;
 
@@ -35,6 +37,7 @@ export class Kule {
   sifirla() {
     this.evre = 'cikis'; this.t = 0; this.kalan = {}; this.dagitilan = 0; this.yirtildi = false; this.hamle = 0; this.hazirlik = false; this.pul.fill(false);
     this.engel = this.s.engeller.map(([x, y]) => ({ x, y, vurus: -1, yon: 1 }));
+    const h = this.d.b.harfler.find((q) => q.dususte); if (h) this.harf = { x: h.x, y: h.y, t: 0 };
     for (const q of this.katlar) q.coktu = false;
     for (const q of this.kartlar) { q.hal = q.k.tur === 'kapali' ? 'kapali' : q.k.tur === 'dagit' ? 'sakli' : 'dur'; q.t = 9; }
     this.yenile();
@@ -127,9 +130,15 @@ export class Kule {
     m.vx = yaklas(m.vx, yon * KULE.dususYan, (yon ? 1100 : 700) * ADIM); m.vy = yaklas(m.vy, g.zipla ? KULE.suzul : KULE.dusus, (m.vy < 0 ? 900 : 1300) * ADIM);
     const once = m.y; m.x = Math.max(s.sol + 20, Math.min(s.sag - 20, m.x + m.vx * ADIM)); m.y += m.vy * ADIM;
     for (const q of this.engel) if (q.vurus >= 0) q.vurus += ADIM; else if (m.vy > 0 && Math.abs(q.x - m.x) < 58 && once <= q.y && m.y >= q.y) { q.vurus = 0; q.yon = m.x < q.x ? -1 : 1; m.vy = -210; m.vx += q.yon * 90; d.duyur('kartSekti'); }
+    this.harfSuzul();
     s.pullar.forEach(([x, y], i) => { if (!this.pul[i] && Math.abs(x - m.x) < 40 && y > m.y - 84 && y < m.y + 24) { this.pul[i] = true; d.duyur('susam'); } });
     if (!this.yirtildi && m.y > s.astar) { this.yirtildi = true; d.duyur('yirtildi'); }
     if (m.y >= s.dip) { m.y = s.dip; m.vy = 0; m.yerde = true; this.evre = 'dip'; this.t = 0; d.inisHizi = 700; d.duyur('indi'); this.yenile(); d.bitir(); }
+  }
+  private harfSuzul() {
+    const H = this.harf, { m } = this.d, { s } = this; if (m.y < H.y - KULE.harfOnce) return; H.t += ADIM; const u = Math.min(1, H.t / 0.6), orta = (s.sol + s.sag) / 2;
+    H.y += (Math.max(140, m.vy) + (m.y - 36 - H.y) * 2.4) * u * ADIM; const hx = orta + KULE.harfSalin * Math.sin(H.t * 1.05 + Math.asin(Math.max(-1, Math.min(1, (this.d.b.harfler.find((q) => q.dususte)!.x - orta) / KULE.harfSalin))));
+    H.x += Math.max(-190 * ADIM, Math.min(190 * ADIM, hx - H.x));
   }
   /** Tepedeki kart sallanırken Mualla yerinde kalır. */
   get kilitli() { return this.evre === 'tepe'; }
