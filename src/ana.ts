@@ -13,6 +13,7 @@ import { Kumanda } from './sahne/girdi';
 import { el } from './sahne/ortak';
 import { Oyun } from './sahne/oyun';
 import { Sifir } from './sahne/sifir';
+import { radyoKur } from './radyo';
 import { tamEkranKur } from './tamekran';
 import { tuslariYaz } from './tuslar';
 
@@ -51,7 +52,7 @@ addEventListener('touchend', () => calar.surdur(), { passive: true });
 for (const k of ['ipucu', 'duraklatTus']) tuslariYaz(el(k), ['yuru', 'zipla', 'sapka', 'duraklat']);
 calar.indir(defter.veri.ilerleme.bolum);
 void navigator.storage?.persist?.().catch(() => false); // kaydı kalıcı tutmasını iste
-tamEkranKur();
+tamEkranKur(); radyoKur();
 const menu = menuKur(oyun, kumanda, resimlik);
 document.addEventListener('gesturestart', (e) => e.preventDefault());
 
