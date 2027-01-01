@@ -1,0 +1,12 @@
+{
+  "name": "Muhteşem Mualla",
+  "short_name": "Mualla",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0E5552",
+  "theme_color": "#0E5552",
+  "icons": [{ "src": "simge.png", "sizes": "540x540", "type": "image/png", "purpose": "any" }]
+}
